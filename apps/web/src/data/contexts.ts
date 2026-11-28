@@ -111,6 +111,8 @@ export function useCreateContext(): {
     meta: { expectedErrors: ["name_taken"] },
     mutationFn: (variables) => postContext(variables),
     onMutate: async ({ id, name }) => {
+      // Cancel any list fetch in flight first: its response was read before this
+      // context existed, and landing after the write below would wipe the new row.
       await queryClient.cancelQueries({ queryKey: contextKeys.all });
       queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) =>
         upsert(prev, { id, name, slideIndex: predictSlideIndex(prev ?? []) }),
