@@ -39,6 +39,7 @@ Contexts are the first data to move. The task-creation form is today's only plac
 - [ ] Move task creation onto the store's minimal `useCreateTask` (LLD § 9), so it shares the context create's scope and resolves merged context ids. `TaskCreationPage` adds created tasks to its "Added this session" list straight away, and failed saves go to the central dialog
 - [ ] `TaskCreationForm`: remove `addedContexts` and `mergeContexts.ts` (and its test). The form calls `onCreateContext` and renders the `contexts` it receives. Update its stories to pass created contexts back through `useArgs`
 - [ ] Check § 30 and § 31 against the store, and update their wording where the store changes their premise (e.g. § 31's "each page owns its own fetch")
+- Enforcing "only `data/` calls `services/`" with a lint rule is the last item of § 30 (Depends on § 30), since pages outside contexts still call `services/` until then
 
 ---
 
@@ -596,6 +597,7 @@ instead of the current reload-every-slide approach.
 - [ ] API: `/api/rank` filters by `contextId` instead of the context name, and ranked tasks carry context ids instead of names (`task.contexts`). The page resolves names from the contexts store and passes them to `TaskCard` as props, so a renamed context (§ 42) needs no ranking refetch. Update `rankingService.rank()` and `RankingPage` to send the id. Real-DB tests, and update `openapi.yaml` in the same commit
 - [ ] Build the Storybook `withDataStore` decorator (`documentation/techDesign/client-data-store/lld.md` § 10) with the first page story that reads the store, and replace the story-only `initialState` props on `TasksPage`, `TaskDetailPage` and `InProgressPage` with seeded stories
 - [ ] Decide when ranking results (and tasks) are refetched while a page stays open (`documentation/techDesign/client-data-store/lld.md` § 13). A result that goes stale on screen isn't refetched by itself, because `staleTime` only marks it stale. Direction (user): no refetch while the user stays on the page; invalidate when the page regains focus after being away for a set time. TanStack's refetch-on-focus already refetches stale active queries, so decide whether the away threshold needs to differ from the 1-minute fresh window
+- [ ] Last, once every page reads through the store: enforce "only `data/` calls `services/`" (`apps/web/CLAUDE.md` § Server data) with an ESLint `no-restricted-imports` rule in `apps/web`. It allows imports of `services/` only from `src/data/`, `src/services/` itself and tests. Before it's turned on, move the types that pages, components and `src/domain/` import from `services/` (e.g. `ContextItem`, `CreateTaskPayload`) to `src/types/`, so the rule needs no exception for type-only imports. Lint must pass with the rule on. Added during § 56 at the user's request; it waits for this section because `TasksPage`, `TaskDetailPage`, `InProgressPage`, `LoadingGate` and `RankingPage` still call `services/` until their data moves here
 
 ---
 
