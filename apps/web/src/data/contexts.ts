@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { getContextItems, postContext, toContextItem, type ContextItem } from "../services/contextService";
+import { getContextItems, postContext, toContextItem, type ContextItem, type ContextRow } from "../services/contextService";
 import type { ApiError } from "../services/apiFetch";
 import { isContextNameTaken } from "../domain/contexts";
 import { retryOnceOnNetworkError } from "./core/queryClient";
@@ -92,7 +92,7 @@ interface CreateContextVariables {
 }
 
 function existingFromNameTaken(error: ApiError): ContextItem | undefined {
-  const body = error.body as { context?: ContextItem } | undefined;
+  const body = error.body as { context?: ContextRow } | undefined;
   return body?.context ? toContextItem(body.context) : undefined;
 }
 
