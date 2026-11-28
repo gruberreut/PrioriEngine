@@ -4,13 +4,12 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
 import { contexts as contextsTable } from "../db/schema.js";
 import { json, readBody } from "../lib/http.js";
+import { isUuid, nonEmptyTrimmed, parseJsonObject } from "../lib/validation.js";
 
 type Db = NodePgDatabase<typeof schema>;
 
 // Matches the number of --color-slide-* tints in tokens.css.
 const SLIDE_PALETTE_SIZE = 8;
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type ContextRow = typeof contextsTable.$inferSelect;
 
@@ -29,17 +28,12 @@ type CreateContextOutcome =
 // Returns null for any invalid body. The form already blocks an empty name,
 // so a 400 here is a technical error and carries no code.
 function parseCreateBody(raw: string): CreateContextInput | null {
-  let body: unknown;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
-  const { id, name } = body as Record<string, unknown>;
-  if (id !== undefined && (typeof id !== "string" || !UUID_PATTERN.test(id))) return null;
-  if (typeof name !== "string" || name.trim() === "") return null;
-  return { id: id as string | undefined, name: name.trim() };
+  const body = parseJsonObject(raw);
+  if (!body) return null;
+  if (body.id !== undefined && !isUuid(body.id)) return null;
+  const name = nonEmptyTrimmed(body.name);
+  if (!name) return null;
+  return { id: body.id, name };
 }
 
 async function createContext(
