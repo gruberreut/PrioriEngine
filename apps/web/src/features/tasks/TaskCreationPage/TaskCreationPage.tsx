@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { TaskCreationForm, type TaskCreationPayload } from "../TaskCreationForm/TaskCreationForm";
-import { getContextItems, type ContextItem } from "../../../services/contextService";
+import { useContexts, type ContextItem } from "../../../data/contexts";
 import { createTask, createContext } from "../../../services/taskCreationService";
 import type { Task } from "../../../types/task";
 import { ListRow } from "../../../components/ListRow/ListRow";
@@ -39,16 +39,12 @@ export function TaskCreationPage() {
   const [searchParams] = useSearchParams();
   const urlParentId = searchParams.get("parentId");
   const urlParentTitle = searchParams.get("parentTitle");
-  const [contexts, setContexts] = useState<ContextItem[]>([]);
+  const { contexts } = useContexts();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdTasks, setCreatedTasks] = useState<Task[]>([]);
   const [formKey, setFormKey] = useState(0);
   const [selectedParentId, setSelectedParentId] = useState<string | null>(urlParentId);
-
-  useEffect(() => {
-    getContextItems().then(setContexts).catch(() => {});
-  }, []);
 
   function handleRowClick(taskId: string) {
     setSelectedParentId((prev) => (prev === taskId ? null : taskId));
@@ -70,10 +66,11 @@ export function TaskCreationPage() {
     }
   }
 
+  // Interim until the form moves onto useCreateContext (§ 56): the context is
+  // created outside the store, so the form's own addedContexts shows it, but the
+  // "Added this session" rows below don't name it until the page reloads.
   async function handleCreateContext(name: string): Promise<ContextItem> {
-    const created = await createContext(name);
-    setContexts((prev) => [...prev, created]);
-    return created;
+    return createContext(name);
   }
 
   const selectedParent = createdTasks.find((t) => t.id === selectedParentId);

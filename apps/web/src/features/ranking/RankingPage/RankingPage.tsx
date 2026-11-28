@@ -4,7 +4,7 @@ import { ParamsForm, type RankParams } from "../ParamsForm/ParamsForm";
 import { ParamsBar } from "../ParamsBar/ParamsBar";
 import { ResultsSlide, type SlideState } from "../ResultsSlide/ResultsSlide";
 import { rank } from "../../../services/rankingService";
-import { getContextItems, type ContextItem } from "../../../services/contextService";
+import { useContexts, type ContextItem } from "../../../data/contexts";
 import { updateTask, snoozeTask, deleteTask } from "../../../services/taskService";
 import { ConfirmDialog } from "../../../components/ConfirmDialog/ConfirmDialog";
 import type { Task } from "../../../types/task";
@@ -66,17 +66,22 @@ export function RankingPage() {
   const slidesRef = useRef<SlideData[]>(slides);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
+  // Contexts come from the store, ordered by slideIndex, so carousel pages
+  // display in the palette's intended ascending hue order. Each slide also
+  // holds its ranking results (until § 30 moves them into the store), so the
+  // slides are rebuilt when the context list changes. That's done during
+  // render, not in an effect (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes);
+  // prevContexts is only the reference it compares against, never rendered.
+  const { contexts } = useContexts();
+  const [prevContexts, setPrevContexts] = useState<ContextItem[] | null>(null);
+  if (contexts !== prevContexts) {
+    setPrevContexts(contexts);
+    setSlides(buildSlides(contexts));
+  }
+  // The rebuild above can't write the ref during render, so it's synced here.
   useEffect(() => {
-    getContextItems()
-      .then((contexts) => {
-        // getContextItems() already returns contexts ordered by slideIndex, so
-        // carousel pages display in the palette's intended ascending hue order.
-        const next = buildSlides(contexts);
-        setSlides(next);
-        slidesRef.current = next;
-      })
-      .catch(() => {});
-  }, []);
+    slidesRef.current = slides;
+  }, [slides]);
 
   // Resets every slide to idle (dropping stale results) and, if a results
   // slide is already the one on screen, immediately reloads it - swiping
