@@ -4,7 +4,7 @@ Guidance for the API server (`apps/api`). Cross-cutting rules (naming, approval 
 
 ## API Server Structure (`apps/api`)
 
-Route handlers live in `apps/api/src/routes/`, one file per entity (e.g. `tasks.ts`, `contexts.ts`, `rank.ts`). Shared HTTP utilities (`json`, `readBody`, `setCorsHeaders`) live in `apps/api/src/lib/http.ts`.
+Route handlers live in `apps/api/src/routes/`, one file per entity (e.g. `tasks.ts`, `contexts.ts`, `rank.ts`). Shared HTTP utilities (`json`, `readBody`, `setCorsHeaders`) live in `apps/api/src/lib/http.ts`. Shared request-validation helpers (`parseJsonObject`, `isUuid`, `nonEmptyTrimmed`) live in `apps/api/src/lib/validation.ts`: pure functions, no HTTP or DB. A route validates its body with them rather than writing its own `JSON.parse` or UUID check. Which fields a request accepts stays in its route (e.g. `parseCreateBody` in `routes/contexts.ts`).
 
 Each route file exports a single factory function — `create<Entity>Handler(db, ...deps)` — that returns a `(req, res, pathname, method) => Promise<boolean>` handler. The handler returns `true` if it matched and responded, `false` to pass through. `server.ts` is responsible only for startup (DB init, env vars) and iterating the handler list; it never contains route logic itself.
 
