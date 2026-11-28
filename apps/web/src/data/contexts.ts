@@ -1,0 +1,168 @@
+import { useCallback } from "react";
+import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { getContextItems, postContext, toContextItem, type ContextItem } from "../services/contextService";
+import type { ApiError } from "../services/apiFetch";
+import { isContextNameTaken } from "../domain/contexts";
+import { retryOnceOnNetworkError } from "./core/queryClient";
+import { createScope } from "./core/scopes";
+
+// Contexts in the client data store (documentation/techDesign/client-data-store/lld.md § 6).
+//
+// Invalidation table
+//   create: appends to contextKeys.all optimistically, invalidates nothing.
+//
+// Contexts load once per session: every change goes through this module, so
+// the list never goes stale. `Infinity` rather than 'static', so the failure
+// dialog's invalidateQueries() still refetches it (§ 3).
+
+export type { ContextItem };
+
+export const contextKeys = {
+  all: ["contexts"] as const, // the list query
+  create: ["contexts", "create"] as const, // the mutation key
+};
+
+// Must match the server's palette size (apps/api/src/routes/contexts.ts).
+const SLIDE_PALETTE_SIZE = 8;
+const NO_CONTEXTS: ContextItem[] = [];
+
+function sortBySlideIndex(contexts: ContextItem[]): ContextItem[] {
+  return [...contexts].sort((a, b) => a.slideIndex - b.slideIndex);
+}
+
+// The server's formula: one past the highest index, wrapping around the palette.
+// The server stays authoritative; its value replaces this one on success.
+export function predictSlideIndex(contexts: ContextItem[]): number {
+  const max = contexts.length > 0 ? Math.max(...contexts.map((c) => c.slideIndex)) : -1;
+  return (max + 1) % SLIDE_PALETTE_SIZE;
+}
+
+// Adds the row, or replaces the row with the same id, then re-sorts.
+function upsert(contexts: ContextItem[] | undefined, row: ContextItem): ContextItem[] {
+  const others = (contexts ?? []).filter((c) => c.id !== row.id);
+  return sortBySlideIndex([...others, row]);
+}
+
+// ---- Merge map ----
+// After name_taken, a create is merged into the existing context: the optimistic
+// id maps to the existing one. One map per QueryClient, so each test and story
+// starts empty and the map is discarded with its client.
+
+const mergesByClient = new WeakMap<QueryClient, Map<string, string>>();
+
+function mergesFor(queryClient: QueryClient): Map<string, string> {
+  let merges = mergesByClient.get(queryClient);
+  if (!merges) {
+    merges = new Map();
+    mergesByClient.set(queryClient, merges);
+  }
+  return merges;
+}
+
+export function resolveContextId(queryClient: QueryClient, id: string): string {
+  return mergesByClient.get(queryClient)?.get(id) ?? id;
+}
+
+export function useResolveContextId(): (id: string) => string {
+  const queryClient = useQueryClient();
+  return useCallback((id: string) => resolveContextId(queryClient, id), [queryClient]);
+}
+
+// ---- Reading ----
+
+export function useContexts(): { contexts: ContextItem[]; isLoading: boolean } {
+  const { data, isPending } = useQuery({
+    queryKey: contextKeys.all,
+    queryFn: async ({ signal }) => sortBySlideIndex(await getContextItems(signal)),
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+  return { contexts: data ?? NO_CONTEXTS, isLoading: isPending };
+}
+
+// ---- Creating ----
+
+export type CreateContextResult =
+  | { status: "created"; context: ContextItem } // the optimistic row, with its final id
+  | { status: "duplicate"; existing: ContextItem }; // caught before sending
+
+interface CreateContextVariables {
+  id: string;
+  name: string;
+}
+
+function existingFromNameTaken(error: ApiError): ContextItem | undefined {
+  const body = error.body as { context?: ContextItem } | undefined;
+  return body?.context ? toContextItem(body.context) : undefined;
+}
+
+export function useCreateContext(): {
+  createContext(name: string): CreateContextResult;
+  isSending: boolean;
+  nameTakenMessage: string | null;
+  reset(): void;
+} {
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation<ContextItem, ApiError, CreateContextVariables>({
+    mutationKey: contextKeys.create,
+    scope: createScope,
+    retry: retryOnceOnNetworkError,
+    meta: { expectedErrors: ["name_taken"] },
+    mutationFn: (variables) => postContext(variables),
+    onMutate: async ({ id, name }) => {
+      await queryClient.cancelQueries({ queryKey: contextKeys.all });
+      queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) =>
+        upsert(prev, { id, name, slideIndex: predictSlideIndex(prev ?? []) }),
+      );
+    },
+    onSuccess: (saved) => {
+      queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => upsert(prev, saved));
+    },
+    onError: (error, { id }) => {
+      // A technical error does nothing here: the failure dialog's refresh removes the row.
+      if (error.code !== "name_taken") return;
+      const existing = existingFromNameTaken(error);
+      if (!existing) return;
+      // Same name means the same context: drop the optimistic row and point its id at the existing one.
+      mergesFor(queryClient).set(id, existing.id);
+      queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => {
+        const withoutOptimistic = (prev ?? []).filter((c) => c.id !== id);
+        return withoutOptimistic.some((c) => c.id === existing.id)
+          ? withoutOptimistic
+          : sortBySlideIndex([...withoutOptimistic, existing]);
+      });
+    },
+  });
+
+  const { mutate, reset } = mutation;
+
+  const createContext = useCallback(
+    (rawName: string): CreateContextResult => {
+      const contexts = queryClient.getQueryData<ContextItem[]>(contextKeys.all);
+      // cancelQueries would cancel the first fetch, leaving a list of just the new context.
+      if (!contexts) throw new Error("createContext called before the contexts list loaded");
+
+      const name = rawName.trim();
+      const existing = isContextNameTaken(name, contexts);
+      if (existing) return { status: "duplicate", existing };
+
+      const id = crypto.randomUUID();
+      mutate({ id, name });
+      return { status: "created", context: { id, name, slideIndex: predictSlideIndex(contexts) } };
+    },
+    [queryClient, mutate],
+  );
+
+  const nameTakenMessage =
+    mutation.error?.code === "name_taken" && mutation.variables
+      ? `"${mutation.variables.name}" already exists, so it's selected instead.`
+      : null;
+
+  return {
+    createContext,
+    isSending: mutation.isPending && !mutation.isPaused,
+    nameTakenMessage,
+    reset,
+  };
+}

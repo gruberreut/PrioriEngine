@@ -17,6 +17,7 @@ features/     — feature-specific components that live inside one feature and a
 types/        — shared TypeScript interfaces (Task, etc.)
 services/     — API clients (rankingService, taskService), all through apiFetch
 data/         — the client data store: core/ wiring, then one module per entity (see § Server data)
+domain/       — pure domain rules shared by data/ and components: no React, no I/O (isContextNameTaken)
 styles/       — tokens.css (design tokens), token tests, and the token docs pages (DesignTokens.mdx, ColorStory.mdx, ComponentTokens)
 assets/       — SVG icons and static files
 ```
@@ -25,7 +26,7 @@ assets/       — SVG icons and static files
 
 ## Server data
 
-Server data (contexts now; tasks and ranking results later) goes through the client data store: the TanStack Query cache, `src/data/core/` for the shared wiring, and one `src/data/<entity>.ts` module per entity. `src/data/core/` is built (`apiFetch` lives in `services/`, the `QueryClient` and `DataStoreContainer` in `data/core/`). The entity modules come with § 56 (`tasks/TASKS-TECH.md`) and § 30. Hard rules:
+Server data (contexts now; tasks and ranking results later) goes through the client data store: the TanStack Query cache, `src/data/core/` for the shared wiring, and one `src/data/<entity>.ts` module per entity. `src/data/core/` is built (`apiFetch` lives in `services/`, the `QueryClient` and `DataStoreContainer` in `data/core/`), and so is `data/contexts.ts`. Task create comes with § 56 (`tasks/TASKS-TECH.md`), and the rest of tasks and ranking results with § 30. Hard rules:
 
 - Only Page/Container components call `data/` hooks. Presentational components get props and `on*` callbacks, and never import from `data/`.
 - Only `data/` calls `services/`. Only `data/`, the app root, the Storybook decorator and tests import `@tanstack/react-query`.
