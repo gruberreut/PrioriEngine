@@ -12,7 +12,7 @@
 
 ## How AI was used (prompts, what it got right, what I corrected)
 
-<!-- The key prompts, what the agent got right, and what had to be corrected or redone.
-Describe prompts by what was asked and what was reviewed or decided, not as verbatim quotes.
-Corrections: what the author corrected (including in this PR's description), kept apart from slips the agent caught itself. -->
+<!-- Only interactions that changed the PR, one short line each.
+Author corrections (including to this description), kept apart from slips the agent caught itself.
+Questions asked to understand the code aren't recorded, and prompts aren't quoted. -->
 

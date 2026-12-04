@@ -72,6 +72,10 @@ Coding conventions for components (presentational vs page/container, props in an
 - **Why:** prompts are written conversationally, with typos and shorthand. Quoted word for word in a public PR, they read as off-the-cuff rather than directed. What a reviewer needs from the section is the author's direction and judgement, which the quotes hide. Keeping the two kinds of correction apart stops the author's own corrections being lost behind "nothing needed correcting".
 - **Rejected:** verbatim prompts (the first version of PR #14's section). Exact, but noisy, and they don't show which decisions were the author's.
 
+**"How AI was used" lists only what changed the PR, briefly.** Each entry is one short line for an interaction that changed the PR: a correction, a decision or a request. Questions the author asks to understand the code are left out, even when the answer was long. Rule: `CLAUDE.md` § Branch Workflow, step 5, and the template comment. Decided at PR #22's review, where the section had grown into a paragraph per review round, including questions that changed nothing.
+- **Why:** the author asks questions during review to learn the ideas as they're used. Recording each one turns learning into a log, and buries the corrections the section is for.
+- **Rejected:** recording every review question as context for the decisions. That makes the section longer without telling the reader what changed.
+
 **`/finish-pr` finalizes a PR.** The `/finish-pr` skill (`.claude/skills/finish-pr/SKILL.md`) checks an open PR for merge readiness, or runs the post-merge cleanup. It points to `CLAUDE.md` § Branch Workflow instead of copying its steps.
 - **Why:** finishing a PR was a manual, repeated sequence. Pointing to the steps rather than copying them keeps one source of truth.
 
