@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { TaskCreationForm, type TaskCreationPayload } from "../TaskCreationForm/TaskCreationForm";
 import { useContexts, useCreateContext, useResolveContextId, type ContextItem } from "../../../data/contexts";
-import { useCreateTask, type CreateTaskPayload } from "../../../data/tasks";
+import { useCreateTask, useTasksCreatedSince, type CreateTaskPayload } from "../../../data/tasks";
 import { ListRow } from "../../../components/ListRow/ListRow";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskCreationPage.module.css";
@@ -45,8 +45,8 @@ export function TaskCreationPage() {
   const { createContext, isSending: sendingContext, nameTakenOnServer, reset: clearNameTakenOnServer } = useCreateContext();
   const { createTask, isSending: sendingTask } = useCreateTask();
   const resolveContextId = useResolveContextId();
-  // This session's tasks, as sent: there's no tasks cache until § 30 (client-data-store lld.md § 9).
-  const [createdTasks, setCreatedTasks] = useState<CreateTaskPayload[]>([]);
+  const [pageOpenedAt] = useState(() => Date.now());
+  const createdTasks = useTasksCreatedSince(pageOpenedAt).toReversed();
   const [formKey, setFormKey] = useState(0);
   const [selectedParentId, setSelectedParentId] = useState<string | null>(urlParentId);
 
@@ -55,14 +55,15 @@ export function TaskCreationPage() {
   }
 
   function handleSubmit(payload: TaskCreationPayload) {
-    const task = createTask({ parentId: selectedParentId, ...payload });
-    setCreatedTasks((prev) => [task, ...prev]);
+    createTask({ parentId: validParentId, ...payload });
     setSelectedParentId(null);
     clearNameTakenOnServer();
     setFormKey((k) => k + 1);
   }
 
+  // A selected task whose create failed has left the list, and can't be a parent.
   const selectedParent = createdTasks.find((t) => t.id === selectedParentId);
+  const validParentId = selectedParent || selectedParentId === urlParentId ? selectedParentId : null;
   const parentTitle = selectedParent?.title ?? (selectedParentId === urlParentId ? urlParentTitle : null);
 
   return (

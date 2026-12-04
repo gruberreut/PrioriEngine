@@ -72,8 +72,11 @@ export function TaskCreationForm({
   const [energy, setEnergy] = useState<EnergyLevel>("medium");
   const [location, setLocation] = useState<LocationRequirement>("anywhere");
 
-  // Resolved on every render: the selected context may since have been merged into an existing one.
-  const selectedContextId = contextId === undefined ? undefined : resolveContextId(contextId);
+  // Resolved on every render: the selected context may since have been merged
+  // into an existing one, or dropped from the list (e.g. after the failure dialog's refresh).
+  const resolvedContextId = contextId === undefined ? undefined : resolveContextId(contextId);
+  const selectedContext = contexts.find((c) => c.id === resolvedContextId);
+  const selectedContextId = selectedContext?.id;
   const takenContext = isContextNameTaken(newContextName, contexts);
   const canAddContext = !addContextDisabled && newContextName.trim() !== "" && !takenContext;
 
@@ -137,7 +140,8 @@ export function TaskCreationForm({
     { label: "New context…", value: NEW_CONTEXT_VALUE },
   ];
 
-  const takenNameNowSelected = duplicateNameOnAdd ?? contextNameTakenOnServer;
+  const takenName = duplicateNameOnAdd ?? contextNameTakenOnServer;
+  const takenNameNowSelected = selectedContext && selectedContext.name === takenName ? takenName : null;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>

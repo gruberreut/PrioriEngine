@@ -218,17 +218,20 @@ export function useCreateTask(): {
   createTask(input: Omit<CreateTaskPayload, "id">): CreateTaskPayload; // the task as sent, with its client id
   isSending: boolean;                                     // isPending && !isPaused
 };
+
+export function useTasksCreatedSince(since: number): CreateTaskPayload[]; // as sent, oldest first, failed creates left out
 ```
 
 - **Scope and context id.** The mutation uses the shared create scope (§ 5). Its `mutationFn` sends `resolveContextId(queryClient, contextId)` (§ 6), with the client from the hook's `useQueryClient()`. After a technical failure of its context it's still sent (§ 5; not sending it is § 62). A subtask whose parent is still being created waits behind it in the same scope.
 - **Returns the payload, not a `Task`.** `Task` has fields only the server sets (`status`, `priorityUpdatedAt`, `contexts`, …), which the client would have to make up. The payload, with its final id, is all the "Added this session" list and the parent selection need. (Changed from `Task` at implementation, user-approved.) Interim: § 30 defines the task types for the store, and `createTask` then returns a `Task` (`tasks/TASKS-TECH.md` § 30).
 - **No retry.** `POST /api/tasks` isn't idempotent until § 30.
+- **Created tasks are read from the mutation cache (decided, user, at PR review).** The task mutation sets `gcTime: Infinity`, so every task create stays in TanStack's mutation cache for the session, and `useTasksCreatedSince(since)` lists them with `useMutationState`, leaving out a create whose status is `error`. A task that failed to save then drops out of the "Added this session" list, so it can't be picked as a parent; a page-held list kept it after the failure dialog's refresh, which only invalidates queries. Keeping creates all session is fine while the user is the only one changing their tasks; revisit it with any collaboration mode. Nothing else reads the mutation cache, so it doesn't affect ranking or any query. `submittedAt` is set when `mutate` is called, including for a create queued in the scope, so `since` filters reliably. Rejected: the page keeping its own list and dropping a task on a failure callback (a page copy of what it created, which `apps/web/CLAUDE.md` § Server data forbids).
 - **No tasks cache yet.** `TasksPage`, `TaskDetailPage`, `InProgressPage` and `LoadingGate` keep fetching as today until § 30. That's a tracked gap: a task created here appears on those pages when they next fetch.
 - **Errors.** A failed save is a technical error and goes to the central dialog. `TaskCreationPage`'s own "Failed to save task" message is removed.
 
 **`TaskCreationPage`:**
 - It reads `useContexts()`, `useCreateContext()`, `useCreateTask()` and `useResolveContextId()`.
-- On submit it calls `createTask(...)` and adds the returned task to its "Added this session" list straight away. The id is final, so the task can be set as a parent at once, and the list doesn't depend on a success callback (so § 4's "latest call" caveat doesn't apply).
+- "Added this session" is `useTasksCreatedSince(pageOpenedAt)`, newest first, so it lists the tasks created since the page opened, as today. On submit the page calls `createTask(...)`, and the task appears in the list straight away. The id is final, so the task can be set as a parent at once, and the list doesn't depend on a success callback (so § 4's "latest call" caveat doesn't apply). A selected parent that leaves the list (its create failed) is no longer sent as `parentId`.
 - The form is reset, as today.
 
 **`TaskCreationForm`:**
@@ -245,6 +248,8 @@ export function useCreateTask(): {
   - `created`: the form selects the new context's id and closes the field.
   - `duplicate`: it selects the existing context and shows the message.
   - After a merge (§ 6), the form passes its selected id through its `resolveContextId` prop when it renders and submits, so it shows the existing context selected.
+  - A selected id that isn't in `contexts` (e.g. a create the server rejected with no existing row, or one dropped by the failure dialog's refresh) counts as no context, so it's never submitted.
+  - The "already exists" message shows only while the context with that name is selected.
 - **Removed:** `addedContexts`, `mergeContexts.ts` (and its test), and `contextLoading`. The stories pass created contexts back through `useArgs`.
 
 **`RankingPage`:** reads `useContexts()` to build its slides, instead of `getContextItems()` in an effect. Ranking results themselves stay as they are until § 30.
@@ -283,7 +288,7 @@ parameters: {
   - scope ordering;
   - retry only on network errors;
   - the central handler calling `onTechnicalError` only after retries are exhausted, and never for an expected error.
-- **Hooks.** `renderHook` with a fresh client for `useContexts`, `useCreateContext` (including `isSending` false while paused offline) and `useCreateTask`.
+- **Hooks.** `renderHook` with a fresh client for `useContexts`, `useCreateContext` (including `isSending` false while paused offline), `useCreateTask` and `useTasksCreatedSince` (failed creates left out).
 - **`DataStoreContainer`.** Render tests:
   - a failure the retry recovers from opens no dialog;
   - a failed first attempt and a failed retry open it once;
