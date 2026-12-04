@@ -63,7 +63,7 @@ Every change lands on `main` through a GitHub PR, even as a solo contributor —
 2. Run `/code-review` on the branch. Fix its findings, or raise the ones you disagree with with the user, before pushing. It checks the code against the CLAUDE.md rules, including the layer rules in `apps/web/CLAUDE.md` § Layers that lint can't check.
 3. `git fetch origin`, then check divergence in **both** directions before pushing: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry — flag anything unexpected).
 4. Push the branch: `git push -u origin <branch>`.
-5. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. In "How AI was used", describe prompts by what was asked and what the user reviewed or decided, not as verbatim quotes, and list the user's corrections separately from slips the agent caught itself.
+5. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. In "How AI was used", list only interactions that changed the PR, one short line each: the user's corrections separately from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
 6. The user reviews and merges on GitHub. The agent never merges.
 7. Afterwards: `git checkout main`, `git pull --ff-only`, then delete the branch locally and on the remote. End on a clean `main` in sync with `origin/main`.
 
