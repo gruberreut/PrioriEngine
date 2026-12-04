@@ -29,7 +29,7 @@ assets/       — SVG icons and static files
 Put each piece of logic in the layer that owns it:
 
 - **`services/`**: HTTP calls, and turning API rows into the app's types. Nothing else.
-- **`domain/`**: rules about the data itself, true however it's shown. Examples are validation, duplicate checks, and a value the server assigns that the client must predict (`nextSlideIndex`). No React, no I/O, and no display terms such as colors, palettes, labels or layout.
+- **`domain/`**: rules about the data itself, true however it's shown. Examples are validation, duplicate checks, and rules the client checks before the server does (`isContextNameTaken`). No React, no I/O, and no display terms such as colors, palettes, labels or layout.
 - **`data/`**: the store. It caches, writes optimistically, merges and invalidates. It holds data as the server defines it, in the server's order, and never reshapes it for a screen.
 - **Components**: everything that's only for display, such as picking a color, formatting or grouping for one view. If one component uses it, it stays in that component. If several do, it goes in a UI utility next to them, in `components/` or the feature folder.
 

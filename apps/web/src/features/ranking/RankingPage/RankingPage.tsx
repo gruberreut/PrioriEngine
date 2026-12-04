@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { Carousel, type SwipeDirection } from "../../../components/Carousel/Carousel";
 import { ParamsForm, type RankParams } from "../ParamsForm/ParamsForm";
 import { ParamsBar } from "../ParamsBar/ParamsBar";
@@ -43,7 +43,7 @@ function buildSlides(contexts: ContextItem[]): SlideData[] {
   const contextSlides: SlideData[] = contexts.map((c) => ({
     label: c.name,
     context: c.name,
-    slideIndex: c.slideIndex,
+    slideIndex: c.slideIndex ?? undefined,
     state: "idle",
   }));
   return [allSlide, ...contextSlides];
@@ -82,6 +82,17 @@ export function RankingPage() {
   useEffect(() => {
     slidesRef.current = slides;
   }, [slides]);
+  // The rebuild dropped every result, so requests still in flight belong to the
+  // old list and are made stale, and the slide on screen loads again. Declared
+  // after the sync above, so loadSlide reads the rebuilt slides.
+  const reloadActiveSlide = useEffectEvent(() => {
+    const slideIndex = activeIndex - 1;
+    if (slideIndex >= 0) loadSlide(slideIndex);
+  });
+  useEffect(() => {
+    paramsVersionRef.current++;
+    reloadActiveSlide();
+  }, [contexts]);
 
   // Resets every slide to idle (dropping stale results) and, if a results
   // slide is already the one on screen, immediately reloads it - swiping
