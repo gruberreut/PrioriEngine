@@ -2,14 +2,16 @@ import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { getContextItems, postContext, toContextItem, type ContextItem, type ContextRow } from "../services/contextService";
 import type { ApiError } from "../services/apiFetch";
-import { isContextNameTaken, nextSlideIndex } from "../domain/contexts";
+import { isContextNameTaken } from "../domain/contexts";
 import { retryOnceOnNetworkError } from "./core/queryClient";
 import { createScope } from "./core/scopes";
 
 // Contexts in the client data store (documentation/techDesign/client-data-store/lld.md § 6).
 //
 // Invalidation table
-//   create: appends to contextKeys.all optimistically, invalidates nothing.
+//   create: appends to contextKeys.all optimistically, invalidates nothing
+//           (except after a name_taken with no existing row, see onError).
+//   useAddCreatedContext: upserts a context created outside the store (interim).
 //
 // Contexts load once per session: every change goes through this module, so
 // the list never goes stale. `Infinity` rather than 'static', so the failure
@@ -24,8 +26,10 @@ export const contextKeys = {
 
 const NO_CONTEXTS: ContextItem[] = [];
 
+// Server order. A context the server hasn't confirmed has no slideIndex yet
+// and goes last; the sort is stable, so unconfirmed ones keep creation order.
 function sortBySlideIndex(contexts: ContextItem[]): ContextItem[] {
-  return [...contexts].sort((a, b) => a.slideIndex - b.slideIndex);
+  return [...contexts].sort((a, b) => (a.slideIndex ?? Infinity) - (b.slideIndex ?? Infinity));
 }
 
 // Adds the row, or replaces the row with the same id, then re-sorts.
@@ -73,6 +77,19 @@ export function useContexts(): { contexts: ContextItem[]; isLoading: boolean } {
 
 // ---- Creating ----
 
+// Interim until TaskCreationForm creates through useCreateContext (tasks/TASKS-TECH.md
+// § 56): adds a context the page created through the old service to the list, so
+// every reader sees it. Does nothing before the list has loaded, since the first
+// fetch will include it.
+export function useAddCreatedContext(): (context: ContextItem) => void {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (context: ContextItem) =>
+      queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => (prev ? upsert(prev, context) : prev)),
+    [queryClient],
+  );
+}
+
 export type CreateContextResult =
   | { status: "created"; context: ContextItem } // the optimistic row, with its final id
   | { status: "duplicate"; existing: ContextItem }; // caught before sending
@@ -105,9 +122,9 @@ export function useCreateContext(): {
       // Cancel any list fetch in flight first: its response was read before this
       // context existed, and landing after the write below would wipe the new row.
       await queryClient.cancelQueries({ queryKey: contextKeys.all });
-      // The slideIndex is a prediction: the server's value replaces it on success.
+      // No slideIndex until the server assigns it in onSuccess.
       queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) =>
-        upsert(prev, { id, name, slideIndex: nextSlideIndex(prev ?? []) }),
+        upsert(prev, { id, name, slideIndex: null }),
       );
     },
     onSuccess: (saved) => {
@@ -117,7 +134,13 @@ export function useCreateContext(): {
       // A technical error does nothing here: the failure dialog's refresh removes the row.
       if (error.code !== "name_taken") return;
       const existing = existingFromNameTaken(error);
-      if (!existing) return;
+      if (!existing) {
+        // Nothing to merge into: drop the row the server never stored, and refetch
+        // the list to pick up the context that holds the name.
+        queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => prev?.filter((c) => c.id !== id));
+        void queryClient.invalidateQueries({ queryKey: contextKeys.all });
+        return;
+      }
       // Same name means the same context: drop the optimistic row and point its id at the existing one.
       mergesFor(queryClient).set(id, existing.id);
       queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => {
@@ -143,13 +166,13 @@ export function useCreateContext(): {
 
       const id = crypto.randomUUID();
       mutate({ id, name });
-      return { status: "created", context: { id, name, slideIndex: nextSlideIndex(contexts) } };
+      return { status: "created", context: { id, name, slideIndex: null } };
     },
     [queryClient, mutate],
   );
 
   const nameTakenMessage =
-    mutation.error?.code === "name_taken" && mutation.variables
+    mutation.error && mutation.variables && existingFromNameTaken(mutation.error)
       ? `"${mutation.variables.name}" already exists, so it's selected instead.`
       : null;
 

@@ -202,6 +202,8 @@ An existing risk this change doesn't introduce but makes slightly more reachable
 
 ### `slideIndex`: predicted, then reconciled
 
+**Superseded at PR review (§ 56):** the client no longer predicts `slideIndex`. The optimistic row has `slideIndex: null` and sorts last until the server's value arrives in `onSuccess`. The prediction needed the server's formula and palette size copied into the client, and wasn't worth that for a value that arrives a moment later. See LLD § 6. The original design follows.
+
 - The store predicts `(max slideIndex in the cached list + 1) % 8`. That's the server's formula applied to what the client can see, and it's what the optimistic row is drawn with.
 - On success, the server's row replaces the optimistic one, and the server's `slideIndex` wins (§ 14 invariant: the server assigns it).
 - The prediction is wrong when the client's list isn't the whole picture: a context created from another device since the last fetch, or, once § 42 lands, an archived context holding the highest index (`GET` excludes archived rows, but the server's `MAX` includes them). The visible effect is the new context's colour changing once, when the response arrives. That's acceptable for now. If it becomes noticeable after § 42, `GET /api/contexts` can return the next index alongside the list. That's a small, additive change, so it's deferred rather than designed now.

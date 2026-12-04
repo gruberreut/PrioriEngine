@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { TaskCreationForm, type TaskCreationPayload } from "../TaskCreationForm/TaskCreationForm";
-import { useContexts, type ContextItem } from "../../../data/contexts";
+import { useAddCreatedContext, useContexts, type ContextItem } from "../../../data/contexts";
 import { createTask, createContext } from "../../../services/taskCreationService";
 import type { Task } from "../../../types/task";
 import { ListRow } from "../../../components/ListRow/ListRow";
@@ -40,6 +40,7 @@ export function TaskCreationPage() {
   const urlParentId = searchParams.get("parentId");
   const urlParentTitle = searchParams.get("parentTitle");
   const { contexts } = useContexts();
+  const addCreatedContext = useAddCreatedContext();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdTasks, setCreatedTasks] = useState<Task[]>([]);
@@ -67,10 +68,12 @@ export function TaskCreationPage() {
   }
 
   // Interim until the form moves onto useCreateContext (§ 56): the context is
-  // created outside the store, so the form's own addedContexts shows it, but the
-  // "Added this session" rows below don't name it until the page reloads.
+  // created outside the store, then added to it, so the picker keeps it after
+  // the form remounts and the Ranking page shows it.
   async function handleCreateContext(name: string): Promise<ContextItem> {
-    return createContext(name);
+    const created = await createContext(name);
+    addCreatedContext(created);
+    return created;
   }
 
   const selectedParent = createdTasks.find((t) => t.id === selectedParentId);

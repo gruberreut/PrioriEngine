@@ -153,9 +153,9 @@ export function useResolveContextId(): (id: string) => string;                  
   2. Otherwise it generates `crypto.randomUUID()`, calls `mutate({ id, name })` and returns `created` with the optimistic row. The row is in the cached list, and can be selected, at once (optimistic, decided, user).
 - **One create at a time (decided, user).** The form doesn't allow a second create while the current one is being sent, so `nameTakenMessage` always belongs to the current call (§ 4's "latest call" caveat). While a create is paused offline, Add is enabled again (§ 4).
 - **Mutation:** `mutationKey: contextKeys.create`, the shared create scope (§ 5), `retry: retryOnceOnNetworkError`, and `meta: { expectedErrors: ["name_taken"] }`.
-  - `onMutate`: `cancelQueries(contextKeys.all)`, then it appends `{ id, name, slideIndex: predicted }` and re-sorts. The prediction is `nextSlideIndex` (§ 7), the server's formula `((max ?? -1) + 1) % 8`.
+  - `onMutate`: `cancelQueries(contextKeys.all)`, then it appends `{ id, name, slideIndex: null }`. The client doesn't predict `slideIndex` (decided, user, at PR review): the row sorts last until the server assigns it. This replaces the HLD's prediction (HLD § `slideIndex`), which needed the server's formula and palette size copied into the client.
   - `onSuccess`: upsert the server's row by id (the server's `slideIndex` wins), then re-sort.
-  - `onError` with `name_taken`: merge into the existing context (below). On a technical error it does nothing; the dialog's refresh removes the row.
+  - `onError` with `name_taken`: merge into the existing context (below). If the 409 body has no context row, there's nothing to merge into: it removes the optimistic row, invalidates `contextKeys.all` so the refetch brings in the context that holds the name, and shows no message. On a technical error it does nothing; the dialog's refresh removes the row.
 - **`name_taken` merges into the existing context (decided, user).** Same name means the same context. `onError`:
   1. removes the optimistic row, and adds the existing context from the 409 body if it isn't cached already;
   2. records `optimisticId → existingId` in the client's merge map, read through `resolveContextId`.
@@ -164,13 +164,12 @@ export function useResolveContextId(): (id: string) => string;                  
 
   A task queued behind the rejected context is sent to the existing one (§ 5). A page holding a selected context id (the task form) resolves it the same way, so the form shows the existing context selected. If the form is still showing that create, it also shows an inline "already exists, using it" message. If not (e.g. it was created offline and rejected after reconnect), the merge happens without a message. This is the one place an id is rewritten, and it's limited to creates still queued in the shared scope. The map lives only in memory, like paused mutations (§ 15). Rejected: renaming the new context (`garden-2`, "copy of garden"), which creates a context the user didn't ask for.
 - **Invalidation table** (a comment at the top of the module, guide §6): "create: appends to `contextKeys.all`, invalidates nothing".
+- **Interim: `useAddCreatedContext()` (added at PR review).** Until the form creates through `useCreateContext` (`tasks/TASKS-TECH.md` § 56), `TaskCreationPage` creates contexts through the old `taskCreationService.createContext` and then upserts the result into `contextKeys.all` with this hook, so the picker and the Ranking page see it. It does nothing before the list has loaded. It's removed with the form item.
 - **No create before the list has loaded.** Otherwise `cancelQueries` would cancel the first fetch, and the list would hold only the new context.
 
 ## 7. Shared domain rules: `src/domain/`
 
 `isContextNameTaken(name: string, contexts: ContextItem[]): ContextItem | undefined` lives in `src/domain/contexts.ts`. It trims the name and compares it exactly, as the `(user_id, name)` unique constraint does, and returns the matching context so the caller can select it.
-
-`nextSlideIndex(contexts: ContextItem[]): number` lives there too. It is the server's rule for a new context's `slideIndex`, `((max ?? -1) + 1) % 8`, which `data/contexts.ts` uses to predict the optimistic row's value. It's a rule about the data, not about display, so it isn't in `data/`, and the wrap count isn't named after the palette. The 8 is still written on both sides (server and `domain/`), with a comment on each pointing to the other.
 
 - `src/domain/` holds pure domain rules: no React, no I/O. Both `data/` and components may import from it, so the presentational `TaskCreationForm` and `data/contexts.ts` share one rule.
 - The duplicate check is per user on both sides. The cached list holds only the user's own contexts, and the server's constraint is on `(user_id, name)`.
@@ -278,7 +277,7 @@ parameters: {
 - **React-rendering tests are added** (`@testing-library/react`, `@testing-library/user-event`, jsdom), set up in their own PR first: `tasks/TASKS-TECH.md` § 59.
 - **Data layer.** Each `data/` module's query and mutation logic is tested through a fresh `QueryClient` with `fetch` stubbed:
   - the optimistic append and the upsert reconcile;
-  - the optimistic row's `slideIndex` (the rule itself is tested in `domain/`);
+  - the optimistic row having no `slideIndex` until the server's arrives;
   - the `name_taken` merge and `resolveContextId`, including that a fresh client starts with an empty merge map;
   - scope ordering;
   - retry only on network errors;

@@ -345,6 +345,8 @@ This is a monotonically increasing counter, not "reuse the first free slot": a c
 
 This is designed to keep working once contexts can be archived (§42 of `tasks/TASKS-FEATURES.md`, not yet built): archiving is a soft flag, not a row delete, so a removed context's `slideIndex` simply retires along with it rather than being freed for reuse — no change needed here when that lands.
 
+**The client doesn't predict `slideIndex`** (decided at the § 56 PR review). A context created optimistically has `slideIndex: null`, sorts last, and gets its index when the server answers. Predicting it meant copying the server's formula and the palette size into the client, which caused review findings of its own, for a value that arrives a moment later. **Standing condition (user):** if `slideIndex` causes further complications, drop it rather than work around it: derive the color from the context's position in the list instead, and accept that archiving (§ 42) then shifts later contexts' colors. Rejected for now: dropping it at once, which means a migration, an API change and reopening this section, while the prediction was the only part causing trouble.
+
 ---
 
 ## Full-Stack Request Flow

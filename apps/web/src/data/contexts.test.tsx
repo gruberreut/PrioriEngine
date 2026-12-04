@@ -8,6 +8,7 @@ import {
   contextKeys,
   resolveContextId,
   useContexts,
+  useAddCreatedContext,
   useCreateContext,
   useResolveContextId,
   type ContextItem,
@@ -90,7 +91,7 @@ describe("useContexts", () => {
 });
 
 describe("useCreateContext", () => {
-  it("adds the context to the list at once, with a client id and the predicted slideIndex", async () => {
+  it("adds the context to the end of the list at once, with a client id and no slideIndex yet", async () => {
     const { result } = await renderLoaded();
 
     let outcome!: ReturnType<typeof result.current.create.createContext>;
@@ -100,7 +101,7 @@ describe("useCreateContext", () => {
 
     expect(outcome.status).toBe("created");
     const created = outcome.status === "created" ? outcome.context : undefined;
-    expect(created).toMatchObject({ name: "Errands", slideIndex: 2 });
+    expect(created).toMatchObject({ name: "Errands", slideIndex: null });
     await waitFor(() => expect(result.current.list.contexts).toEqual([garden, work, created]));
     expect(postedBodies()).toEqual([{ id: created?.id, name: "Errands" }]);
   });
@@ -161,6 +162,25 @@ describe("useCreateContext", () => {
     const { result } = renderHook(() => useCreateContext(), { wrapper });
 
     expect(() => result.current.createContext("Errands")).toThrow(/before the contexts list loaded/);
+  });
+
+  it("after a name_taken with no existing context in the body, drops the row and refetches", async () => {
+    let lists = 0;
+    fetchMock.mockImplementation(async (_path: string, init?: RequestInit) => {
+      if (init?.method === "POST") return json(409, { error: "Context name already taken", code: "name_taken" });
+      lists++;
+      return json(200, [garden, work]);
+    });
+    const { result } = await renderLoaded();
+
+    act(() => {
+      result.current.create.createContext("Errands");
+    });
+
+    await waitFor(() => expect(lists).toBe(2));
+    expect(result.current.list.contexts).toEqual([garden, work]);
+    expect(result.current.create.nameTakenMessage).toBeNull();
+    expect(onTechnicalError).not.toHaveBeenCalled();
   });
 
   describe("when the server says the name is taken", () => {
@@ -327,5 +347,25 @@ describe("useCreateContext", () => {
     posts[0].resolve(json(201, { id: firstId, name: "Errands", slideIndex: 2 }));
     await waitFor(() => expect(posts).toHaveLength(2));
     expect((postedBodies()[1] as { name: string }).name).toBe("Reading");
+  });
+});
+
+describe("useAddCreatedContext", () => {
+  it("adds a context created outside the store to the list, in server order", async () => {
+    const hook = renderHook(() => ({ list: useContexts(), add: useAddCreatedContext() }), { wrapper });
+    await waitFor(() => expect(hook.result.current.list.isLoading).toBe(false));
+    const errands: ContextItem = { id: "c-errands", name: "Errands", slideIndex: 2 };
+
+    act(() => hook.result.current.add(errands));
+
+    await waitFor(() => expect(hook.result.current.list.contexts).toEqual([garden, work, errands]));
+  });
+
+  it("does nothing before the list has loaded", () => {
+    const { result } = renderHook(() => useAddCreatedContext(), { wrapper });
+
+    act(() => result.current({ id: "c-errands", name: "Errands", slideIndex: 2 }));
+
+    expect(client.getQueryData(contextKeys.all)).toBeUndefined();
   });
 });

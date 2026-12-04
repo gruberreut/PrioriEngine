@@ -8,8 +8,7 @@ import { isUuid, nonEmptyTrimmed, parseJsonObject } from "../lib/validation.js";
 
 type Db = NodePgDatabase<typeof schema>;
 
-// Matches the number of --color-slide-* tints in tokens.css. The web client
-// predicts slideIndex with the same count (apps/web/src/domain/contexts.ts).
+// Matches the number of --color-slide-* tints in tokens.css.
 const SLIDE_PALETTE_SIZE = 8;
 
 type ContextRow = typeof contextsTable.$inferSelect;
