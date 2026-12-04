@@ -35,7 +35,7 @@ Run `git fetch origin` first. If the PR's `headRefName` isn't the current branch
 
 ## 3. MERGED — clean up
 
-Run the post-merge step of `CLAUDE.md` § Branch Workflow ("Afterwards", step 6) for the PR's `headRefName`. Before deleting, check the branch has no local commits that aren't on the PR (`git log origin/<headRefName>..<headRefName>`); if it does, stop and ask. If the remote branch is already gone, say so and continue.
+Run the post-merge step of `CLAUDE.md` § Branch Workflow ("Afterwards", step 7) for the PR's `headRefName`. Before deleting, check the branch has no local commits that aren't on the PR (`git log origin/<headRefName>..<headRefName>`); if it does, stop and ask. If the remote branch is already gone, say so and continue.
 
 Finish by running `git status -sb` and confirm it shows `## main...origin/main` with no ahead/behind count and no changes. Report anything else as not clean.
 

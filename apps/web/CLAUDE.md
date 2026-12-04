@@ -24,6 +24,17 @@ assets/       — SVG icons and static files
 
 **Entity components** (`src/entity/`) are components that represent a domain entity (e.g. a Task) and are naturally reused across multiple features. They are domain-aware but not feature-specific. When a component shows signs of becoming an entity component — it is being imported from a second feature, or a future task explicitly plans to use it outside its origin feature — flag this and propose moving it to `src/entity/` before the second use is implemented.
 
+## Layers
+
+Put each piece of logic in the layer that owns it:
+
+- **`services/`**: HTTP calls, and turning API rows into the app's types. Nothing else.
+- **`domain/`**: rules about the data itself, true however it's shown. Examples are validation, duplicate checks, and a value the server assigns that the client must predict (`nextSlideIndex`). No React, no I/O, and no display terms such as colors, palettes, labels or layout.
+- **`data/`**: the store. It caches, writes optimistically, merges and invalidates. It holds data as the server defines it, in the server's order, and never reshapes it for a screen.
+- **Components**: everything that's only for display, such as picking a color, formatting or grouping for one view. If one component uses it, it stays in that component. If several do, it goes in a UI utility next to them, in `components/` or the feature folder.
+
+ESLint enforces which folder may import which (`eslint.config.js` § Layer rules), so the commit hook blocks a wrong import. Whether something is a display concept or a domain rule can't be linted. Check it against this section when writing an LLD and when reviewing, and `/code-review` checks it before the push (root `CLAUDE.md` § Branch Workflow).
+
 ## Server data
 
 Server data (contexts now; tasks and ranking results later) goes through the client data store: the TanStack Query cache, `src/data/core/` for the shared wiring, and one `src/data/<entity>.ts` module per entity. `src/data/core/` is built (`apiFetch` lives in `services/`, the `QueryClient` and `DataStoreContainer` in `data/core/`), and so is `data/contexts.ts`. Task create comes with § 56 (`tasks/TASKS-TECH.md`), and the rest of tasks and ranking results with § 30. Hard rules:
@@ -32,7 +43,7 @@ Server data (contexts now; tasks and ranking results later) goes through the cli
 - Only `data/` calls `services/`. Only `data/`, the app root, the Storybook decorator and tests import `@tanstack/react-query`.
 - No copy of store data in `useState`, no "plus what I created" lists, no deduping or merging server data in components, and no mirroring request status in state.
 - Components never catch backend errors and never use `mutateAsync`. User-correctable errors come from the hook's return value; technical errors go to the central dialog.
-- Pure domain rules (no React, no I/O) live in `src/domain/`.
+- Pure domain rules (no React, no I/O) live in `src/domain/` (see § Layers).
 
 The full rules and their reasons are in [`guidelines/STORE_BEST_PRACTICES.md`](../../guidelines/STORE_BEST_PRACTICES.md), and the design in `documentation/techDesign/client-data-store/lld.md`.
 
