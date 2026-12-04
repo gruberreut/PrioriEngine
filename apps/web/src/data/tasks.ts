@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
 import { createTask as postTask, type CreateTaskPayload } from "../services/taskCreationService";
 import type { Task } from "../types/task";
 import type { ApiError } from "../services/apiFetch";
@@ -12,6 +12,11 @@ import { createScope } from "./core/scopes";
 //
 // Invalidation table
 //   create: no tasks cache yet, so it changes nothing in the store.
+//
+// Task creates are kept in the mutation cache for the whole session (gcTime:
+// Infinity), so useTasksCreatedSince can list them. Fine while the user is the
+// only one changing their tasks; revisit with collaboration. Nothing else reads
+// the mutation cache, so this doesn't affect ranking or any query.
 
 export type { CreateTaskPayload };
 
@@ -27,6 +32,7 @@ export function useCreateTask(): {
 
   const mutation = useMutation<Task, ApiError, CreateTaskPayload>({
     mutationKey: taskKeys.create,
+    gcTime: Infinity,
     // Same scope as context create, so a task is sent only after the context it
     // references has been (§ 5).
     scope: createScope,
@@ -51,4 +57,16 @@ export function useCreateTask(): {
   );
 
   return { createTask, isSending: mutation.isPending && !mutation.isPaused };
+}
+
+// Tasks created since `since` (ms), as sent, oldest first. A create that failed
+// is left out: the server doesn't have it, so nothing may reference it.
+export function useTasksCreatedSince(since: number): CreateTaskPayload[] {
+  return useMutationState<CreateTaskPayload>({
+    filters: {
+      mutationKey: taskKeys.create,
+      predicate: (mutation) => mutation.state.status !== "error" && mutation.state.submittedAt >= since,
+    },
+    select: (mutation) => mutation.state.variables as CreateTaskPayload,
+  });
 }

@@ -84,12 +84,15 @@ describe("TaskCreationForm", () => {
     });
 
     it("selects the existing context, with a message, when the create finds a duplicate", async () => {
+      // The store's list has "Work" before the form's props catch up.
       const onCreateContext = vi.fn(() => ({ status: "duplicate" as const, existing: work }));
-      render(<TaskCreationForm {...defaultProps} contexts={[garden]} onCreateContext={onCreateContext} />);
+      const { rerender } = render(<TaskCreationForm {...defaultProps} contexts={[garden]} onCreateContext={onCreateContext} />);
       await openNewContextField();
 
       await userEvent.type(screen.getByRole("textbox", { name: "Context name" }), "Work{Enter}");
+      rerender(<TaskCreationForm {...defaultProps} contexts={[garden, work]} onCreateContext={onCreateContext} />);
 
+      expect(contextTrigger().textContent).toBe("Work");
       expect(screen.getByText(`"Work" already exists`)).toBeTruthy();
       expect(screen.queryByRole("textbox", { name: "Context name" })).toBeNull();
     });
@@ -132,6 +135,22 @@ describe("TaskCreationForm", () => {
       expect(screen.getByText(`"Work" already exists`)).toBeTruthy();
     });
 
+    it("hides the message once another context is selected", async () => {
+      render(
+        <TaskCreationForm
+          {...defaultProps}
+          defaultContextId="c-sent"
+          resolveContextId={resolveContextId}
+          contextNameTakenOnServer="Work"
+        />,
+      );
+
+      await userEvent.click(contextTrigger());
+      await userEvent.click(screen.getByRole("option", { name: "Garden" }));
+
+      expect(screen.queryByText(`"Work" already exists`)).toBeNull();
+    });
+
     it("submits the existing context's id", async () => {
       const onSubmit = vi.fn();
       render(
@@ -142,6 +161,19 @@ describe("TaskCreationForm", () => {
       await userEvent.click(screen.getByRole("button", { name: "Save task" }));
 
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: work.id }));
+    });
+  });
+
+  describe("a selected context that's no longer in the list", () => {
+    it("is shown and submitted as no context", async () => {
+      const onSubmit = vi.fn();
+      render(<TaskCreationForm {...defaultProps} defaultContextId="c-dropped" onSubmit={onSubmit} />);
+
+      expect(contextTrigger().textContent).toBe("No context");
+      await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Write report");
+      await userEvent.click(screen.getByRole("button", { name: "Save task" }));
+
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: null }));
     });
   });
 

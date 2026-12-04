@@ -5,7 +5,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { onlineManager, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createQueryClient } from "./core/queryClient";
 import { useContexts, useCreateContext, type ContextItem } from "./contexts";
-import { useCreateTask, type CreateTaskPayload } from "./tasks";
+import { useCreateTask, useTasksCreatedSince, type CreateTaskPayload } from "./tasks";
 
 const garden: ContextItem = { id: "c-garden", name: "Garden", slideIndex: 0 };
 
@@ -172,5 +172,65 @@ describe("useCreateTask", () => {
     act(() => onlineManager.setOnline(true));
     await waitFor(() => expect(result.current.tasks.isSending).toBe(true));
     expect(posted("/api/tasks")).toHaveLength(1);
+  });
+});
+
+describe("useTasksCreatedSince", () => {
+  async function renderWithList(since: number) {
+    const hook = renderHook(
+      () => ({ list: useContexts(), tasks: useCreateTask(), created: useTasksCreatedSince(since) }),
+      { wrapper },
+    );
+    await waitFor(() => expect(hook.result.current.list.isLoaded).toBe(true));
+    return hook;
+  }
+
+  it("lists the tasks created since the given time, as sent, oldest first", async () => {
+    const { result } = await renderWithList(0);
+
+    let first!: CreateTaskPayload;
+    let second!: CreateTaskPayload;
+    act(() => {
+      first = result.current.tasks.createTask(input);
+      second = result.current.tasks.createTask({ ...input, title: "Mow the lawn" });
+    });
+
+    await waitFor(() => expect(result.current.created).toEqual([first, second]));
+  });
+
+  it("leaves out tasks created before the given time", async () => {
+    const before = await renderWithList(0);
+    act(() => {
+      before.result.current.tasks.createTask(input);
+    });
+    await waitFor(() => expect(before.result.current.created).toHaveLength(1));
+
+    const later = renderHook(() => useTasksCreatedSince(Date.now() + 1), { wrapper });
+
+    expect(later.result.current).toEqual([]);
+  });
+
+  it("leaves out a task whose create failed", async () => {
+    fetchMock.mockImplementation(async (_path: string, init?: RequestInit) =>
+      init?.method === "POST" ? json(500, { error: "Database error" }) : json(200, [garden]),
+    );
+    const { result } = await renderWithList(0);
+
+    act(() => {
+      result.current.tasks.createTask(input);
+    });
+
+    await waitFor(() => expect(onTechnicalError).toHaveBeenCalled());
+    expect(result.current.created).toEqual([]);
+  });
+
+  it("keeps finished creates for the whole session", async () => {
+    const { result } = await renderWithList(0);
+
+    act(() => {
+      result.current.tasks.createTask(input);
+    });
+
+    expect(client.getMutationCache().getAll()[0].options.gcTime).toBe(Infinity);
   });
 });
