@@ -2,7 +2,7 @@
 
 Features: the goal is a behaviour users see. Read this file only when `TASKS-BUGS.md`, `TASKS-AI-PROCESS.md` and `TASKS-TECH.md` have no open, unblocked items, or when asked (see `CLAUDE.md` § Task Tracking). Before starting a section here, check `TASKS-BUGS.md` and `TASKS-TECH.md` for open items in the same area and do those first, or ask.
 
-**Priority order:** §50 (priority signal quality) first. §35 (Onboarding sequence) is relatively high priority: take it up once its dependency, §34 (Auth), is done, ahead of lower-numbered sections that are still open. Otherwise, work through the sections in order.
+**Priority order:** §50 (priority signal quality) first, then §68 (task form on small phones). §35 (Onboarding sequence) is relatively high priority: take it up once its dependency, §34 (Auth), is done, ahead of lower-numbered sections that are still open. Otherwise, work through the sections in order.
 
 Section numbers are shared with `TASKS-BUGS.md`, `TASKS-AI-PROCESS.md`, `TASKS-TECH.md`, `TASKS-DONE.md` and the archive files in `done/`, and never reused. A number missing here is in one of those.
 
@@ -23,6 +23,18 @@ Interim in the AI task input design: the AI infers priority from cues in the tex
 - [ ] Decide the default priority and duration used when nothing is stated or inferred, as one source of truth for the form, AI drafts and the engine fallback (today: form 3 / 20 min, engine 5 / 30 min, `resolveTask.ts` 30 min)
 - [ ] Coordinate with § 49 (parent and child priorities)
 - [ ] Record the decisions in `documentation/ARCHITECTURE.md`
+
+---
+
+## 68. Task form fits small phones (`task-form-small-screens`) — high priority
+
+Filed out of order, right after § 50, because it's high priority; the section number doesn't reflect that. Found by the user in Storybook during § 56 (`tasks/TASKS-TECH.md`).
+
+At 320×568, `TaskCreationForm` overflows horizontally: the priority field does, and so do the Add and Cancel buttons in the new-context row. The overflow starts in `PriorityPicker` (`src/features/tasks/PriorityPicker/`, which uses `SplitGroup`). The fix isn't decided yet.
+
+- [ ] Find the cause in `PriorityPicker` at 320px wide, and whether it also pushes the new-context row out (the form growing to the picker's width) or that row overflows on its own
+- [ ] Decide the small-screen layout for the priority field and the new-context row, and fix it mobile-first (base rules for the smallest screen, `@media (width >= N)` for wider ones)
+- [ ] `TaskCreationForm` and `PriorityPicker` show no horizontal overflow at 320×568 in Storybook, and their stories include a 320px viewport so it stays checked
 
 ---
 
