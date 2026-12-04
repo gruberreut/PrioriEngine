@@ -24,7 +24,7 @@ export const contextKeys = {
   create: ["contexts", "create"] as const, // the mutation key
 };
 
-const NO_CONTEXTS: ContextItem[] = [];
+const STABLE_EMPTY_CONTEXTS_WHILE_LOADING: ContextItem[] = [];
 
 // Server order. A context the server hasn't confirmed has no slideIndex yet
 // and goes last; the sort is stable, so unconfirmed ones keep creation order.
@@ -45,13 +45,26 @@ function upsert(contexts: ContextItem[] | undefined, row: ContextItem): ContextI
 
 const mergesByClient = new WeakMap<QueryClient, Map<string, string>>();
 
-function mergesFor(queryClient: QueryClient): Map<string, string> {
+// Records that fromId now means toId, in this client's merge map.
+function recordContextMerge(queryClient: QueryClient, fromId: string, toId: string): void {
   let merges = mergesByClient.get(queryClient);
   if (!merges) {
     merges = new Map();
     mergesByClient.set(queryClient, merges);
   }
-  return merges;
+  merges.set(fromId, toId);
+}
+
+// Same name means the same context: drops the optimistic row, adds the existing
+// context if the list doesn't have it yet, and points the optimistic id at it.
+function mergeDuplicateContext(queryClient: QueryClient, optimisticId: string, existing: ContextItem): void {
+  recordContextMerge(queryClient, optimisticId, existing.id);
+  queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => {
+    const withoutOptimistic = (prev ?? []).filter((c) => c.id !== optimisticId);
+    return withoutOptimistic.some((c) => c.id === existing.id)
+      ? withoutOptimistic
+      : sortBySlideIndex([...withoutOptimistic, existing]);
+  });
 }
 
 export function resolveContextId(queryClient: QueryClient, id: string): string {
@@ -72,7 +85,7 @@ export function useContexts(): { contexts: ContextItem[]; isLoading: boolean } {
     staleTime: Infinity,
     gcTime: Infinity,
   });
-  return { contexts: data ?? NO_CONTEXTS, isLoading: isPending };
+  return { contexts: data ?? STABLE_EMPTY_CONTEXTS_WHILE_LOADING, isLoading: isPending };
 }
 
 // ---- Creating ----
@@ -141,14 +154,7 @@ export function useCreateContext(): {
         void queryClient.invalidateQueries({ queryKey: contextKeys.all });
         return;
       }
-      // Same name means the same context: drop the optimistic row and point its id at the existing one.
-      mergesFor(queryClient).set(id, existing.id);
-      queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => {
-        const withoutOptimistic = (prev ?? []).filter((c) => c.id !== id);
-        return withoutOptimistic.some((c) => c.id === existing.id)
-          ? withoutOptimistic
-          : sortBySlideIndex([...withoutOptimistic, existing]);
-      });
+      mergeDuplicateContext(queryClient, id, existing);
     },
   });
 
