@@ -7,7 +7,9 @@ import { LocationPicker, type LocationRequirement } from "../../ranking/Location
 import { DurationPicker } from "../DurationPicker/DurationPicker";
 import { PriorityPicker } from "../PriorityPicker/PriorityPicker";
 import type { ContextItem } from "../../../services/contextService";
-import { mergeContexts } from "./mergeContexts";
+import type { CreateContextResult } from "../../../types/context";
+import { isContextNameTaken } from "../../../domain/contexts";
+import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskCreationForm.module.css";
 
 export interface TaskCreationPayload {
@@ -24,24 +26,34 @@ export interface TaskCreationFormProps {
   contexts: ContextItem[];
   onSubmit: (payload: TaskCreationPayload) => void;
   onCancel: () => void;
-  onCreateContext: (name: string) => Promise<ContextItem>;
-  loading?: boolean;
+  onCreateContext: (name: string) => CreateContextResult;
+  onNewContextNameChange?: (name: string) => void;
+  contextNameTakenOnServer?: string | null;
+  addContextDisabled?: boolean;
+  submitDisabled?: boolean;
+  /** After the server finds a created context's name taken, maps its id to the existing context's. */
+  resolveContextId?: (id: string) => string;
   defaultContextId?: string | null;
 }
 
 const NEW_CONTEXT_VALUE = "__new__";
+
+const unchangedContextId = (id: string) => id;
 
 export function TaskCreationForm({
   contexts,
   onSubmit,
   onCancel,
   onCreateContext,
-  loading = false,
+  onNewContextNameChange,
+  contextNameTakenOnServer = null,
+  addContextDisabled = false,
+  submitDisabled = false,
+  resolveContextId = unchangedContextId,
   defaultContextId,
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
-  const [addedContexts, setAddedContexts] = useState<ContextItem[]>([]);
   const [contextId, setContextId] = useState<string | undefined>(defaultContextId ?? undefined);
   // Re-select when the caller's default changes, adjusting state during render
   // rather than in an effect (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
@@ -52,7 +64,7 @@ export function TaskCreationForm({
   }
   const [isCreatingContext, setIsCreatingContext] = useState(false);
   const [newContextName, setNewContextName] = useState("");
-  const [contextLoading, setContextLoading] = useState(false);
+  const [duplicateNameOnAdd, setDuplicateNameOnAdd] = useState<string | null>(null);
 
   const [priority, setPriority] = useState(3);
   const [dueDate, setDueDate] = useState<string | undefined>(undefined);
@@ -60,7 +72,13 @@ export function TaskCreationForm({
   const [energy, setEnergy] = useState<EnergyLevel>("medium");
   const [location, setLocation] = useState<LocationRequirement>("anywhere");
 
+  // Resolved on every render: the selected context may since have been merged into an existing one.
+  const selectedContextId = contextId === undefined ? undefined : resolveContextId(contextId);
+  const takenContext = isContextNameTaken(newContextName, contexts);
+  const canAddContext = !addContextDisabled && newContextName.trim() !== "" && !takenContext;
+
   function handleContextChange(value: string | undefined) {
+    setDuplicateNameOnAdd(null);
     if (value === NEW_CONTEXT_VALUE) {
       setIsCreatingContext(true);
     } else {
@@ -68,25 +86,33 @@ export function TaskCreationForm({
     }
   }
 
-  async function handleAddContext() {
-    if (contextLoading) return;
-    const name = newContextName.trim();
-    if (!name) return;
-    setContextLoading(true);
-    try {
-      const created = await onCreateContext(name);
-      setAddedContexts((prev) => [...prev, created]);
-      setContextId(created.id);
-      setIsCreatingContext(false);
-      setNewContextName("");
-    } finally {
-      setContextLoading(false);
-    }
+  function handleNewContextNameChange(name: string) {
+    setNewContextName(name);
+    onNewContextNameChange?.(name);
   }
 
-  function handleCancelNewContext() {
+  function closeNewContextField() {
     setIsCreatingContext(false);
     setNewContextName("");
+  }
+
+  function handleAddContext() {
+    if (!canAddContext) return;
+    const result = onCreateContext(newContextName);
+    switch (result.status) {
+      case "created":
+        setContextId(result.context.id);
+        closeNewContextField();
+        break;
+      case "duplicate":
+        setContextId(result.existing.id);
+        setDuplicateNameOnAdd(result.existing.name);
+        closeNewContextField();
+        break;
+      case "not_created":
+        // Nothing was sent: the field stays open so the user can try again.
+        break;
+    }
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -97,7 +123,7 @@ export function TaskCreationForm({
     }
     onSubmit({
       title: title.trim(),
-      contextId: contextId ?? null,
+      contextId: selectedContextId ?? null,
       priority,
       dueDate: dueDate ?? null,
       duration,
@@ -106,13 +132,12 @@ export function TaskCreationForm({
     });
   }
 
-  const allContexts = mergeContexts(contexts, addedContexts);
   const contextOptions = [
-    ...allContexts.map((c) => ({ label: c.name, value: c.id })),
+    ...contexts.map((c) => ({ label: c.name, value: c.id })),
     { label: "New context…", value: NEW_CONTEXT_VALUE },
   ];
 
-  const disabled = loading || contextLoading;
+  const takenNameNowSelected = duplicateNameOnAdd ?? contextNameTakenOnServer;
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -125,7 +150,6 @@ export function TaskCreationForm({
           if (titleError) setTitleError(false);
         }}
         placeholder="What needs to be done?"
-        disabled={disabled}
         error={titleError ? "Title is required" : undefined}
         autoFocus
       />
@@ -134,10 +158,9 @@ export function TaskCreationForm({
         <Select
           label="Context"
           options={contextOptions}
-          value={contextId}
+          value={selectedContextId}
           onChange={handleContextChange}
           placeholder="No context"
-          disabled={disabled}
         />
         {isCreatingContext && (
           <div className={styles.newContextRow}>
@@ -146,32 +169,26 @@ export function TaskCreationForm({
                 label="Context name"
                 hideLabel
                 value={newContextName}
-                onChange={setNewContextName}
+                onChange={handleNewContextNameChange}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") { e.preventDefault(); void handleAddContext(); }
-                  if (e.key === "Escape") handleCancelNewContext();
+                  if (e.key === "Enter") { e.preventDefault(); handleAddContext(); }
+                  if (e.key === "Escape") closeNewContextField();
                 }}
                 placeholder="Context name"
-                disabled={contextLoading}
+                error={takenContext ? `"${takenContext.name}" already exists` : undefined}
                 autoFocus
               />
             </div>
-            <Button
-              size="sm"
-              onClick={() => void handleAddContext()}
-              disabled={contextLoading || !newContextName.trim()}
-            >
+            <Button size="sm" onClick={handleAddContext} disabled={!canAddContext}>
               Add
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleCancelNewContext}
-              disabled={contextLoading}
-            >
+            <Button variant="secondary" size="sm" onClick={closeNewContextField}>
               Cancel
             </Button>
           </div>
+        )}
+        {takenNameNowSelected && (
+          <InlineMessage status="info">"{takenNameNowSelected}" already exists</InlineMessage>
         )}
       </div>
 
@@ -181,35 +198,31 @@ export function TaskCreationForm({
         onChange={setPriority}
         dueDate={dueDate}
         onDueDateChange={setDueDate}
-        disabled={disabled}
       />
 
       <DurationPicker
         label="Duration"
         value={duration}
         onChange={setDuration}
-        disabled={disabled}
       />
 
       <EnergyPicker
         label="Energy"
         value={energy}
         onChange={setEnergy}
-        disabled={disabled}
       />
 
       <LocationPicker
         label="Location"
         value={location}
         onChange={setLocation}
-        disabled={disabled}
       />
 
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={onCancel} disabled={disabled}>
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" disabled={contextLoading} loading={loading}>
+        <Button type="submit" disabled={submitDisabled}>
           Save task
         </Button>
       </div>
