@@ -1,7 +1,9 @@
 import { fn } from "storybook/test";
+import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { TaskCreationForm } from "./TaskCreationForm";
+import { TaskCreationForm, type TaskCreationFormProps } from "./TaskCreationForm";
 import type { ContextItem } from "../../../services/contextService";
+import { isContextNameTaken } from "../../../domain/contexts";
 
 const existingContexts: ContextItem[] = [
   { id: "ctx-1", name: "Learning", slideIndex: 0 },
@@ -12,20 +14,47 @@ const existingContexts: ContextItem[] = [
 
 const defaultArgs = {
   contexts: [],
-  loading: false,
+  contextNameTakenOnServer: null,
+  addContextDisabled: false,
+  submitDisabled: false,
+};
+
+// Stands in for the store: Add appends the new context to `contexts`, the way
+// useCreateContext adds it to the cached list, and the form receives it back
+// as a prop.
+const render: Story["render"] = (args) => {
+  const [{ contexts }, updateArgs] = useArgs<{ contexts: ContextItem[] }>();
+  return (
+    <TaskCreationForm
+      {...args}
+      contexts={contexts}
+      onCreateContext={(name) => {
+        args.onCreateContext(name);
+        const existing = isContextNameTaken(name, contexts);
+        if (existing) return { status: "duplicate", existing };
+        const context: ContextItem = { id: `ctx-${crypto.randomUUID()}`, name: name.trim(), slideIndex: null };
+        updateArgs({ contexts: [...contexts, context] });
+        return { status: "created", context };
+      }}
+    />
+  );
 };
 
 const meta: Meta<typeof TaskCreationForm> = {
   title: "Features/Tasks/TaskCreationForm",
   component: TaskCreationForm,
+  render,
   argTypes: {
     onSubmit: { action: "onSubmit" },
     onCancel: { action: "onCancel" },
+    onCreateContext: { action: "onCreateContext" },
+    onNewContextNameChange: { action: "onNewContextNameChange" },
   },
   args: {
     onSubmit: fn(),
     onCancel: fn(),
-    onCreateContext: fn().mockResolvedValue({ id: "ctx-new", name: "New context" }),
+    onCreateContext: fn() as unknown as TaskCreationFormProps["onCreateContext"],
+    onNewContextNameChange: fn(),
   },
   decorators: [
     (Story) => (
@@ -48,6 +77,26 @@ export const WithExistingContexts: Story = {
   args: { ...defaultArgs, contexts: existingContexts },
 };
 
-export const Loading: Story = {
-  args: { ...defaultArgs, contexts: existingContexts, loading: true },
+/** The context list hasn't loaded, or a context create is being sent: Add is disabled. */
+export const AddContextDisabled: Story = {
+  args: { ...defaultArgs, contexts: existingContexts, addContextDisabled: true },
+};
+
+/** A task create is being sent: Save is disabled. */
+export const SubmitDisabled: Story = {
+  args: { ...defaultArgs, contexts: existingContexts, submitDisabled: true },
+};
+
+/**
+ * The server found a new context's name taken after it was sent, and merged it
+ * into the existing context: the form shows that one selected, with the message.
+ */
+export const ContextNameTakenOnServer: Story = {
+  args: {
+    ...defaultArgs,
+    contexts: existingContexts,
+    defaultContextId: "ctx-sent",
+    resolveContextId: (id: string) => (id === "ctx-sent" ? "ctx-1" : id),
+    contextNameTakenOnServer: "Learning",
+  },
 };

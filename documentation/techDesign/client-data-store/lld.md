@@ -130,17 +130,18 @@ export const contextKeys = {
   create: ["contexts", "create"] as const, // the mutation key
 };
 
-export function useContexts(): { contexts: ContextItem[]; isLoading: boolean };
+export function useContexts(): { contexts: ContextItem[]; isLoaded: boolean }; // isLoaded: the list is cached (false while loading and after a failed load)
 
 export function useCreateContext(): {
   createContext(name: string): CreateContextResult;
   isSending: boolean;           // isPending && !isPaused: Add is disabled only while true
-  nameTakenMessage: string | null;
+  nameTakenOnServer: string | null; // the name the server found taken; the form words the message
   reset(): void;                // clears the message, e.g. when the user types
 };
 type CreateContextResult =
-  | { status: "created"; context: ContextItem }     // the optimistic row, final id
-  | { status: "duplicate"; existing: ContextItem }; // caught before sending
+  | { status: "created"; context: ContextItem }                // the optimistic row, final id
+  | { status: "duplicate"; existing: ContextItem }              // caught before sending
+  | { status: "not_created"; reason: "list_not_loaded" };       // nothing sent (below)
 
 export function resolveContextId(queryClient: QueryClient, id: string): string; // the merge map (below), for data/
 export function useResolveContextId(): (id: string) => string;                  // the same, bound to useQueryClient(), for pages
@@ -151,7 +152,7 @@ export function useResolveContextId(): (id: string) => string;                  
 - **`createContext(name)`:**
   1. Trims the name. If the cached list already has it (`isContextNameTaken`, § 7), it returns `duplicate` with the existing context and sends nothing. The page selects that context and shows the message. This is how the store's pre-send check reaches the page: a return value, with no `mutateAsync`.
   2. Otherwise it generates `crypto.randomUUID()`, calls `mutate({ id, name })` and returns `created` with the optimistic row. The row is in the cached list, and can be selected, at once (optimistic, decided, user).
-- **One create at a time (decided, user).** The form doesn't allow a second create while the current one is being sent, so `nameTakenMessage` always belongs to the current call (§ 4's "latest call" caveat). While a create is paused offline, Add is enabled again (§ 4).
+- **One create at a time (decided, user).** The form doesn't allow a second create while the current one is being sent, so `nameTakenOnServer` always belongs to the current call (§ 4's "latest call" caveat). While a create is paused offline, Add is enabled again (§ 4).
 - **Mutation:** `mutationKey: contextKeys.create`, the shared create scope (§ 5), `retry: retryOnceOnNetworkError`, and `meta: { expectedErrors: ["name_taken"] }`.
   - `onMutate`: `cancelQueries(contextKeys.all)`, then it appends `{ id, name, slideIndex: null }`. The client doesn't predict `slideIndex` (decided, user, at PR review): the row sorts last until the server assigns it. This replaces the HLD's prediction (HLD § `slideIndex`), which needed the server's formula and palette size copied into the client.
   - `onSuccess`: upsert the server's row by id (the server's `slideIndex` wins), then re-sort.
@@ -164,8 +165,7 @@ export function useResolveContextId(): (id: string) => string;                  
 
   A task queued behind the rejected context is sent to the existing one (§ 5). A page holding a selected context id (the task form) resolves it the same way, so the form shows the existing context selected. If the form is still showing that create, it also shows an inline "already exists, using it" message. If not (e.g. it was created offline and rejected after reconnect), the merge happens without a message. This is the one place an id is rewritten, and it's limited to creates still queued in the shared scope. The map lives only in memory, like paused mutations (§ 15). Rejected: renaming the new context (`garden-2`, "copy of garden"), which creates a context the user didn't ask for.
 - **Invalidation table** (a comment at the top of the module, guide §6): "create: appends to `contextKeys.all`, invalidates nothing".
-- **Interim: `useAddCreatedContext()` (added at PR review).** Until the form creates through `useCreateContext` (`tasks/TASKS-TECH.md` § 56), `TaskCreationPage` creates contexts through the old `taskCreationService.createContext` and then upserts the result into `contextKeys.all` with this hook, so the picker and the Ranking page see it. It does nothing before the list has loaded. It's removed with the form item.
-- **No create before the list has loaded.** Otherwise `cancelQueries` would cancel the first fetch, and the list would hold only the new context.
+- **No create before the list has loaded.** Otherwise `cancelQueries` would cancel the first fetch, and the list would hold only the new context. `createContext` returns `not_created` with `reason: "list_not_loaded"` and sends nothing while the list isn't cached, including after the list query failed and the user dismissed the dialog. The caller has nothing to do: a loading list arrives by itself, and a failed load already opened the dialog, whose refresh reloads it. `status` always says what happened to the create, and `reason` why, so a later cause (e.g. an archived name, § 58) is a new `reason`, not a new status. A result rather than a throw: a throw from an event handler reaches neither the dialog nor the hook's return value. The page also keeps Add disabled until `isLoaded` (§ 9), but the form's Enter key reaches the handler too, so the result is the guarantee.
 
 ## 7. Shared domain rules: `src/domain/`
 
@@ -215,12 +215,13 @@ An archived context's name is a known gap, tracked in § 58 (low priority).
 export const taskKeys = { create: ["tasks", "create"] as const };
 
 export function useCreateTask(): {
-  createTask(input: Omit<CreateTaskPayload, "id">): Task; // returns the task as sent, with its client id
+  createTask(input: Omit<CreateTaskPayload, "id">): CreateTaskPayload; // the task as sent, with its client id
   isSending: boolean;                                     // isPending && !isPaused
 };
 ```
 
 - **Scope and context id.** The mutation uses the shared create scope (§ 5). Its `mutationFn` sends `resolveContextId(queryClient, contextId)` (§ 6), with the client from the hook's `useQueryClient()`. After a technical failure of its context it's still sent (§ 5; not sending it is § 62). A subtask whose parent is still being created waits behind it in the same scope.
+- **Returns the payload, not a `Task`.** `Task` has fields only the server sets (`status`, `priorityUpdatedAt`, `contexts`, …), which the client would have to make up. The payload, with its final id, is all the "Added this session" list and the parent selection need. (Changed from `Task` at implementation, user-approved.) Interim: § 30 defines the task types for the store, and `createTask` then returns a `Task` (`tasks/TASKS-TECH.md` § 30).
 - **No retry.** `POST /api/tasks` isn't idempotent until § 30.
 - **No tasks cache yet.** `TasksPage`, `TaskDetailPage`, `InProgressPage` and `LoadingGate` keep fetching as today until § 30. That's a tracked gap: a task created here appears on those pages when they next fetch.
 - **Errors.** A failed save is a technical error and goes to the central dialog. `TaskCreationPage`'s own "Failed to save task" message is removed.
@@ -233,13 +234,13 @@ export function useCreateTask(): {
 **`TaskCreationForm`:**
 - **Props:**
   - `contexts`;
-  - `onCreateContext: (name) => CreateContextResult`;
-  - `nameTakenMessage`;
-  - `addDisabled` (no list loaded yet, or a create being sent);
+  - `onCreateContext: (name) => CreateContextResult`. The type lives in `src/types/context.ts` (re-exported by `data/contexts.ts`), since a presentational component may not import from `data/`;
+  - `contextNameTakenOnServer` (the hook's `nameTakenOnServer`). The form writes the message: wording shown to the user belongs to components, not `data/` (`apps/web/CLAUDE.md` § Layers);
+  - `addContextDisabled` (`!isLoaded`: no list yet, or its load failed; or a create being sent);
   - `submitDisabled` (a task create being sent; never while paused offline);
   - `onNewContextNameChange`, which lets the page call `reset()` to clear a server message;
   - `resolveContextId: (id) => string`, from the page's `useResolveContextId()`. Optional, defaulting to returning the id unchanged, so stories don't need it.
-- **As the user types a new name:** `isContextNameTaken(name, contexts)` (§ 7). A taken name shows the inline "already exists" message and disables Add. An empty name keeps Add disabled.
+- **As the user types a new name:** `isContextNameTaken(name, contexts)` (§ 7). A taken name shows the inline "already exists" message and disables Add. The form's other fields stay enabled while a create is sent: creates are optimistic, so only Add and Save wait. An empty name keeps Add disabled.
 - **On Add:**
   - `created`: the form selects the new context's id and closes the field.
   - `duplicate`: it selects the existing context and shows the message.

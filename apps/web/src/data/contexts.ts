@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { getContextItems, postContext, toContextItem, type ContextItem, type ContextRow } from "../services/contextService";
 import type { ApiError } from "../services/apiFetch";
 import { isContextNameTaken } from "../domain/contexts";
+import type { CreateContextResult } from "../types/context";
 import { retryOnceOnNetworkError } from "./core/queryClient";
 import { createScope } from "./core/scopes";
 
@@ -11,13 +12,12 @@ import { createScope } from "./core/scopes";
 // Invalidation table
 //   create: appends to contextKeys.all optimistically, invalidates nothing
 //           (except after a name_taken with no existing row, see onError).
-//   useAddCreatedContext: upserts a context created outside the store (interim).
 //
 // Contexts load once per session: every change goes through this module, so
 // the list never goes stale. `Infinity` rather than 'static', so the failure
 // dialog's invalidateQueries() still refetches it (§ 3).
 
-export type { ContextItem };
+export type { ContextItem, CreateContextResult };
 
 export const contextKeys = {
   all: ["contexts"] as const, // the list query
@@ -78,34 +78,18 @@ export function useResolveContextId(): (id: string) => string {
 
 // ---- Reading ----
 
-export function useContexts(): { contexts: ContextItem[]; isLoading: boolean } {
-  const { data, isPending } = useQuery({
+// isLoaded stays false after a failed load: there's no list until the failure dialog's refresh reloads it.
+export function useContexts(): { contexts: ContextItem[]; isLoaded: boolean } {
+  const { data } = useQuery({
     queryKey: contextKeys.all,
     queryFn: async ({ signal }) => sortBySlideIndex(await getContextItems(signal)),
     staleTime: Infinity,
     gcTime: Infinity,
   });
-  return { contexts: data ?? STABLE_EMPTY_CONTEXTS_WHILE_LOADING, isLoading: isPending };
+  return { contexts: data ?? STABLE_EMPTY_CONTEXTS_WHILE_LOADING, isLoaded: data !== undefined };
 }
 
 // ---- Creating ----
-
-// Interim until TaskCreationForm creates through useCreateContext (tasks/TASKS-TECH.md
-// § 56): adds a context the page created through the old service to the list, so
-// every reader sees it. Does nothing before the list has loaded, since the first
-// fetch will include it.
-export function useAddCreatedContext(): (context: ContextItem) => void {
-  const queryClient = useQueryClient();
-  return useCallback(
-    (context: ContextItem) =>
-      queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) => (prev ? upsert(prev, context) : prev)),
-    [queryClient],
-  );
-}
-
-export type CreateContextResult =
-  | { status: "created"; context: ContextItem } // the optimistic row, with its final id
-  | { status: "duplicate"; existing: ContextItem }; // caught before sending
 
 interface CreateContextVariables {
   id: string;
@@ -120,7 +104,7 @@ function existingFromNameTaken(error: ApiError): ContextItem | undefined {
 export function useCreateContext(): {
   createContext(name: string): CreateContextResult;
   isSending: boolean;
-  nameTakenMessage: string | null;
+  nameTakenOnServer: string | null;
   reset(): void;
 } {
   const queryClient = useQueryClient();
@@ -163,8 +147,12 @@ export function useCreateContext(): {
   const createContext = useCallback(
     (rawName: string): CreateContextResult => {
       const contexts = queryClient.getQueryData<ContextItem[]>(contextKeys.all);
-      // cancelQueries would cancel the first fetch, leaving a list of just the new context.
-      if (!contexts) throw new Error("createContext called before the contexts list loaded");
+      // Not before the list is cached: cancelQueries would cancel the first fetch,
+      // leaving a list of just the new context. Nothing for the caller to do: a
+      // loading list arrives by itself, and a failed load already opened the
+      // failure dialog, whose refresh reloads it. A result rather than a throw: a
+      // throw from an event handler reaches neither the dialog nor this return value.
+      if (!contexts) return { status: "not_created", reason: "list_not_loaded" };
 
       const name = rawName.trim();
       const existing = isContextNameTaken(name, contexts);
@@ -177,15 +165,12 @@ export function useCreateContext(): {
     [queryClient, mutate],
   );
 
-  const nameTakenMessage =
-    mutation.error && mutation.variables && existingFromNameTaken(mutation.error)
-      ? `"${mutation.variables.name}" already exists, so it's selected instead.`
-      : null;
+  const nameTakenOnServer = mutation.error ? (existingFromNameTaken(mutation.error)?.name ?? null) : null;
 
   return {
     createContext,
     isSending: mutation.isPending && !mutation.isPaused,
-    nameTakenMessage,
+    nameTakenOnServer,
     reset,
   };
 }
