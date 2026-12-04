@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { getContextItems, postContext, toContextItem, type ContextItem, type ContextRow } from "../services/contextService";
 import type { ApiError } from "../services/apiFetch";
-import { isContextNameTaken } from "../domain/contexts";
+import { isContextNameTaken, nextSlideIndex } from "../domain/contexts";
 import { retryOnceOnNetworkError } from "./core/queryClient";
 import { createScope } from "./core/scopes";
 
@@ -22,19 +22,10 @@ export const contextKeys = {
   create: ["contexts", "create"] as const, // the mutation key
 };
 
-// Must match the server's palette size (apps/api/src/routes/contexts.ts).
-const SLIDE_PALETTE_SIZE = 8;
 const NO_CONTEXTS: ContextItem[] = [];
 
 function sortBySlideIndex(contexts: ContextItem[]): ContextItem[] {
   return [...contexts].sort((a, b) => a.slideIndex - b.slideIndex);
-}
-
-// The server's formula: one past the highest index, wrapping around the palette.
-// The server stays authoritative; its value replaces this one on success.
-export function predictSlideIndex(contexts: ContextItem[]): number {
-  const max = contexts.length > 0 ? Math.max(...contexts.map((c) => c.slideIndex)) : -1;
-  return (max + 1) % SLIDE_PALETTE_SIZE;
 }
 
 // Adds the row, or replaces the row with the same id, then re-sorts.
@@ -114,8 +105,9 @@ export function useCreateContext(): {
       // Cancel any list fetch in flight first: its response was read before this
       // context existed, and landing after the write below would wipe the new row.
       await queryClient.cancelQueries({ queryKey: contextKeys.all });
+      // The slideIndex is a prediction: the server's value replaces it on success.
       queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) =>
-        upsert(prev, { id, name, slideIndex: predictSlideIndex(prev ?? []) }),
+        upsert(prev, { id, name, slideIndex: nextSlideIndex(prev ?? []) }),
       );
     },
     onSuccess: (saved) => {
@@ -151,7 +143,7 @@ export function useCreateContext(): {
 
       const id = crypto.randomUUID();
       mutate({ id, name });
-      return { status: "created", context: { id, name, slideIndex: predictSlideIndex(contexts) } };
+      return { status: "created", context: { id, name, slideIndex: nextSlideIndex(contexts) } };
     },
     [queryClient, mutate],
   );

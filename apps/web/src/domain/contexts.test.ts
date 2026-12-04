@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isContextNameTaken } from "./contexts";
+import { isContextNameTaken, nextSlideIndex } from "./contexts";
 
 const contexts = [
   { id: "a", name: "Garden", slideIndex: 0 },
@@ -21,5 +21,19 @@ describe("isContextNameTaken", () => {
 
   it("returns undefined for a new name", () => {
     expect(isContextNameTaken("Errands", contexts)).toBeUndefined();
+  });
+});
+
+describe("nextSlideIndex", () => {
+  it("starts at 0 with no contexts", () => {
+    expect(nextSlideIndex([])).toBe(0);
+  });
+
+  it("is one past the highest index, not the count", () => {
+    expect(nextSlideIndex([contexts[0], { ...contexts[1], slideIndex: 4 }])).toBe(5);
+  });
+
+  it("wraps back to 0 after 7", () => {
+    expect(nextSlideIndex([{ ...contexts[0], slideIndex: 7 }])).toBe(0);
   });
 });
