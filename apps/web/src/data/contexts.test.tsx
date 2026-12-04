@@ -6,7 +6,6 @@ import { onlineManager, QueryClientProvider, type QueryClient } from "@tanstack/
 import { createQueryClient } from "./core/queryClient";
 import {
   contextKeys,
-  predictSlideIndex,
   resolveContextId,
   useContexts,
   useCreateContext,
@@ -71,20 +70,6 @@ afterEach(() => {
   onlineManager.setOnline(true);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-});
-
-describe("predictSlideIndex", () => {
-  it("starts at 0 with no contexts", () => {
-    expect(predictSlideIndex([])).toBe(0);
-  });
-
-  it("is one past the highest index, not the count", () => {
-    expect(predictSlideIndex([garden, { ...work, slideIndex: 4 }])).toBe(5);
-  });
-
-  it("wraps around the palette of 8", () => {
-    expect(predictSlideIndex([{ ...garden, slideIndex: 7 }])).toBe(0);
-  });
 });
 
 describe("useContexts", () => {
