@@ -2,7 +2,7 @@
 
 Permanent reference for server data in `apps/web`. Applies to every entity the store holds, now and later (§ 30 tasks and ranking, § 42 context rename and archive, new entities). The reasoning behind these rules is in [`documentation/techDesign/client-data-store/hld.md`](../documentation/techDesign/client-data-store/hld.md).
 
-The concrete design these rules come from is the § 56 LLD, [`lld.md`](../documentation/techDesign/client-data-store/lld.md). `src/data/core/` is built. The entity modules and `src/domain/` are built from § 56 on (`tasks/TASKS-TECH.md`).
+The concrete design these rules come from is the § 56 LLD, [`lld.md`](../documentation/techDesign/client-data-store/lld.md). `src/data/core/` is built. The entity modules and `src/domain/` are built from § 56 on (`tasks/done/56-client-data-store.md`), and the rest of tasks and ranking results come with § 30 (`tasks/TASKS-TECH.md`).
 
 The store is the TanStack Query cache, plus one `data/` module per entity that holds that entity's rules.
 
@@ -86,7 +86,7 @@ The form checks as the user types, the store checks before sending, and the serv
 - **Technical errors are handled centrally.** The `QueryCache`/`MutationCache` `onError` handlers log each one with `console.error` and open the central failure dialog (§ 31). Many errors show one dialog. Its OK invalidates every query, so active ones refetch at once. The handlers run only after the last retry fails. Queries retry once, on network errors and 5xx only.
 - **Expected (user-correctable) errors are declared, not caught.** A query or mutation lists them in `meta.expectedErrors`, and the central handler skips them.
   - The definition in `data/` handles the store side (e.g. replacing the rejected optimistic row with the existing one).
-  - The page shows the error from what the `data/` hook returns (e.g. a `nameTakenMessage`).
+  - The page shows the error from what the `data/` hook returns (e.g. `nameTakenOnServer`, which the component turns into its own message).
 - **Components never catch backend errors.**
 - **No snapshot rollback.** A rejected optimistic change is removed either by the targeted handling of an expected error, or by the refresh after an unexpected one.
 - **One exception:** `LoadingGate`'s in-progress check runs before the app renders and fails open (`documentation/ARCHITECTURE.md` § Frontend). It isn't a store read.

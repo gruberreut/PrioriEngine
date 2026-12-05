@@ -2,7 +2,7 @@
 
 Technical work: the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), other than AI process (`TASKS-AI-PROCESS.md`). Read this file when `TASKS-BUGS.md` and `TASKS-AI-PROCESS.md` have no open, unblocked items, and before `TASKS-FEATURES.md` (see `CLAUDE.md` § Task Tracking).
 
-**Priority order:** § 74 (dependency updates) first, then §56 (client data store) (its prerequisite §59, React test setup, is done), then §48 (shared queries split by entity), then the rest of this file in order.
+**Priority order:** § 74 (dependency updates) first, then §67 (`RankingPage` tests), since §30 rewrites that page, then §48 (shared queries split by entity), then the rest of this file in order.
 
 **§37 (Alpha Readiness)** collects everything needed to deploy an Alpha to friends and family for feedback, cross-referencing sections in all the task files, including §38 (Deployment) and §39 (Alpha access control). Check there for the current shape of that effort rather than re-deriving it from the full section list.
 
@@ -32,43 +32,6 @@ Who starts what: Dependabot opens the update PRs on its schedule. A green patch/
 - [ ] **Runtime check (standing: never ticked, so this section isn't archived).** Next check due: 2027-02, when Postgres 19.1 is expected (minor releases come quarterly); then 2027-10, when Node 27 becomes LTS. When choosing work from this file, compare the due date with today and raise it with the user once it's reached; after the check, move the date to the next one
 
 **Verified by:** Dependabot's first grouped PR passes CI, and `npm outdated` shows no package more than one major behind.
-
----
-
-## 56. Client data store and data-management rules (`client-data-store`) — high priority
-
-Today the web app has no shared client state. Each page fetches its own data and keeps it in local state. For example, `RankingPage` and `TaskCreationPage` each call `getContextItems()` separately. When a page creates something, it waits for the backend before updating its own copy, and nothing else in the app sees the change. This is why `TaskCreationForm` keeps a second list of contexts it created and needs `mergeContexts` to dedupe it against the parent's list (§ 10.6 in `TASKS-DONE.md`).
-
-The intended model (user decision):
-- Data comes from a store, and reaches components through the Page/Container component that reads it. Presentational components get it as props, as they do today.
-- A create (and, by extension, an update or delete) is applied to the store optimistically and sent to the backend at the same time. If the call succeeds, nothing else happens.
-- If the call fails, the user sees an error message and the page refreshes after they confirm. That flow is § 31's, and per the HLD it's built first, before the store migration below (Depends on § 31).
-- Merging and deduplication happen in the store, once, so every place in the app that creates the same kind of data gets the same behaviour.
-
-Contexts are the first data to move. The task-creation form is today's only place that creates one.
-
-- [x] Write the HLD in [`documentation/techDesign/client-data-store/hld.md`](documentation/techDesign/client-data-store/hld.md) and get it approved (approved by the user). It should cover:
-  - the store's shape. Per `CLAUDE.md` § Technology and Architecture Choices, prefer no new dependency (e.g. a React context provider with a reducer, or a module store read with `useSyncExternalStore`) unless there's a reason. Also decide whether to design it generically for every entity or for contexts only to start
-  - which data moves into it now (contexts) and later (tasks, ranking results; see § 30)
-  - how a page loads data into it and when it refetches
-  - how optimistic creates get an id before the server responds. Tasks already use client-generated ids (`tasks.id` has no DB default), but `contexts.id` is DB-generated
-  - for contexts, how `slideIndex` (the colour) is predicted client-side while the server stays authoritative (the invariant from § 14), and how a duplicate name (today a 409) is caught in the store first
-  - how Storybook stories for pages provide the store
-- [x] Write the data-management rules: where data lives, how pages read it, how mutations go through the store, and what components may not do (e.g. keep their own copy of store data). The hard rules are in `apps/web/CLAUDE.md` § Server data, pointing to `guidelines/STORE_BEST_PRACTICES.md`, and `apps/api/CLAUDE.md` points to the guide's create contract (§ 8). The decision is recorded in `documentation/ARCHITECTURE.md` § Frontend
-- [x] Write `guidelines/STORE_BEST_PRACTICES.md`: the principles behind the HLD in general terms, so later store work (§ 30, § 42, new entities) applies them too (outline in the HLD § Data-management rules). This includes referring to data by key, not by string: ids rather than names in API calls and between entities, and query keys from a key factory rather than literals. `apps/web/CLAUDE.md` points to it
-- [x] Study session on TanStack Query (the store chosen in the HLD), before the LLD: its principles and abilities, how it's structured, and what makes it the industry standard (done by the user; its decisions are folded into the LLD's sections)
-- [x] Write the LLD in [`documentation/techDesign/client-data-store/lld.md`](documentation/techDesign/client-data-store/lld.md) and get it approved (approved by the user)
-- [x] API: change `POST /api/contexts` to the HLD's contract (§ `POST /api/contexts` changes): optional client-generated `id`, name validation, 200 for an idempotent retry, and 409 with a `code` (`name_taken` with the existing row, `id_conflict`). Real-DB tests, and update `openapi.yaml` in the same commit
-- [x] Build the store's core with tests (LLD § Rollout step 1): `apiFetch` and `ApiError` with every `services/` function on them, `createQueryClient` with its retry rules and central error handler, and `DataStoreContainer` with § 31's failure dialog, mounted in `main.tsx`
-- [x] Move contexts into the store (`data/contexts.ts`, `src/domain/contexts.ts`), with tests. `RankingPage` and `TaskCreationPage` read contexts from the store instead of fetching them on their own
-- [ ] **Next PR, first:** move task creation onto the store's minimal `useCreateTask` (LLD § 9), so it shares the context create's scope and resolves merged context ids. `TaskCreationPage` adds created tasks to its "Added this session" list straight away, and failed saves go to the central dialog. It must land with the form item below: once the form creates contexts through the store, a task create outside the shared scope can reach the server before its context and fail on the foreign key
-- [ ] **Next PR (user):** `TaskCreationForm`: remove `addedContexts` and `mergeContexts.ts` (and its test). The form calls `onCreateContext` and renders the `contexts` it receives. Update its stories to pass created contexts back through `useArgs`. `TaskCreationPage` then creates through `useCreateContext`, and the interim `useAddCreatedContext` (LLD § 6, added at the previous PR's review) and `taskCreationService.createContext` are removed in the same PR
-- [ ] **Next PR, with the item above:** before the form calls `useCreateContext`, `createContext` throws when the context list isn't cached, including after the list query failed and the user dismissed the dialog. A throw from an event handler reaches neither the dialog nor the hook's return value. Return a status for it (e.g. `not_ready`), or keep Add disabled while `useContexts()` is loading or has failed. Found by `/code-review` at the § 56 PR review
-- [ ] Check § 30 and § 31 against the store, and update their wording where the store changes their premise (e.g. § 31's "each page owns its own fetch")
-- [x] Lint the layer rules that already hold (`apps/web/eslint.config.js` § Layer rules, `apps/web/CLAUDE.md` § Layers): `domain/` imports no React, store or UI, and only types from `services/`; `data/` imports no UI (except `DataStoreContainer`); `components/` and `entity/` import neither `data/` nor `services/`, and `components/` no `features/`; TanStack Query only in `data/` and tests. Added at review, after `predictSlideIndex` and a palette-named constant were found in `data/contexts.ts`. The prediction was then dropped (next item)
-- [x] Run `/code-review` on the branch before pushing (root `CLAUDE.md` § Branch Workflow), for the layer judgments lint can't make
-- [x] Fix the § 56 PR review findings: the client no longer predicts `slideIndex` (an optimistic context has `null` until the server assigns it; `ARCHITECTURE.md` § Context theming); a context created on the Add tasks page is upserted into the store (interim `useAddCreatedContext`), so it stays in the picker and shows on the Ranking page; `RankingPage` makes in-flight requests stale and reloads the slide on screen when the context list changes; a `name_taken` with no existing row drops the optimistic row and refetches
-- Enforcing "only `data/` calls `services/`" for `features/` is the last item of § 30 (Depends on § 30), since pages outside contexts still call `services/` until then
 
 ---
 
@@ -625,26 +588,26 @@ Prompted by the snooze bug found and fixed in §12 (`POST /api/tasks/:id/snooze`
 
 ---
 
-## 30. `RankingPage` optimistic updates (`ranking-optimistic-updates`)
+## 30. Tasks and ranking results in the client store (`ranking-optimistic-updates`)
 
-Today `RankingPage.handleInProgressAction`/`handleStartTask`/
-`handleDeleteChildrenChoice` all call `refreshAfterMutation()`, which resets
-every slide back to `idle` and re-runs `/api/rank` for the active slide —
-a full reload rather than a local update. `TasksPage`'s delete action
-(§29) instead updates local state optimistically and only
-refetches if the backend call fails. Review whether `RankingPage`'s
-complete/snooze/delete/start actions should move to the same pattern
-instead of the current reload-every-slide approach.
+The rest of the task data, and ranking results, move into the client data store (§ 56, in `done/56-client-data-store.md`): `data/tasks.ts` and `data/ranking.ts`, as planned in `documentation/techDesign/client-data-store/hld.md` § Later moves. Task create is already there.
 
-- [ ] Decide what "optimistic" means for a ranked result set specifically (removing a completed/deleted/started task from the currently-displayed slide is straightforward; snoozing changes ranking order, which arguably still needs a re-rank) — this isn't a 1:1 copy of `TasksPage`'s simpler flat-list case
-- [ ] Depends on §31 (a general failed-backend-call mechanism) landing first, or at least being designed, so this doesn't duplicate the same "what happens when the optimistic update turns out wrong" problem §29's MVP delete is deliberately punting on
-- [ ] Apply the chosen pattern consistently to complete/snooze/delete/start, replacing `refreshAfterMutation()` per-action rather than leaving a mix
+Today every page that reads tasks still fetches them itself (`TasksPage`, `TaskDetailPage`, `InProgressPage`, `LoadingGate`), and so does `RankingPage` for ranking results. `RankingPage`'s start, complete, snooze and delete wait for the backend and then call `refreshAfterMutation()`, which resets every slide to `idle` and re-runs `/api/rank` for the slide on screen: a full reload rather than a local update. If the call fails, the page catches the error and does nothing, so the user isn't told. `TasksPage`'s delete (§ 29) is optimistic, with its own "Something went wrong" dialog.
+
+The HLD decided the direction: an action removes the completed, deleted or started task from the slide on screen and invalidates `["rank"]`, so other slides refetch when the user next views them, and `refreshAfterMutation()` goes away. A failed call opens the central failure dialog (§ 31), and its refresh refetches the active queries.
+
+- [ ] Decide snooze: remove the task from the slide on screen like the other actions, or only invalidate and let the slide refetch (snoozing changes the ranking order). The other actions are decided in the HLD (above)
+- [x] Depends on § 31: the central failure mechanism is built (`DataStoreContainer` and `FailureDialog`)
+- [ ] Move the task reads into `data/tasks.ts` (`["tasks"]`, and `["tasks", { status }]` for `getTasksByStatus`; HLD § Data in the store): `TasksPage`, `TaskDetailPage`, `InProgressPage` and `LoadingGate` read through it instead of calling `services/` and keeping the result in state
+- [ ] Move start, complete, snooze and delete into `data/tasks.ts` as store mutations, for `RankingPage` and `TasksPage` alike. Apply the decided pattern to all four, replacing `refreshAfterMutation()` per action rather than leaving a mix. A failed call opens the central dialog instead of being caught and dropped (`RankingPage` today) or shown in a page's own dialog (`TasksPage` today; that's § 31's last item)
+- [ ] Move ranking results into `data/ranking.ts` (`["rank", contextId ?? "all", params]`), shown only while fresh (HLD § Loading and refetching)
 - [ ] API: validate `POST /api/tasks` before tasks move into the client store (§ 56; see `documentation/techDesign/client-data-store/hld.md` § Later moves). Required fields and their types/values give a 400. `id` must be a UUID. A retry with the same `id` and the same data returns the existing row with 200, and the same `id` with different data, or an `id` owned by another user, is a 409 (never overwrite). `contextId` and `parentId`, when given, must belong to the user. Real-DB tests, and update `openapi.yaml` in the same commit. When it adopts the create contract, extract the shared create-outcome type and its response mapping (`created` → 201, `retry` → 200, `id_conflict` → 409) from `routes/contexts.ts` into `lib/`; `routes/contexts.ts` keeps `name_taken`, which only contexts have. Left in `routes/contexts.ts` in § 56 until a second endpoint shows the shape
 - [ ] API: move `routes/tasks.ts` and `routes/rank.ts` onto `lib/validation.ts` (`parseJsonObject` for their `JSON.parse(...) as Record<string, unknown>` sites, four in `tasks.ts` and one in `rank.ts`, plus `isUuid` and `nonEmptyTrimmed` where they fit), so an invalid body is a 400 and a database error a 500, instead of one catch-all 400. The `tasks.ts` part can be done together with the validation item above
 - [ ] API: `/api/rank` filters by `contextId` instead of the context name, and ranked tasks carry context ids instead of names (`task.contexts`). The page resolves names from the contexts store and passes them to `TaskCard` as props, so a renamed context (§ 42) needs no ranking refetch. Update `rankingService.rank()` and `RankingPage` to send the id. Real-DB tests, and update `openapi.yaml` in the same commit
 - [ ] Build the Storybook `withDataStore` decorator (`documentation/techDesign/client-data-store/lld.md` § 10) with the first page story that reads the store, and replace the story-only `initialState` props on `TasksPage`, `TaskDetailPage` and `InProgressPage` with seeded stories
 - [ ] Decide when ranking results (and tasks) are refetched while a page stays open (`documentation/techDesign/client-data-store/lld.md` § 13). A result that goes stale on screen isn't refetched by itself, because `staleTime` only marks it stale. Direction (user): no refetch while the user stays on the page; invalidate when the page regains focus after being away for a set time. TanStack's refetch-on-focus already refetches stale active queries, so decide whether the away threshold needs to differ from the 1-minute fresh window
 - [ ] `RankingPage` keeps a copy of store data in state: `prevContexts`, and each slide's context name and `slideIndex` in `slides`. This breaks `apps/web/CLAUDE.md` § Server data ("no copy of store data in `useState`"). When ranking results move into the store, derive the slides from `useContexts()` during render and keep only per-slide ranking state, keyed by context id. Accepted in § 56 as interim; found by `/code-review` at its PR review
+- [ ] Define the task types for the store, so the client ends with simple types. One `Task` type for the stored row. When the client creates a task, `data/` fills in the fields the server sets (`status: "pending"`, `priorityUpdatedAt`, `lastSuggestedAt: null`), so the optimistic create into the tasks cache (`documentation/techDesign/client-data-store/lld.md` § 13) holds a real `Task`. Fields only some endpoints add (`ancestors`, `hasChildren`) get their own types, and `contexts: string[]` goes with the rank item above. `useCreateTask().createTask` then returns a `Task` instead of the payload (interim since § 56, LLD § 9), and `CreateTaskPayload` is only the API's request body
 - [ ] Last, once every page reads through the store: enforce "only `data/` calls `services/`" (`apps/web/CLAUDE.md` § Server data) for `src/features/` too, by extending `eslint.config.js` § Layer rules (`components/`, `entity/` and `domain/` are already covered, since § 56). Imports of `services/` are then allowed only from `src/data/`, `src/services/` itself and tests. Before it's turned on, move the types that pages, components and `src/domain/` import from `services/` (e.g. `ContextItem`, `CreateTaskPayload`) to `src/types/`, so the rule needs no exception for type-only imports, and drop `allowTypeImports` from the `domain/` rule. Lint must pass with the rule on. Added during § 56 at the user's request; it waits for this section because `TasksPage`, `TaskDetailPage`, `InProgressPage`, `LoadingGate` and `RankingPage` still call `services/` until their data moves here
 
 ---
@@ -658,11 +621,13 @@ that fails (whether following an optimistic update or any other unexpected
 failure) — notify the user once, in one consistent way, and refresh the
 current page's data afterward.
 
+The § 56 client store (in `done/56-client-data-store.md`) changed this section's premise: pages no longer each own their fetch and register a way to refresh it. "Refresh the current page's data" means refetching the store's active queries, and the dialog opens for any store call that fails unexpectedly. A page that still calls `services/` directly isn't covered until its data moves into the store (§ 30).
+
 - [x] Design where this mechanism lives. **Decided (user, in `documentation/techDesign/client-data-store/hld.md` § Failure path):** one `ConfirmDialog` with a single OK button, mounted once at the app root. The § 56 data layer opens it when a mutation fails unexpectedly. Built before § 56 moves contexts into the store. Rejected: each page rendering its own dialog until this section lands
 - [x] Decide the notification UX. **Decided (user):** show the user an error message, and refresh the page after they confirm it (the current `TasksPage` MVP behaviour). This is the failure path for § 56's optimistic store updates. Rejected: a dismissible toast that refreshes in the background
 - [x] Decide what "refresh the current page" means generically. **Decided (user, same HLD):** refetch the active queries in the § 56 store, so pages don't register their own refetch functions. It's a data refetch, not a page reload, so form input survives
 - [x] Build it: the root-mounted failure dialog and the way the § 56 data layer opens it, with tests and a Storybook story (Depends on § 59: React test setup). Designed in § 56's LLD, `documentation/techDesign/client-data-store/lld.md` § 3 (decided, user), with no LLD of its own. Built as `DataStoreContainer` and a presentational `FailureDialog` (story under `Atomic/Dialogs/`)
-- [ ] Migrate `TasksPage`'s bespoke failure handling onto this mechanism once built, and revisit §30 (`RankingPage` optimistic updates) against it
+- [ ] Migrate `TasksPage`'s failed-delete handling onto this mechanism: drop its own "Something went wrong" dialog, so a failed delete opens the central one. The central dialog opens only for calls that go through the store, so this comes with task delete moving into `data/tasks.ts` (Depends on § 30)
 - [x] Update `ARCHITECTURE.md` recording the decision (§ Frontend, "Failed backend calls")
 
 ---

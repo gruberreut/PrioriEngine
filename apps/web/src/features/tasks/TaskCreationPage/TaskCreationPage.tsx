@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { TaskCreationForm, type TaskCreationPayload } from "../TaskCreationForm/TaskCreationForm";
-import { useAddCreatedContext, useContexts, type ContextItem } from "../../../data/contexts";
-import { createTask, createContext } from "../../../services/taskCreationService";
-import type { Task } from "../../../types/task";
+import { useContexts, useCreateContext, useResolveContextId, type ContextItem } from "../../../data/contexts";
+import { useCreateTask, useTasksCreatedSince, type CreateTaskPayload } from "../../../data/tasks";
 import { ListRow } from "../../../components/ListRow/ListRow";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskCreationPage.module.css";
@@ -19,15 +18,18 @@ const PRIORITY_LABELS: Record<number, string> = {
 function CreatedTaskRow({
   task,
   contexts,
+  resolveContextId,
   selected,
   onClick,
 }: {
-  task: Task;
+  task: CreateTaskPayload;
   contexts: ContextItem[];
+  resolveContextId: (id: string) => string;
   selected: boolean;
   onClick: () => void;
 }) {
-  const contextName = contexts.find((c) => c.id === task.contextId)?.name;
+  const contextId = task.contextId ? resolveContextId(task.contextId) : null;
+  const contextName = contexts.find((c) => c.id === contextId)?.name;
   const priorityLabel = PRIORITY_LABELS[task.priority] ?? `P${task.priority}`;
   const meta = `${priorityLabel} · ${task.duration} min · ${task.energyRequired}${contextName ? ` · ${contextName}` : ""}`;
 
@@ -39,11 +41,12 @@ export function TaskCreationPage() {
   const [searchParams] = useSearchParams();
   const urlParentId = searchParams.get("parentId");
   const urlParentTitle = searchParams.get("parentTitle");
-  const { contexts } = useContexts();
-  const addCreatedContext = useAddCreatedContext();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [createdTasks, setCreatedTasks] = useState<Task[]>([]);
+  const { contexts, isLoaded: contextsLoaded } = useContexts();
+  const { createContext, isSending: sendingContext, nameTakenOnServer, reset: clearNameTakenOnServer } = useCreateContext();
+  const { createTask, isSending: sendingTask } = useCreateTask();
+  const resolveContextId = useResolveContextId();
+  const [pageOpenedAt] = useState(() => Date.now());
+  const createdTasks = useTasksCreatedSince(pageOpenedAt).toReversed();
   const [formKey, setFormKey] = useState(0);
   const [selectedParentId, setSelectedParentId] = useState<string | null>(urlParentId);
 
@@ -51,32 +54,16 @@ export function TaskCreationPage() {
     setSelectedParentId((prev) => (prev === taskId ? null : taskId));
   }
 
-  async function handleSubmit(payload: TaskCreationPayload) {
-    setLoading(true);
-    setError(null);
-    try {
-      const id = crypto.randomUUID();
-      const task = await createTask({ id, parentId: selectedParentId, ...payload });
-      setCreatedTasks((prev) => [task, ...prev]);
-      setSelectedParentId(null);
-      setFormKey((k) => k + 1);
-    } catch {
-      setError("Failed to save task. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+  function handleSubmit(payload: TaskCreationPayload) {
+    createTask({ parentId: validParentId, ...payload });
+    setSelectedParentId(null);
+    clearNameTakenOnServer();
+    setFormKey((k) => k + 1);
   }
 
-  // Interim until the form moves onto useCreateContext (§ 56): the context is
-  // created outside the store, then added to it, so the picker keeps it after
-  // the form remounts and the Ranking page shows it.
-  async function handleCreateContext(name: string): Promise<ContextItem> {
-    const created = await createContext(name);
-    addCreatedContext(created);
-    return created;
-  }
-
+  // A selected task whose create failed has left the list, and can't be a parent.
   const selectedParent = createdTasks.find((t) => t.id === selectedParentId);
+  const validParentId = selectedParent || selectedParentId === urlParentId ? selectedParentId : null;
   const parentTitle = selectedParent?.title ?? (selectedParentId === urlParentId ? urlParentTitle : null);
 
   return (
@@ -89,18 +76,17 @@ export function TaskCreationPage() {
           </InlineMessage>
         </div>
       )}
-      {error && (
-        <div className={styles.notice}>
-          <InlineMessage status="error">{error}</InlineMessage>
-        </div>
-      )}
       <TaskCreationForm
         key={formKey}
         contexts={contexts}
-        onSubmit={(payload) => void handleSubmit(payload)}
+        onSubmit={handleSubmit}
         onCancel={() => navigate("/tasks")}
-        onCreateContext={handleCreateContext}
-        loading={loading}
+        onCreateContext={createContext}
+        onNewContextNameChange={clearNameTakenOnServer}
+        contextNameTakenOnServer={nameTakenOnServer}
+        addContextDisabled={!contextsLoaded || sendingContext}
+        submitDisabled={sendingTask}
+        resolveContextId={resolveContextId}
         defaultContextId={selectedParent?.contextId}
       />
       {createdTasks.length > 0 && (
@@ -113,6 +99,7 @@ export function TaskCreationPage() {
               key={task.id}
               task={task}
               contexts={contexts}
+              resolveContextId={resolveContextId}
               selected={task.id === selectedParentId}
               onClick={() => handleRowClick(task.id)}
             />

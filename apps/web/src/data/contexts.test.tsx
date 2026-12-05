@@ -8,7 +8,6 @@ import {
   contextKeys,
   resolveContextId,
   useContexts,
-  useAddCreatedContext,
   useCreateContext,
   useResolveContextId,
   type ContextItem,
@@ -52,7 +51,7 @@ async function renderLoaded() {
     () => ({ list: useContexts(), create: useCreateContext(), resolve: useResolveContextId() }),
     { wrapper },
   );
-  await waitFor(() => expect(hook.result.current.list.isLoading).toBe(false));
+  await waitFor(() => expect(hook.result.current.list.isLoaded).toBe(true));
   return hook;
 }
 
@@ -74,11 +73,11 @@ afterEach(() => {
 });
 
 describe("useContexts", () => {
-  it("is loading until the list arrives, then returns it sorted by slideIndex", async () => {
+  it("is not loaded until the list arrives, then returns it sorted by slideIndex", async () => {
     const { result } = renderHook(() => useContexts(), { wrapper });
 
-    expect(result.current).toEqual({ contexts: [], isLoading: true });
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current).toEqual({ contexts: [], isLoaded: false });
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
     expect(result.current.contexts).toEqual([garden, work]);
   });
 
@@ -158,10 +157,21 @@ describe("useCreateContext", () => {
     expect(result.current.list.contexts).toEqual([garden, work]);
   });
 
-  it("throws if called before the list has loaded", () => {
+  it("doesn't create or send anything before the list has loaded", () => {
     const { result } = renderHook(() => useCreateContext(), { wrapper });
 
-    expect(() => result.current.createContext("Errands")).toThrow(/before the contexts list loaded/);
+    expect(result.current.createContext("Errands")).toEqual({ status: "not_created", reason: "list_not_loaded" });
+    expect(postedBodies()).toEqual([]);
+  });
+
+  it("doesn't create or send anything after the list failed to load", async () => {
+    fetchMock.mockImplementation(async () => json(500, { error: "Database error" }));
+    const { result } = renderHook(() => ({ list: useContexts(), create: useCreateContext() }), { wrapper });
+
+    await waitFor(() => expect(onTechnicalError).toHaveBeenCalled(), { timeout: 3000 });
+    expect(result.current.list.isLoaded).toBe(false);
+    expect(result.current.create.createContext("Errands")).toEqual({ status: "not_created", reason: "list_not_loaded" });
+    expect(postedBodies()).toEqual([]);
   });
 
   it("after a name_taken with no existing context in the body, drops the row and refetches", async () => {
@@ -179,7 +189,7 @@ describe("useCreateContext", () => {
 
     await waitFor(() => expect(lists).toBe(2));
     expect(result.current.list.contexts).toEqual([garden, work]);
-    expect(result.current.create.nameTakenMessage).toBeNull();
+    expect(result.current.create.nameTakenOnServer).toBeNull();
     expect(onTechnicalError).not.toHaveBeenCalled();
   });
 
@@ -201,7 +211,7 @@ describe("useCreateContext", () => {
         const outcome = hook.result.current.create.createContext("Errands");
         if (outcome.status === "created") id = outcome.context.id;
       });
-      await waitFor(() => expect(hook.result.current.create.nameTakenMessage).not.toBeNull());
+      await waitFor(() => expect(hook.result.current.create.nameTakenOnServer).not.toBeNull());
       return { ...hook, id };
     }
 
@@ -219,14 +229,14 @@ describe("useCreateContext", () => {
       expect(result.current.resolve(garden.id)).toBe(garden.id);
     });
 
-    it("shows a message until reset, and opens no failure dialog", async () => {
+    it("reports the taken name until reset, and opens no failure dialog", async () => {
       const { result } = await createTaken();
 
-      expect(result.current.create.nameTakenMessage).toMatch(/"Errands" already exists/);
+      expect(result.current.create.nameTakenOnServer).toBe("Errands");
       expect(onTechnicalError).not.toHaveBeenCalled();
 
       act(() => result.current.create.reset());
-      await waitFor(() => expect(result.current.create.nameTakenMessage).toBeNull());
+      await waitFor(() => expect(result.current.create.nameTakenOnServer).toBeNull());
     });
 
     it("doesn't add the existing context twice if a refetch already brought it in", async () => {
@@ -238,7 +248,7 @@ describe("useCreateContext", () => {
         // A refetch lands while the create is in flight, with the existing context in it.
         client.setQueryData(contextKeys.all, [garden, work, existing]);
       });
-      await waitFor(() => expect(result.current.create.nameTakenMessage).not.toBeNull());
+      await waitFor(() => expect(result.current.create.nameTakenOnServer).not.toBeNull());
 
       expect(result.current.list.contexts).toEqual([garden, work, existing]);
       expect(result.current.resolve(id)).toBe(existing.id);
@@ -263,7 +273,7 @@ describe("useCreateContext", () => {
     });
 
     await waitFor(() => expect(onTechnicalError).toHaveBeenCalledTimes(1));
-    expect(result.current.create.nameTakenMessage).toBeNull();
+    expect(result.current.create.nameTakenOnServer).toBeNull();
     expect(result.current.list.contexts.map((c) => c.name)).toEqual(["Garden", "Work", "Errands"]);
   });
 
@@ -347,25 +357,5 @@ describe("useCreateContext", () => {
     posts[0].resolve(json(201, { id: firstId, name: "Errands", slideIndex: 2 }));
     await waitFor(() => expect(posts).toHaveLength(2));
     expect((postedBodies()[1] as { name: string }).name).toBe("Reading");
-  });
-});
-
-describe("useAddCreatedContext", () => {
-  it("adds a context created outside the store to the list, in server order", async () => {
-    const hook = renderHook(() => ({ list: useContexts(), add: useAddCreatedContext() }), { wrapper });
-    await waitFor(() => expect(hook.result.current.list.isLoading).toBe(false));
-    const errands: ContextItem = { id: "c-errands", name: "Errands", slideIndex: 2 };
-
-    act(() => hook.result.current.add(errands));
-
-    await waitFor(() => expect(hook.result.current.list.contexts).toEqual([garden, work, errands]));
-  });
-
-  it("does nothing before the list has loaded", () => {
-    const { result } = renderHook(() => useAddCreatedContext(), { wrapper });
-
-    act(() => result.current({ id: "c-errands", name: "Errands", slideIndex: 2 }));
-
-    expect(client.getQueryData(contextKeys.all)).toBeUndefined();
   });
 });
