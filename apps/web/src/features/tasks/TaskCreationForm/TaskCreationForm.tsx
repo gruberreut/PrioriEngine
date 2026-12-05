@@ -2,15 +2,15 @@ import { useState } from "react";
 import { Button } from "../../../components/Button/Button";
 import { Select } from "../../../components/Select/Select";
 import { TextInput } from "../../../components/TextInput/TextInput";
-import { EnergyPicker, type EnergyLevel } from "../../ranking/EnergyPicker/EnergyPicker";
-import { LocationPicker, type LocationRequirement } from "../../ranking/LocationPicker/LocationPicker";
+import { EnergyPicker } from "../../ranking/EnergyPicker/EnergyPicker";
+import { LocationPicker } from "../../ranking/LocationPicker/LocationPicker";
 import { DurationPicker } from "../DurationPicker/DurationPicker";
 import { PriorityPicker } from "../PriorityPicker/PriorityPicker";
-import type { ContextItem } from "../../../services/contextService";
-import type { CreateContextResult } from "../../../types/context";
+import type { ContextItem, CreateContextResult } from "../../../types/context";
 import { isContextNameTaken } from "../../../domain/contexts";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskCreationForm.module.css";
+import type { EnergyLevel, LocationRequirement } from "../../../types/task";
 
 export interface TaskCreationPayload {
   title: string;

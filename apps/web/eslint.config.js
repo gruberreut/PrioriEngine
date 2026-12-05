@@ -46,6 +46,21 @@ export default defineConfig([globalIgnores(['dist', 'coverage', 'storybook-stati
   ignores: ['src/data/**', 'src/**/*.test.{ts,tsx}'],
   rules: noRestrictedImports(noTanstack),
 }, {
+  // Everywhere in src/: export where declared, never re-export (apps/web/CLAUDE.md § Shared types).
+  files: ['src/**/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-syntax': ['error',
+      {
+        selector: 'ExportNamedDeclaration[declaration=null]',
+        message: 'Export where the type or value is declared, not in a separate export list or re-export. Data shapes live in src/types/ (apps/web/CLAUDE.md § Shared types).',
+      },
+      {
+        selector: 'ExportAllDeclaration',
+        message: 'No re-exports. Data shapes live in src/types/ (apps/web/CLAUDE.md § Shared types).',
+      },
+    ],
+  },
+}, {
   // domain/: pure rules. No React, no store, no UI; services/ for its types only.
   files: ['src/domain/**/*.{ts,tsx}'],
   ignores: ['src/**/*.test.{ts,tsx}'],

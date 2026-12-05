@@ -1,7 +1,8 @@
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { EnergyPicker, type EnergyLevel } from "./EnergyPicker";
+import { EnergyPicker } from "./EnergyPicker";
+import type { EnergyLevel } from "../../../types/task";
 
 const defaultArgs = {
   value: "medium" as EnergyLevel,

@@ -4,8 +4,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { onlineManager, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createQueryClient } from "./core/queryClient";
-import { useContexts, useCreateContext, type ContextItem } from "./contexts";
-import { useCreateTask, useTasksCreatedSince, type CreateTaskPayload } from "./tasks";
+import { useContexts, useCreateContext } from "./contexts";
+import { useCreateTask, useTasksCreatedSince } from "./tasks";
+import type { ContextItem } from "../types/context";
+import type { CreateTaskPayload } from "../types/task";
 
 const garden: ContextItem = { id: "c-garden", name: "Garden", slideIndex: 0 };
 

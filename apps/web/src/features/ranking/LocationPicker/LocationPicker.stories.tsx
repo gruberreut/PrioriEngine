@@ -1,7 +1,8 @@
 import { useArgs } from "storybook/preview-api";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { LocationPicker, type LocationRequirement } from "./LocationPicker";
+import { LocationPicker } from "./LocationPicker";
+import type { LocationRequirement } from "../../../types/task";
 
 const defaultArgs = {
   value: "home" as LocationRequirement,

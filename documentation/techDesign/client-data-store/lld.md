@@ -237,7 +237,7 @@ export function useTasksCreatedSince(since: number): CreateTaskPayload[]; // as 
 **`TaskCreationForm`:**
 - **Props:**
   - `contexts`;
-  - `onCreateContext: (name) => CreateContextResult`. The type lives in `src/types/context.ts` (re-exported by `data/contexts.ts`), since a presentational component may not import from `data/`;
+  - `onCreateContext: (name) => CreateContextResult`. The type lives in `src/types/context.ts`, with `ContextItem`, and every layer imports it from there (`apps/web/CLAUDE.md` § Shared types);
   - `contextNameTakenOnServer` (the hook's `nameTakenOnServer`). The form writes the message: wording shown to the user belongs to components, not `data/` (`apps/web/CLAUDE.md` § Layers);
   - `addContextDisabled` (`!isLoaded`: no list yet, or its load failed; or a create being sent);
   - `submitDisabled` (a task create being sent; never while paused offline);

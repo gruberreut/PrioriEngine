@@ -1,13 +1,12 @@
 import { useState, useEffect, useEffectEvent, useRef } from "react";
 import { Checkbox } from "../../../components/Checkbox/Checkbox";
 import { Card } from "../../../components/Card/Card";
-import { EnergyPicker, type EnergyLevel } from "../EnergyPicker/EnergyPicker";
+import { EnergyPicker } from "../EnergyPicker/EnergyPicker";
 import { LocationPicker } from "../LocationPicker/LocationPicker";
 import { DurationPicker } from "../../tasks/DurationPicker/DurationPicker";
 import { getGreeting } from "./getGreeting";
 import styles from "./ParamsForm.module.css";
-
-export type { EnergyLevel };
+import type { EnergyLevel } from "../../../types/task";
 
 export interface RankParams {
   location: "home" | "in-person" | "anywhere";

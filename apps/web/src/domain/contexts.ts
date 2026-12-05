@@ -1,4 +1,4 @@
-import type { ContextItem } from "../services/contextService";
+import type { ContextItem } from "../types/context";
 
 // Pure context rules, shared by data/ and components
 // (documentation/techDesign/client-data-store/lld.md § 7).

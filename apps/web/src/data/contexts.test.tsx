@@ -4,14 +4,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { onlineManager, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createQueryClient } from "./core/queryClient";
-import {
-  contextKeys,
-  resolveContextId,
-  useContexts,
-  useCreateContext,
-  useResolveContextId,
-  type ContextItem,
-} from "./contexts";
+import { contextKeys, resolveContextId, useContexts, useCreateContext, useResolveContextId } from "./contexts";
+import type { ContextItem } from "../types/context";
 
 const garden: ContextItem = { id: "c-garden", name: "Garden", slideIndex: 0 };
 const work: ContextItem = { id: "c-work", name: "Work", slideIndex: 1 };

@@ -2,8 +2,8 @@ import { fn } from "storybook/test";
 import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TaskCreationForm, type TaskCreationFormProps } from "./TaskCreationForm";
-import type { ContextItem } from "../../../services/contextService";
 import { isContextNameTaken } from "../../../domain/contexts";
+import type { ContextItem } from "../../../types/context";
 
 const existingContexts: ContextItem[] = [
   { id: "ctx-1", name: "Learning", slideIndex: 0 },

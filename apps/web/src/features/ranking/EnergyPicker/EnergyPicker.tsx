@@ -1,8 +1,7 @@
-import { EnergyIcon, type EnergyLevel } from "../EnergyIcon/EnergyIcon";
+import { EnergyIcon } from "../EnergyIcon/EnergyIcon";
 import { SplitGroup } from "../../../components/SplitGroup/SplitGroup";
 import styles from "./EnergyPicker.module.css";
-
-export type { EnergyLevel };
+import type { EnergyLevel } from "../../../types/task";
 
 const LEVELS: EnergyLevel[] = ["low", "medium", "high"];
 

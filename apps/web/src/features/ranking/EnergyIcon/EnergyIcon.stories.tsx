@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { EnergyIcon, type EnergyLevel } from "./EnergyIcon";
+import { EnergyIcon } from "./EnergyIcon";
+import type { EnergyLevel } from "../../../types/task";
 
 const defaultArgs = {
   level: "medium" as EnergyLevel,

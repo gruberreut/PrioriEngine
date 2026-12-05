@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeAll } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TaskCreationForm, type TaskCreationFormProps } from "./TaskCreationForm";
-import type { ContextItem } from "../../../services/contextService";
+import type { ContextItem } from "../../../types/context";
 
 const garden: ContextItem = { id: "c-garden", name: "Garden", slideIndex: 0 };
 const work: ContextItem = { id: "c-work", name: "Work", slideIndex: 1 };

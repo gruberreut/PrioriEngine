@@ -1,12 +1,5 @@
+import type { ContextItem } from "../types/context";
 import { apiFetch } from "./apiFetch";
-
-export interface ContextItem {
-  id: string;
-  name: string;
-  // Assigned by the server. null only on a context the client just created
-  // and the server hasn't confirmed yet: the client doesn't predict it.
-  slideIndex: number | null;
-}
 
 // A context as the API returns it: the whole database row, including
 // server-only fields such as userId.
