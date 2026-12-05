@@ -1,6 +1,6 @@
 # AI process tasks
 
-How AI-assisted development is set up and enforced in this repo: the agent rule files (`AGENTS.md`, the `CLAUDE.md` files, `.cursor/rules/`), hooks, skills, PR checks, templates for design docs and task sections, and the structure of the task files themselves. Product infrastructure (deployment, analytics, app tooling such as lint rules for app code) belongs in `TASKS-TECH.md`.
+How AI-assisted development is set up and enforced in this repo: the agent rule files (`AGENTS.md` and the `CLAUDE.md` files), hooks, skills, PR checks, templates for design docs and task sections, and the structure of the task files themselves. Product infrastructure (deployment, analytics, app tooling such as lint rules for app code) belongs in `TASKS-TECH.md`.
 
 Read this file when `TASKS-BUGS.md` has no open, unblocked items, and before `TASKS-TECH.md` (see `CLAUDE.md` § Task Tracking). Process gaps compound across every later task, the same reason bugs come first.
 
@@ -72,13 +72,12 @@ Target: one directory per category (`tasks/bugs/`, `tasks/ai-process/`, `tasks/t
 
 ## 72. `AGENTS.md` as the tool-agnostic entry file (`agents-md-entry`)
 
-Today `CLAUDE.md` holds every rule and `AGENTS.md` holds only the approval policies, so tools that read only `AGENTS.md` miss task tracking, the branch workflow, HLD → LLD and the decision logs. In the other direction, the two rules in `.cursor/rules/` (`testing-integrity.mdc`, `entity-naming-consistency.mdc`) aren't in any file Claude Code loads.
+Today `CLAUDE.md` holds every rule and `AGENTS.md` holds only the approval policies, so tools that read only `AGENTS.md` miss task tracking, the branch workflow, HLD → LLD and the decision logs.
 
 - [ ] Move every tool-agnostic rule into `AGENTS.md`, starting with a short routing table: where things live, and what to read for which kind of task
 - [ ] `CLAUDE.md` keeps `@AGENTS.md` plus Claude-only content: hooks, `/code-review`, `/finish-pr`
 - [ ] Move the engine CLI flags block from `CLAUDE.md` § Commands to `packages/engine/CLAUDE.md`
 - [ ] Decide how area rules reach other tools: an `AGENTS.md` per area imported by its `CLAUDE.md`, or the reverse
-- [ ] Decide where the two `.cursor/rules/` rules live, so every tool loads them
 - [ ] Claude Code loads the same rules as before
 - [ ] Record the decision in `documentation/PROCESS.md`, marking the "`AGENTS.md` is imported into `CLAUDE.md`" entry superseded where it changes
 

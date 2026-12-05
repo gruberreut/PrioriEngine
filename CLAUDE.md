@@ -8,6 +8,21 @@ The app's name is **unsettled** — "Tendril" turned out to already be in use by
 
 The backend ranking engine (`packages/engine`) is called **Priori Engine** — this name is unaffected and correct to use when specifically discussing the Priori Engine's ranking system itself.
 
+## Names in code
+
+Every name says what it means to someone who reads only the place it's used, without opening its definition. Unclear names have been a recurring review finding, so check each name you add or change before showing the work.
+
+- A function or constant is named for what it does or is for: `recordContextMerge(queryClient, fromId, toId)`, not `mergesFor(queryClient)` (which reads as "merge the QueryClient"); `STABLE_EMPTY_CONTEXTS_WHILE_LOADING`, not `NO_CONTEXTS`.
+- A result or status names what happened, from the caller's side: `{ status: "not_created", reason: "list_not_loaded" }`, not `"not_ready"` (which doesn't say whether the call succeeded, failed or is still pending).
+- A boolean names the condition it checks (`isLoaded`: the list is in the cache), not a nearby state that only sometimes matches it.
+- A word that fits anything (`data`, `info`, `handle`, `process`, `ready`, `state`) needs a qualifier that says which one.
+- An entity has one name in every layer: DB tables and columns, API routes and types, web types and components. `task` in the API isn't `item` in the UI. Text users see can differ from the code name. Renaming an entity is one coordinated pass across all layers, not a gradual drift.
+- Prefer a clear name to a comment explaining an unclear one. When a name, a type or an extracted function can say what a comment says, change the code and drop the comment: fewer comments because the code says it is an improvement. Comments are for what code can't say, such as why a choice was made.
+
+## Tests don't drive production code
+
+Production code defines correct behaviour; tests verify it. Don't change production code only to make a test pass (weakening behaviour, adding dummy exports, matching an incorrect expectation). When a test fails, fix the test, fixture or setup to match the intended behaviour. If it can't pass without a product change, stop and explain the conflict, citing the files and code involved. Behaviour changes and refactors follow product requirements, and tests are updated after them.
+
 ## Approval Policy
 
 The execution approval policy and the component implementation policy live in `AGENTS.md` (shared with other AI tools) and are imported here so every session loads them:
@@ -21,7 +36,7 @@ Why: see `documentation/PROCESS.md` § Approval and pacing.
 Active and upcoming work is tracked in four files in `tasks/`, and completed work is archived in a fifth:
 
 - `tasks/TASKS-BUGS.md` — known bugs, all in `## 10. Known Bugs`, one `### 10.N` subsection per bug.
-- `tasks/TASKS-AI-PROCESS.md` — AI process: how the agent and the user work in this repo. Agent rule files (`AGENTS.md`, the `CLAUDE.md` files, `.cursor/rules/`), hooks, skills, PR checks, doc and task templates, and the structure of the task files themselves. Product infrastructure (deployment, analytics, app tooling) stays in `tasks/TASKS-TECH.md`.
+- `tasks/TASKS-AI-PROCESS.md` — AI process: how the agent and the user work in this repo. Agent rule files (`AGENTS.md` and the `CLAUDE.md` files), hooks, skills, PR checks, doc and task templates, and the structure of the task files themselves. Product infrastructure (deployment, analytics, app tooling) stays in `tasks/TASKS-TECH.md`.
 - `tasks/TASKS-TECH.md` — technical tasks: the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), and it isn't AI process.
 - `tasks/TASKS-FEATURES.md` — features: the goal is a behaviour users see. A large feature keeps its technical subtasks, unless a technical part blocks other work or is needed by more than one feature; then it becomes its own `tasks/TASKS-TECH.md` section, linked from the feature with "Depends on §N".
 - `tasks/TASKS-DONE.md` — the single archive of completed sections from all four.
