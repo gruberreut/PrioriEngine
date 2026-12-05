@@ -6,7 +6,7 @@ Technical work: the goal is not a change users can see (refactors, infrastructur
 
 **§37 (Alpha Readiness)** collects everything needed to deploy an Alpha to friends and family for feedback, cross-referencing sections in all the task files, including §38 (Deployment) and §39 (Alpha access control). Check there for the current shape of that effort rather than re-deriving it from the full section list.
 
-Section numbers are shared with `TASKS-BUGS.md`, `TASKS-AI-PROCESS.md`, `TASKS-FEATURES.md` and `TASKS-DONE.md`, and never reused. A number missing here is in one of those files.
+Section numbers are shared with `TASKS-BUGS.md`, `TASKS-AI-PROCESS.md`, `TASKS-FEATURES.md`, `TASKS-DONE.md` and the archive files in `done/`, and never reused. A number missing here is in one of those.
 
 ---
 
@@ -26,7 +26,8 @@ Who starts what: Dependabot opens the update PRs on its schedule. A green patch/
 
 - [ ] Write the policy into `documentation/PROCESS.md` and a short rule into `CLAUDE.md`
 - [ ] Add `.github/dependabot.yml` (npm and GitHub Actions, weekly, patch and minor grouped, majors separate, cooldowns), and turn on Dependabot security updates
-- [ ] Catch up: run `npm outdated`, list the gaps of a major version or more, and upgrade them one PR at a time
+- [ ] Catch up: run `npm outdated`, list the gaps of a major version or more, and upgrade them one PR at a time. (`@types/node` was already aligned with `.nvmrc` at `^26` in PR #25, and should stay on the `.nvmrc` major so typechecks check against the Node that runs the code)
+- [x] Make the user's machine follow `.nvmrc`: an `engines` field with `engine-strict=true` in `.npmrc`, so `npm ci` on another Node major fails, plus switching the machine to Node 26 (`nvm use` or Homebrew). Done in PR #25: `engines` is `^26`, and the user's machine runs Node 26 from Homebrew's `node` formula (`node@26` is only an alias of it until Node 27 ships in April 2027; after that a `brew upgrade` moves `node` to 27, `engine-strict` refuses to install, and `brew install node@26` puts the machine back on 26)
 - [ ] Upgrade Postgres to 18 on the user's machine (dump and restore the dev database), in the CI service container and in `CLAUDE.md`; take 19 under the policy
 - [ ] **Runtime check (standing: never ticked, so this section isn't archived).** Next check due: 2027-02, when Postgres 19.1 is expected (minor releases come quarterly); then 2027-10, when Node 27 becomes LTS. When choosing work from this file, compare the due date with today and raise it with the user once it's reached; after the check, move the date to the next one
 

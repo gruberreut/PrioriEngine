@@ -6,7 +6,7 @@ Work on this project is tracked in plain Markdown files rather than an issue tra
 - **Task changes go through the PR like the code.** A PR shows both the implementation and the task items it ticks off.
 - **Section numbers (`§ N`) are stable.** Code comments, design docs and PRs can reference them.
 
-The first four files hold active work, read in the order listed when choosing what to do next. A section moves to `TASKS-DONE.md` once every item in it is checked, with a `Type:` line recording which kind of work it was. The archive isn't read when choosing work. § 71 in `TASKS-AI-PROCESS.md` will make each section its own file, so archiving becomes moving that file into `tasks/done/`.
+The first four files hold active work, read in the order listed when choosing what to do next. Once every item in a section is checked, the section moves into its own file in [`done/`](done/), named by number and slug (e.g. `69-pr-checks-ci.md`), with a `Type:` line recording which kind of work it was. The archive isn't read when choosing work. Sections archived before `done/` existed, and fixed bugs, are still in `TASKS-DONE.md`; § 71 in `TASKS-AI-PROCESS.md` moves them into `done/` and makes active sections one file each too, so archiving becomes a `git mv`.
 
 | File | Holds |
 |---|---|
@@ -14,6 +14,7 @@ The first four files hold active work, read in the order listed when choosing wh
 | [`TASKS-AI-PROCESS.md`](TASKS-AI-PROCESS.md) | How AI-assisted development is set up and enforced: agent rule files, hooks, skills, PR checks, templates, the task files' structure |
 | [`TASKS-TECH.md`](TASKS-TECH.md) | Other technical work: refactors, tooling, infrastructure, docs |
 | [`TASKS-FEATURES.md`](TASKS-FEATURES.md) | Features users can see |
-| [`TASKS-DONE.md`](TASKS-DONE.md) | Archive of completed sections |
+| [`done/`](done/) | Archive: one file per completed section |
+| [`TASKS-DONE.md`](TASKS-DONE.md) | Earlier archive, and fixed bugs |
 
 The rules are in [`CLAUDE.md`](../CLAUDE.md) § Task Tracking; the reasoning behind them is in [`documentation/PROCESS.md`](../documentation/PROCESS.md) § Task tracking.

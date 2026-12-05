@@ -8,6 +8,7 @@ on:
     paths:
       - "apps/web/**"
       - "package-lock.json"
+      - ".nvmrc"
       - ".github/workflows/storybook-pages.yml"
   workflow_dispatch:
 

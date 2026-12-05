@@ -32,3 +32,11 @@ When ranking with an available time (e.g. 10 minutes), tasks whose duration exce
 - [ ] Write a failing test in `packages/engine/test/ranker.test.ts`: a task longer than `availableTime` with otherwise high scores isn't returned
 - [ ] Decide whether over-budget tasks are excluded outright (a new exclusion reason, shown by `--explain` like the existing ones) or kept but always ranked below every task that fits, and fix accordingly
 - [ ] Record the decision in `documentation/ARCHITECTURE.md` (Engine Pipeline)
+
+### 10.10 `npm audit` reports 34 vulnerabilities, 5 critical
+
+Found while aligning Node in PR #25 (§ 69); the same 34 are on `main`. § 74's policy handles security updates like bugs, without a cooldown. Critical: `vitest`, `@vitest/coverage-v8`, `storybook` and their dependencies `tinypool` and `cross-spawn`. High (10), including `drizzle-orm` (fix in 0.45.4), `react-router-dom`, `vite` and the indirect `zod`. Most are development tools; the runtime dependencies among them are `drizzle-orm` (API) and `react-router-dom` (web).
+
+- [ ] For each critical and high finding, check whether the vulnerable code path is reachable here (a dev-only tool, the API, or the shipped web app), and record it
+- [ ] Upgrade under § 74's policy: patch and minor fixes together in one PR, each major (if `npm audit` offers only a major) in its own PR
+- [ ] `npm audit` reports no critical or high findings, or each remaining one is recorded here with why it's accepted
