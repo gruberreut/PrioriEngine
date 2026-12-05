@@ -1,5 +1,5 @@
 # Runs each package's checks on every PR to main, one job per package, so
-# each shows on the PR as its own named check. See tasks/TASKS-AI-PROCESS.md
+# each shows on the PR as its own named check. See tasks/TASKS-DONE.md
 # § 69 and documentation/PROCESS.md § CI.
 name: PR checks
 
