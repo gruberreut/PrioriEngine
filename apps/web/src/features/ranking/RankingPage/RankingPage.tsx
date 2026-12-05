@@ -4,12 +4,13 @@ import { ParamsForm, type RankParams } from "../ParamsForm/ParamsForm";
 import { ParamsBar } from "../ParamsBar/ParamsBar";
 import { ResultsSlide, type SlideState } from "../ResultsSlide/ResultsSlide";
 import { rank } from "../../../services/rankingService";
-import { useContexts, type ContextItem } from "../../../data/contexts";
+import { useContexts } from "../../../data/contexts";
 import { updateTask, snoozeTask, deleteTask } from "../../../services/taskService";
 import { ConfirmDialog } from "../../../components/ConfirmDialog/ConfirmDialog";
 import type { Task } from "../../../types/task";
 import type { RankResultMode } from "../ResultsPanel/ResultsPanel";
 import styles from "./RankingPage.module.css";
+import type { ContextItem } from "../../../types/context";
 
 const DELETE_CHILDREN_OPTIONS = [
   { label: "Keep subtasks", value: "reparent" as const, variant: "primary" as const },

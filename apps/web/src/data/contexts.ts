@@ -1,9 +1,9 @@
 import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { getContextItems, postContext, toContextItem, type ContextItem, type ContextRow } from "../services/contextService";
+import { getContextItems, postContext, toContextItem, type ContextRow } from "../services/contextService";
 import type { ApiError } from "../services/apiFetch";
 import { isContextNameTaken } from "../domain/contexts";
-import type { CreateContextResult } from "../types/context";
+import type { ContextItem, CreateContextResult } from "../types/context";
 import { retryOnceOnNetworkError } from "./core/queryClient";
 import { createScope } from "./core/scopes";
 
@@ -16,8 +16,6 @@ import { createScope } from "./core/scopes";
 // Contexts load once per session: every change goes through this module, so
 // the list never goes stale. `Infinity` rather than 'static', so the failure
 // dialog's invalidateQueries() still refetches it (§ 3).
-
-export type { ContextItem, CreateContextResult };
 
 export const contextKeys = {
   all: ["contexts"] as const, // the list query

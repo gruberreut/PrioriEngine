@@ -3,8 +3,7 @@ import { Icon, type IconAssetProps } from "../../../components/Icon/Icon";
 import { FlameLow } from "../../../assets/icons/FlameLow";
 import { FlameMedium } from "../../../assets/icons/FlameMedium";
 import { FlameHigh } from "../../../assets/icons/FlameHigh";
-
-export type EnergyLevel = "low" | "medium" | "high";
+import type { EnergyLevel } from "../../../types/task";
 
 export interface EnergyIconProps {
   level: EnergyLevel;

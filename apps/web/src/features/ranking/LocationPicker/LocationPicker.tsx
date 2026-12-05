@@ -1,9 +1,8 @@
 import { LocationIcon } from "../LocationIcon/LocationIcon";
-import { LOCATION_LABELS, type LocationRequirement } from "../LocationIcon/location";
+import { LOCATION_LABELS } from "../LocationIcon/location";
 import { SplitGroup } from "../../../components/SplitGroup/SplitGroup";
 import styles from "./LocationPicker.module.css";
-
-export type { LocationRequirement };
+import type { LocationRequirement } from "../../../types/task";
 
 const LOCATIONS: LocationRequirement[] = ["home", "in-person", "anywhere"];
 

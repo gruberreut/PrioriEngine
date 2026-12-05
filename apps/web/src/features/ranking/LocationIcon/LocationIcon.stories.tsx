@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LocationIcon } from "./LocationIcon";
-import type { LocationRequirement } from "./location";
+import type { LocationRequirement } from "../../../types/task";
 
 const defaultArgs = {
   location: "home" as LocationRequirement,

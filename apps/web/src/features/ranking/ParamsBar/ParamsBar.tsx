@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Sheet } from "../../../components/Sheet/Sheet";
 import { LocationIcon } from "../LocationIcon/LocationIcon";
-import { LOCATION_LABELS, type LocationRequirement } from "../LocationIcon/location";
-import { EnergyIcon, type EnergyLevel } from "../EnergyIcon/EnergyIcon";
+import { LOCATION_LABELS } from "../LocationIcon/location";
+import { EnergyIcon } from "../EnergyIcon/EnergyIcon";
 import { LocationPicker } from "../LocationPicker/LocationPicker";
 import { EnergyPicker } from "../EnergyPicker/EnergyPicker";
 import { DurationPicker } from "../../tasks/DurationPicker/DurationPicker";
 import styles from "./ParamsBar.module.css";
+import type { EnergyLevel, LocationRequirement } from "../../../types/task";
 
 type ParamsBarField = "location" | "time" | "energy";
 

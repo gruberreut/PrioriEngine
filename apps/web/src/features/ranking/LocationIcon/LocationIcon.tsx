@@ -3,7 +3,8 @@ import { Icon, type IconAssetProps } from "../../../components/Icon/Icon";
 import { House } from "../../../assets/icons/House";
 import { Handshake } from "../../../assets/icons/Handshake";
 import { Globe } from "../../../assets/icons/Globe";
-import { LOCATION_LABELS, type LocationRequirement } from "./location";
+import { LOCATION_LABELS } from "./location";
+import type { LocationRequirement } from "../../../types/task";
 
 const ASSETS: Record<LocationRequirement, ComponentType<IconAssetProps>> = {
   home: House,

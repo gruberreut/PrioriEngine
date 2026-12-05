@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
-import { createTask as postTask, type CreateTaskPayload } from "../services/taskCreationService";
-import type { Task } from "../types/task";
+import { createTask as postTask } from "../services/taskCreationService";
+import type { CreateTaskPayload, Task } from "../types/task";
 import type { ApiError } from "../services/apiFetch";
 import { resolveContextId } from "./contexts";
 import { createScope } from "./core/scopes";
@@ -17,8 +17,6 @@ import { createScope } from "./core/scopes";
 // Infinity), so useTasksCreatedSince can list them. Fine while the user is the
 // only one changing their tasks; revisit with collaboration. Nothing else reads
 // the mutation cache, so this doesn't affect ranking or any query.
-
-export type { CreateTaskPayload };
 
 export const taskKeys = {
   create: ["tasks", "create"] as const, // the mutation key

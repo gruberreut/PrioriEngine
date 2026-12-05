@@ -14,7 +14,7 @@ A `git commit` hook (`.claude/hooks/check-web-lint.sh`) blocks the commit when `
 components/   — generic UI primitives with no domain knowledge (Select, Checkbox, Icon, Breadcrumbs)
 entity/       — domain-aware components that represent a core entity and are shared across features (TaskCard)
 features/     — feature-specific components that live inside one feature and are not shared
-types/        — shared TypeScript interfaces (Task, etc.)
+types/        — data shapes shared across layers (Task, ContextItem; see § Shared types)
 services/     — API clients (rankingService, taskService), all through apiFetch
 data/         — the client data store: core/ wiring, then one module per entity (see § Server data)
 domain/       — pure domain rules shared by data/ and components: no React, no I/O (isContextNameTaken)
@@ -34,6 +34,12 @@ Put each piece of logic in the layer that owns it:
 - **Components**: everything that's only for display, such as picking a color, formatting or grouping for one view. If one component uses it, it stays in that component. If several do, it goes in a UI utility next to them, in `components/` or the feature folder.
 
 ESLint enforces which folder may import which (`eslint.config.js` § Layer rules), so the commit hook blocks a wrong import. Whether something is a display concept or a domain rule can't be linted. Check it against this section when writing an LLD and when reviewing, and `/code-review` checks it before the push (root `CLAUDE.md` § Branch Workflow).
+
+## Shared types
+
+- Never re-export: export a type or value where it's declared, not through another module. ESLint enforces this.
+- Data shapes (entities, API requests and responses, parameters passed between layers) live in `src/types/`, one file per entity (`task.ts`, `context.ts`), and every layer imports them from there.
+- A component's own API (its props, and option types its callers pass, such as `ButtonVariant`) stays exported from the component.
 
 ## Server data
 
