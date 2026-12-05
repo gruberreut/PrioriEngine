@@ -1,6 +1,6 @@
 # Bugs
 
-Known bugs. When choosing what to work on, read this file first: open bugs come before everything in `TASKS-TECH.md` and `TASKS-FEATURES.md` (see `CLAUDE.md` § Task Tracking). This file always exists, even with no open bugs, because it's where new bugs are filed. Fixed bugs move to `TASKS-DONE.md` § 10.
+Known bugs. When choosing what to work on, read this file first: open bugs come before everything in `TASKS-AI-PROCESS.md`, `TASKS-TECH.md` and `TASKS-FEATURES.md` (see `CLAUDE.md` § Task Tracking). This file always exists, even with no open bugs, because it's where new bugs are filed. Fixed bugs move to `TASKS-DONE.md` § 10.
 
 ---
 

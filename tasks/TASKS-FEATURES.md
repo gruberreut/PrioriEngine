@@ -1,10 +1,10 @@
 # Feature tasks
 
-Features: the goal is a behaviour users see. Read this file only when `TASKS-BUGS.md` and `TASKS-TECH.md` have no open, unblocked items, or when asked (see `CLAUDE.md` § Task Tracking). Before starting a section here, check `TASKS-BUGS.md` and `TASKS-TECH.md` for open items in the same area and do those first, or ask.
+Features: the goal is a behaviour users see. Read this file only when `TASKS-BUGS.md`, `TASKS-AI-PROCESS.md` and `TASKS-TECH.md` have no open, unblocked items, or when asked (see `CLAUDE.md` § Task Tracking). Before starting a section here, check `TASKS-BUGS.md` and `TASKS-TECH.md` for open items in the same area and do those first, or ask.
 
 **Priority order:** §50 (priority signal quality) first. §35 (Onboarding sequence) is relatively high priority: take it up once its dependency, §34 (Auth), is done, ahead of lower-numbered sections that are still open. Otherwise, work through the sections in order.
 
-Section numbers are shared with `TASKS-BUGS.md`, `TASKS-TECH.md` and `TASKS-DONE.md`, and never reused. A number missing here is in one of those files.
+Section numbers are shared with `TASKS-BUGS.md`, `TASKS-AI-PROCESS.md`, `TASKS-TECH.md` and `TASKS-DONE.md`, and never reused. A number missing here is in one of those files.
 
 ---
 
