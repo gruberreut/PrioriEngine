@@ -6,9 +6,7 @@ Work on this project is tracked in plain Markdown files rather than an issue tra
 - **Task changes go through the PR like the code.** A PR shows both the implementation and the task items it ticks off.
 - **Section numbers (`§ N`) are stable.** Code comments, design docs and PRs can reference them.
 
-| File | Holds |
-|---|---|
-The active files are read in the order listed:
+The first four files hold active work and are read in the order listed. The fifth is the archive.
 
 | File | Holds |
 |---|---|
