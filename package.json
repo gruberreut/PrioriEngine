@@ -8,6 +8,9 @@
     "packages/*",
     "apps/*"
   ],
+  "engines": {
+    "node": "^26"
+  },
   "scripts": {
     "build": "npm run build -w @priori/engine",
     "typecheck": "npm run typecheck -w @priori/engine",
