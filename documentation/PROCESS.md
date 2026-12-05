@@ -125,6 +125,13 @@ Coding conventions for components (presentational vs page/container, props in an
 - **Why:** an action runs inside the job with the job's token and access to the repo. A third-party action means trusting another publisher with that. GitHub's own actions add no trust beyond the platform the workflows already run on.
 - **Rejected:** pinning to a commit SHA. It's the strongest pin, since a tag can be moved, but for GitHub's own actions it guards against the platform itself, and every update becomes a SHA change. If a third-party action is ever needed, pin that one to a SHA.
 
+**`main` requires a PR and the three checks, with no bypass.** A ruleset, "main: PR checks required", requires a pull request (with no approving review, since there's one contributor) and the `engine`, `api` and `web` checks for every change to `main`. It also blocks deleting `main` and force-pushing to it. Nobody can bypass it, admins included. "Require branches to be up to date before merging" is off. It sits alongside the earlier "protect main branch" ruleset (no deletion, force-push or creation of `main`). The two overlap, and GitHub applies the strictest combination, so both are kept as they are. Decided with § 69.
+- **Why:** the checks only protect `main` if a red check stops the merge. Requiring a PR enforces the rule in `CLAUDE.md` § Branch Workflow that every change lands through one. Without a bypass, a red check gets fixed rather than skipped. In a real emergency the admin can still edit the ruleset, and that change is visible.
+- **A ruleset rather than a classic branch protection rule:** rulesets are GitHub's newer mechanism, can be read by anyone on a public repo, can be exported as JSON, and can be layered, as here.
+- **"Up to date" is off:** with it on, every PR must be rebased and re-tested whenever `main` moves. With one contributor and few PRs open at once, that's mostly churn. Each run already tests the PR merged with `main` as it was at the PR's last push.
+- **Rejected:** an admin bypass for PRs. It keeps an escape hatch, but the checks would then bind only contributors other than the owner, who is the only one. Also rejected: merging the two rulesets into one. They work together as they are.
+- **To watch:** GitHub set `require_extra_approval_for_unattributed_changes` on the new ruleset by default, and its docs don't describe it. Our own PRs show as mergeable with it on. If a Dependabot PR (§ 74) is blocked waiting for an approval, this setting is the first suspect.
+
 ---
 
 ## Documentation
