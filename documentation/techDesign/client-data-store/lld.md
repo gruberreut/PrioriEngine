@@ -1,6 +1,6 @@
 # Client data store — LLD
 
-Tracked in `tasks/TASKS-TECH.md` § 56. Status: approved (user), as a whole and section by section. The decisions from the TanStack Query study session are folded into the sections they apply to.
+Tracked in `tasks/done/56-client-data-store.md` (§ 56, done); the later moves are in `tasks/TASKS-TECH.md` § 30. Status: approved (user), as a whole and section by section. The decisions from the TanStack Query study session are folded into the sections they apply to.
 
 High-level design: [`hld.md`](hld.md). General rules for every entity: [`guidelines/STORE_BEST_PRACTICES.md`](../../../guidelines/STORE_BEST_PRACTICES.md). This document is the concrete design, and points to the guide for rules it applies without change. Inside it, § 1–13 are its own sections. Higher numbers (§ 15, § 30, § 31, …) are task-file sections, and the guide's sections are written "guide §N".
 
