@@ -101,11 +101,29 @@ Coding conventions for components (presentational vs page/container, props in an
 **Web lint: a block at commit.** A `git commit` PreToolUse hook (`.claude/hooks/check-web-lint.sh`) runs `npm run lint -w @priori/web` whenever `apps/web` has changes (staged or not, so `git commit -a` is covered) and blocks with exit 2 if it fails. The lint script runs eslint with `--max-warnings 0`, so warnings block too. It lints the working tree, not the staged snapshot; accepted, since the whole tree must pass before the work is complete anyway. Rule: `apps/web/CLAUDE.md` § Lint must pass. Added with `tasks/TASKS-DONE.md` § 10.7, after lint had silently drifted to 22 errors on `main`.
 - **Why:** a written rule alone had already failed once, so enforcement mustn't depend on remembering. There's no CI planned to do it instead. Unlike the task-file check, every commit should pass lint, including intermediate ones, so a commit-level block doesn't produce false positives. Catching a failure before the commit also avoids follow-up fixup commits. Lint takes a few seconds, and commits that don't touch `apps/web` skip it.
 - **Rejected:** blocking at push. It would let lint failures into the branch history and push the fix into extra commits. Also rejected: waiting for CI (§ 38), because no CI is planned. Also rejected: allowing warnings. Warnings that are allowed pile up, and this cleanup brought them to zero anyway.
+- **Superseded in part:** the "no CI planned" reasoning above. Since § 69, CI runs lint on every PR (§ CI below) and is the source of truth. The hook stays, as fast feedback before the commit.
 
 **Each hook checks the real command itself.** The three hooks keep their `"if"` filters (`Bash(git commit*)`, `Bash(git push*)`) in `.claude/settings.json`, and each script also reads the command from its JSON input and exits at once unless it runs `git commit` or `git push` (`.claude/hooks/lib/runs-git.sh`, with `jq`). The task-file reminder moved from an inline `echo` into `.claude/hooks/remind-tasks.sh` for this.
 - **Why:** the `"if"` filter doesn't hold for every command. A command with a shell expansion (`$?`, `$(...)`, a heredoc) can't be matched statically, so Claude Code runs the hook anyway. Checked in a session: `echo one; echo two` ran no hook, `true; echo exit $?` ran both commit hooks. So the lint hook ran a full lint on ordinary commands, and blocked one that wasn't a commit while lint was failing mid-work. The push hook could block any such command on a branch with no task-file change yet.
 - **The match errs towards running the check:** any `git [-C <dir>] commit` or `git push` in the command counts, even inside a chain or quoted text, and missing input (or a missing `jq`) runs the check. A false match costs one check, the old behaviour; a missed commit would skip the block.
 - **Rejected:** dropping the `"if"` filters and relying on the scripts alone. It works, but every Bash call would start the scripts, where the filters still skip most calls before any script runs. Also rejected: avoiding expansions in agent commands. It depends on remembering, which is what the hooks exist to replace.
+
+---
+
+## CI
+
+**PR checks run in GitHub Actions, and CI is the source of truth.** `.github/workflows/pr-checks.yml` runs on every PR to `main`, with one job per package: `engine` (typecheck, tests), `api` (typecheck, tests against a Postgres service container) and `web` (lint, build, tests). The Claude Code hooks stay as fast local feedback. Node comes from `.nvmrc`, which both workflows read. Added with § 69.
+- **Why:** lint was enforced only by a Claude Code hook, and tests and typechecks weren't enforced anywhere, so whether checks ran depended on which tool made the commit. CI runs the same checks whoever made it.
+- **One job per package** because each job shows on the PR as its own named check, the jobs run in parallel, and a failure in one package doesn't hide the results of the others. Required checks are matched by job name, so the names must stay unique and stable.
+- **Rejected:** one job running every check (a single check on the PR, run serially, stopping at the first failure). Also rejected: relying on the local hooks alone, since only Claude Code sessions run them.
+
+**CI is free only while the repo is public.** The jobs use standard GitHub-hosted runners (`ubuntu-latest`), which are free and unlimited for public repos. Larger runners and paid services aren't used.
+- **Why:** CI uses free tools only (user decision).
+- **Revisit if the repo goes private:** private repos draw on the account's limited free Actions minutes.
+
+**Only GitHub's own actions (`actions/*`), pinned to a major version.** Workflows use `actions/checkout`, `actions/setup-node` and the Pages actions, at a major tag such as `@v7`.
+- **Why:** an action runs inside the job with the job's token and access to the repo. A third-party action means trusting another publisher with that. GitHub's own actions add no trust beyond the platform the workflows already run on.
+- **Rejected:** pinning to a commit SHA. It's the strongest pin, since a tag can be moved, but for GitHub's own actions it guards against the platform itself, and every update becomes a SHA change. If a third-party action is ever needed, pin that one to a SHA.
 
 ---
 
