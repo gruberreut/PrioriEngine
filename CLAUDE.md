@@ -110,6 +110,8 @@ When evaluating a technology or architecture decision:
 
 All commands are run from the repository root unless noted. The root `build`, `typecheck`, `test` and `test:coverage` scripts cover `packages/engine` only; web and API have their own workspace scripts, listed after the engine block.
 
+CI (`.github/workflows/pr-checks.yml`) runs every package's typecheck and tests, and web lint and build, on each PR to `main`. Node's version is in `.nvmrc`.
+
 ```bash
 npm ci                             # install all workspace dependencies (use this, not npm install)
 npm install <pkg> [-w <workspace>] # add a new package — updates both package.json and package-lock.json; use npm ci for everything else
