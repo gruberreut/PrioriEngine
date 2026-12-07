@@ -2,7 +2,7 @@
 
 Permanent reference for server data in `apps/web`. Applies to every entity the store holds, now and later (§ 30 tasks and ranking, § 42 context rename and archive, new entities). The reasoning behind these rules is in [`documentation/techDesign/client-data-store/hld.md`](../documentation/techDesign/client-data-store/hld.md).
 
-The concrete design these rules come from is the § 56 LLD, [`lld.md`](../documentation/techDesign/client-data-store/lld.md). `src/data/core/` is built. The entity modules and `src/domain/` are built from § 56 on (`tasks/done/56-client-data-store.md`), and the rest of tasks and ranking results come with § 30 (`tasks/TASKS-TECH.md`).
+The concrete design these rules come from is the § 56 LLD, [`lld.md`](../documentation/techDesign/client-data-store/lld.md). `src/data/core/` is built. The entity modules and `src/domain/` are built from § 56 on (`tasks/done/56-tech-client-data-store.md`), and the rest of tasks and ranking results come with § 30 (`tasks/TASKS-TECH.md`).
 
 The store is the TanStack Query cache, plus one `data/` module per entity that holds that entity's rules.
 

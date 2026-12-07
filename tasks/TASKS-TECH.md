@@ -654,7 +654,7 @@ Prompted by the snooze bug found and fixed in §12 (`POST /api/tasks/:id/snooze`
 
 ## 30. Tasks and ranking results in the client store (`ranking-optimistic-updates`)
 
-The rest of the task data, and ranking results, move into the client data store (§ 56, in `done/56-client-data-store.md`): `data/tasks.ts` and `data/ranking.ts`, as planned in `documentation/techDesign/client-data-store/hld.md` § Later moves. Task create is already there.
+The rest of the task data, and ranking results, move into the client data store (§ 56, in `done/56-tech-client-data-store.md`): `data/tasks.ts` and `data/ranking.ts`, as planned in `documentation/techDesign/client-data-store/hld.md` § Later moves. Task create is already there.
 
 Today every page that reads tasks still fetches them itself (`TasksPage`, `TaskDetailPage`, `InProgressPage`, `LoadingGate`), and so does `RankingPage` for ranking results. `RankingPage`'s start, complete, snooze and delete wait for the backend and then call `refreshAfterMutation()`, which resets every slide to `idle` and re-runs `/api/rank` for the slide on screen: a full reload rather than a local update. If the call fails, the page catches the error and does nothing, so the user isn't told. `TasksPage`'s delete (§ 29) is optimistic, with its own "Something went wrong" dialog.
 
@@ -686,7 +686,7 @@ that fails (whether following an optimistic update or any other unexpected
 failure) — notify the user once, in one consistent way, and refresh the
 current page's data afterward.
 
-The § 56 client store (in `done/56-client-data-store.md`) changed this section's premise: pages no longer each own their fetch and register a way to refresh it. "Refresh the current page's data" means refetching the store's active queries, and the dialog opens for any store call that fails unexpectedly. A page that still calls `services/` directly isn't covered until its data moves into the store (§ 30).
+The § 56 client store (in `done/56-tech-client-data-store.md`) changed this section's premise: pages no longer each own their fetch and register a way to refresh it. "Refresh the current page's data" means refetching the store's active queries, and the dialog opens for any store call that fails unexpectedly. A page that still calls `services/` directly isn't covered until its data moves into the store (§ 30).
 
 - [x] Design where this mechanism lives. **Decided (user, in `documentation/techDesign/client-data-store/hld.md` § Failure path):** one `ConfirmDialog` with a single OK button, mounted once at the app root. The § 56 data layer opens it when a mutation fails unexpectedly. Built before § 56 moves contexts into the store. Rejected: each page rendering its own dialog until this section lands
 - [x] Decide the notification UX. **Decided (user):** show the user an error message, and refresh the page after they confirm it (the current `TasksPage` MVP behaviour). This is the failure path for § 56's optimistic store updates. Rejected: a dismissible toast that refreshes in the background

@@ -39,8 +39,8 @@ Active and upcoming work is tracked in four files in `tasks/`, and completed wor
 - `tasks/TASKS-AI-PROCESS.md` — AI process: how the agent and the user work in this repo. Agent rule files (`AGENTS.md` and the `CLAUDE.md` files), hooks, skills, PR checks, doc and task templates, and the structure of the task files themselves. Product infrastructure (deployment, analytics, app tooling) stays in `tasks/TASKS-TECH.md`.
 - `tasks/TASKS-TECH.md` — technical tasks: the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), and it isn't AI process.
 - `tasks/TASKS-FEATURES.md` — features: the goal is a behaviour users see. A large feature keeps its technical subtasks, unless a technical part blocks other work or is needed by more than one feature; then it becomes its own `tasks/TASKS-TECH.md` section, linked from the feature with "Depends on §N".
-- `tasks/done/` — the archive: one file per completed section, named `<N>-<slug>.md` (e.g. `69-pr-checks-ci.md`).
-- `tasks/TASKS-DONE.md` — sections archived before `tasks/done/` existed, and fixed bugs (§ 10). § 71 moves its contents into `tasks/done/`.
+- `tasks/done/` — the archive: one file per completed section or fixed bug, named `<N>-<category>-<slug>.md`, where the category is `bug`, `ai-process`, `tech` or `feature` (e.g. `69-ai-process-pr-checks-ci.md`, `10.8-bug-subtask-inheritance-in-rank.md`).
+- `tasks/TASKS-DONE.md` — sections and fixed bugs (§ 10) archived before `tasks/done/` existed. § 71 moves its contents into `tasks/done/`.
 
 Dependencies between the files are fine in any direction (a feature blocked by a bug, a technical task blocked by a feature).
 
@@ -52,13 +52,13 @@ Dependencies between the files are fine in any direction (a feature blocked by a
 awk -F'[ .]' '/^## [0-9]+\./ && $2+0>m {m=$2+0} END {print m+1}' tasks/TASKS-*.md tasks/done/*.md
 ```
 
-A new bug is a `### 10.N` subsection, numbered after the highest `10.N` in `tasks/TASKS-BUGS.md` and `tasks/TASKS-DONE.md`.
+A new bug is a `### 10.N` subsection, numbered after the highest `10.N` in `tasks/TASKS-BUGS.md`, `tasks/TASKS-DONE.md` and `tasks/done/`.
 
-**Archiving.** When every item in a top-level numbered section (`## N. ...`) is checked off with no open sub-items left anywhere in it, move that section's full content, unchanged, into a new file `tasks/done/<N>-<slug>.md` (its number and the slug from its heading), with a `Type: ai-process`, `Type: tech` or `Type: feature` line directly under its heading. Leave no stub behind: a number missing from the active files is in `tasks/done/` or `tasks/TASKS-DONE.md`. Do not archive a section that has any unchecked item anywhere in it, even if most of it is done — a partially-complete section stays in full, including its already-completed subsections.
+**Archiving.** When every item in a top-level numbered section (`## N. ...`) is checked off with no open sub-items left anywhere in it, move that section's full content, unchanged, into a new file `tasks/done/<N>-<category>-<slug>.md` (its number, its category, and the slug from its heading), with a `Type: ai-process`, `Type: tech` or `Type: feature` line directly under its heading. The file name's category matches the `Type:` line. Leave no stub behind: a number missing from the active files is in `tasks/done/` or `tasks/TASKS-DONE.md`. Do not archive a section that has any unchecked item anywhere in it, even if most of it is done — a partially-complete section stays in full, including its already-completed subsections.
 
 **Every PR leaves the repo consistent, or the gap tracked.** In the same PR as the change, update the task files so they describe the repository as it will be once the PR merges: tick finished items, reword items the change made out of date, and add new work it uncovered. A PR may leave an inconsistency (a doc describing something not yet built, two docs that disagree, code that doesn't follow a rule yet) only when an item in `tasks/TASKS-*.md` records closing it; add that item in the same PR if none exists.
 
-**Exception: Known Bugs.** `tasks/TASKS-BUGS.md` and its `## 10. Known Bugs` header always exist, even with no open bugs — it's the standing place new bugs get filed. Each fixed bug moves on its own to `tasks/TASKS-DONE.md` § 10, until § 71 decides how bugs are archived in `tasks/done/`.
+**Exception: Known Bugs.** `tasks/TASKS-BUGS.md` and its `## 10. Known Bugs` header always exist, even with no open bugs — it's the standing place new bugs get filed. Each fixed bug is archived on its own: its full `### 10.N` subsection, unchanged, moves into a new file `tasks/done/10.N-bug-<slug>.md`, with a `Type: bug` line directly under its heading.
 
 **Design docs: HLD, then LLD, then implementation.** Design docs live in `documentation/techDesign/<topic>/`, as `hld.md` (high-level design: decisions, flow, and which components, endpoints and tables are reused, extended or added) and `lld.md` (low-level design: implementation details such as API signatures, data objects, DB table structures and UI components). A new design doc gets a section in `tasks/TASKS-AI-PROCESS.md`, `tasks/TASKS-TECH.md` or `tasks/TASKS-FEATURES.md` in the same change; the section links to the doc, and the doc names its section (file and number) near the top, so each can be found from the other. When a task attached to an HLD is started, the first step is to write its LLD and get it approved. Implementation starts only after that approval.
 

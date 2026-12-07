@@ -384,7 +384,7 @@ A project can contain tasks with different energy levels and locations, so each 
 
 Scope: energy and location only. Duration and priority stay per task and are never inherited (priority: § 49). There's no field-editing endpoint yet (`PUT /api/tasks/:id` only changes status), so editing an existing task to "same as parent" is out of scope until one exists.
 
-**Was blocked by:** § 10.8 (fixed, `TASKS-DONE.md`): the ranking now leaves an empty due date or context out of the engine input so it inherits. Energy and location need the same treatment in `routes/rank.ts` once they're nullable.
+**Was blocked by:** § 10.8 (fixed, `done/10.8-bug-subtask-inheritance-in-rank.md`): the ranking now leaves an empty due date or context out of the engine input so it inherits. Energy and location need the same treatment in `routes/rank.ts` once they're nullable.
 
 - [ ] DB migration: `tasks.energy_required` and `tasks.location` nullable; drop the `'anywhere'` column default. Existing rows keep their values (no back-fill to `null`)
 - [ ] `POST /api/tasks`: subtasks may send `null` for energy and location to inherit; a top-level task always gets a concrete value (defaults from the API when omitted). Real-DB tests; update `openapi.yaml`
