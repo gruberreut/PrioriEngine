@@ -366,11 +366,11 @@ Current state: the engine reads `recurrence` (`RawTask`, `NormalizedTask`) and r
 
 Placed before § 53 because § 53 depends on it; the section number doesn't reflect that. Came up while designing AI task input (`documentation/techDesign/ai-task-input/hld.md`), but it's a change to the task model that the manual form needs too.
 
-A project can contain tasks with different energy levels and locations, so each subtask can have its own value. When a subtask's value is left empty, it inherits the nearest ancestor's. Today that isn't possible: `tasks.energy_required` and `tasks.location` are `NOT NULL`, and the manual form always sets both, so every subtask stores its own value and changing a parent never reaches its children. (Context and due date can already be empty, but don't inherit when ranked; that's bug § 10.8.)
+A project can contain tasks with different energy levels and locations, so each subtask can have its own value. When a subtask's value is left empty, it inherits the nearest ancestor's. Today that isn't possible: `tasks.energy_required` and `tasks.location` are `NOT NULL`, and the manual form always sets both, so every subtask stores its own value and changing a parent never reaches its children. (Context and due date can already be empty, and inherit when ranked since bug § 10.8 was fixed.)
 
 Scope: energy and location only. Duration and priority stay per task and are never inherited (priority: § 49). There's no field-editing endpoint yet (`PUT /api/tasks/:id` only changes status), so editing an existing task to "same as parent" is out of scope until one exists.
 
-**Blocked by:** § 10.8. The ranking must treat an empty value as missing, or inherited values never reach the engine.
+**Was blocked by:** § 10.8 (fixed, `TASKS-DONE.md`): the ranking now leaves an empty due date or context out of the engine input so it inherits. Energy and location need the same treatment in `routes/rank.ts` once they're nullable.
 
 - [ ] DB migration: `tasks.energy_required` and `tasks.location` nullable; drop the `'anywhere'` column default. Existing rows keep their values (no back-fill to `null`)
 - [ ] `POST /api/tasks`: subtasks may send `null` for energy and location to inherit; a top-level task always gets a concrete value (defaults from the API when omitted). Real-DB tests; update `openapi.yaml`

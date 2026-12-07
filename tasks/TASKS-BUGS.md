@@ -8,20 +8,7 @@ Known bugs. When choosing what to work on, read this file first: open bugs come 
 
 Per-user decision: this section (and this file) stays even when its list is empty, rather than being archived away like other fully-completed sections — it's the standing place new bugs get filed. An individual bug still moves to `TASKS-DONE.md` once fixed; only the section title itself is exempt from archiving. See the note at the top of this file: known bugs come first.
 
-Resolved bugs are in `TASKS-DONE.md` § 10 (most recently § 10.7, the failing web lint).
-
-### 10.8 Stored subtasks don't inherit context or due date when ranked
-
-Found while designing AI task input (`documentation/techDesign/ai-task-input/hld.md`), by reading the code (not yet reproduced in a test). Filed as a bug at the user's request rather than waiting for § 53.
-
-The engine's `inheritedValue` (`normalizer.ts`) walks up to the parent only when a field is `undefined`; any other value, including `null` and `[]`, counts as set. `routes/rank.ts` builds the engine input from DB rows with `dueDate: t.dueDate?.toISOString() ?? null` and `contexts: t.contextId ? [...] : []`, so a subtask with no due date or context of its own never inherits its parent's.
-
-User-visible effect: a subtask under a project that has a context (e.g. *Garden*) but no context itself is excluded when ranking for that context (`context_mismatch`), and a subtask under a project with a due date is ranked as if it had none.
-
-- [ ] Write a failing real-DB test in `test/routes/rank.test.ts`: a parent with a context and due date, a child with neither; ranking for that context includes the child, and the child's normalized due date is the parent's
-- [ ] Fix the mapping in `routes/rank.ts`: a DB `null` becomes an omitted field (`undefined`), and no context becomes no `contexts` key, so the engine inherits
-- [ ] Check the other fields in that mapping for the same problem (`lastSuggestedAt` should stay `null`, since it's per task and not inherited)
-- [ ] Check the web side: `resolveTask.ts` already inherits `contexts`, so confirm the tasks list and ranking now agree
+Resolved bugs are in `TASKS-DONE.md` § 10 (most recently § 10.8, subtasks not inheriting context or due date when ranked).
 
 ### 10.9 Ranking returns tasks longer than the available time
 
@@ -57,3 +44,13 @@ User-visible effect: from the 10th context on, every new context gets the first 
 - [ ] If the fix adds a counter: a migration that sets it for existing users from their context count (stored indexes are already reduced mod 8, so `MAX` can't give it), and a decision on whether contexts that already got a wrong index (0 from the 10th on) are repaired or left
 - [ ] Update the tests that seed `slideIndex` directly through `seedContext` (the 8-context wrap test and the no-reuse test), so they set up state the fix reads
 - [ ] `npm test -w @priori/api` passes
+
+### 10.12 The tasks list never shows a task's context
+
+Found while fixing § 10.8, by reading the code (not yet reproduced in a test).
+
+`GET /api/tasks` returns each task's `contextId` (`queryTasks` in `db/queries.ts` selects the raw rows) and no `contexts` field, but the web `Task` type (`types/task.ts`) declares `contexts: string[]`. At runtime `contexts` is `undefined`, so `resolveTask` falls back to `[]` and `TaskCard` shows no context in the tasks list, neither a task's own nor an inherited one. The ranking page does show them, since `POST /api/rank` returns the engine's context names.
+
+- [ ] Write a failing test for the tasks list showing a task's own context and a subtask's inherited one
+- [ ] Decide where the name comes from: the API returns `contexts` names (as `/api/rank` does), or the web resolves `contextId` against the contexts store. Make `types/task.ts` match what `GET /api/tasks` actually sends, and update `openapi.yaml` if the response changes
+- [ ] Coordinate with § 55 (`TASKS-FEATURES.md`), whose web item has `resolveTask.ts` resolve context and due date from ancestors
