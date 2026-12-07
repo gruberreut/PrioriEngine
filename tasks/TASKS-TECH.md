@@ -17,7 +17,8 @@ Filed out of order, before § 74, because it's high priority; found by an extern
 - [ ] The ranking page loads, and the contexts appear on both the ranking page and the Add tasks page
 - [ ] Add a context, then a task inside that new context: both appear everywhere they should
 - [ ] A duplicate context name: typed in the form, and taken on the server only (created from another tab)
-- [ ] Network offline in DevTools during a create: the failure dialog appears, and OK refreshes
+- [ ] Network offline in DevTools during a create: the create pauses (TanStack's default `networkMode: "online"`), shows no dialog, and is sent when the network comes back
+- [ ] A request that fails during a create (block the request in DevTools, or stop the API): the failure dialog appears, and OK refreshes
 - [ ] Create 10+ contexts: confirms § 10.11 (`slideIndex` sticks at 0)
 
 Related: § 77 (Playwright) automates the first journeys.
@@ -79,7 +80,7 @@ Related: § 66 (`TaskCard` imports `features/`); moving `ScoreBreakdownData` to 
 Found by an external review of the § 56 / § 69 work: the web tests stub `fetch` and the API tests call handlers directly, so nothing checks that the web app and the API work together. § 76 checks that by hand once; this section makes it a check on every PR.
 
 - [ ] Set up Playwright in `apps/web`, running against the real API and a test database (like the API tests' `TEST_DATABASE_URL`)
-- [ ] First journeys: create a context and a task inside it, and see the task; the failure dialog on a network error
+- [ ] First journeys: create a context and a task inside it, and see the task; the failure dialog when a create's request fails (abort it with `page.route(...).abort()`; going offline with `setOffline` only pauses the create, see § 76)
 - [ ] Run it as its own job in the PR checks workflow (`.github/workflows/pr-checks.yml`), and add the job to the "main: PR checks required" ruleset
 - [ ] Record the decision in `documentation/ARCHITECTURE.md`, with the alternatives considered
 - [ ] Add the command to `CLAUDE.md` § Commands

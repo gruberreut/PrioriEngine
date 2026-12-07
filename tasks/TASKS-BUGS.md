@@ -52,6 +52,8 @@ Why the tests missed it: the wrap test in `test/routes/contexts.test.ts` checks 
 User-visible effect: from the 10th context on, every new context gets the first slide tint.
 
 - [ ] Write a failing real-DB test for the 10th and the 17th context first (expected 1 and 0)
-- [ ] Choose a fix, e.g. an ever-increasing per-user counter with index = counter % 8, or a count of the user's contexts that includes archived ones, and record the decision in `ARCHITECTURE.md` § Context theming (its formula is wrong today). Check it against § 42 (archiving, `TASKS-FEATURES.md`), whose open item assumes the never-reused counter, and against the `slideIndex` standing condition there (drop it if it keeps causing trouble)
-- [ ] Fix `routes/contexts.ts` (and a migration, if the fix adds a counter)
+- [ ] Choose a fix, e.g. an ever-increasing per-user counter with index = counter % 8, or a count of all the user's contexts, archived ones included (it reuses no index only as long as contexts are never hard-deleted; there's no delete endpoint today), and record the decision in `ARCHITECTURE.md` § Context theming (its formula is wrong today). Check it against § 42 (archiving, `TASKS-FEATURES.md`), whose open item assumes the never-reused counter, and against the `slideIndex` standing condition there (drop it if it keeps causing trouble)
+- [ ] Fix `routes/contexts.ts`. Two creates at the same moment must not get the same index: today both read the same `MAX` under READ COMMITTED with no lock, so take the next value atomically (e.g. `UPDATE ... RETURNING` on a counter, or `SELECT ... FOR UPDATE`)
+- [ ] If the fix adds a counter: a migration that sets it for existing users from their context count (stored indexes are already reduced mod 8, so `MAX` can't give it), and a decision on whether contexts that already got a wrong index (0 from the 10th on) are repaired or left
+- [ ] Update the tests that seed `slideIndex` directly through `seedContext` (the 8-context wrap test and the no-reuse test), so they set up state the fix reads
 - [ ] `npm test -w @priori/api` passes
