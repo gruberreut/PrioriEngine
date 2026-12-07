@@ -45,12 +45,12 @@ User-visible effect: from the 10th context on, every new context gets the first 
 - [ ] Update the tests that seed `slideIndex` directly through `seedContext` (the 8-context wrap test and the no-reuse test), so they set up state the fix reads
 - [ ] `npm test -w @priori/api` passes
 
-### 10.12 The tasks list never shows a task's context
+### 10.12 The tasks list never shows a task's context or an inherited due date
 
 Found while fixing § 10.8, by reading the code (not yet reproduced in a test).
 
-`GET /api/tasks` returns each task's `contextId` (`queryTasks` in `db/queries.ts` selects the raw rows) and no `contexts` field, but the web `Task` type (`types/task.ts`) declares `contexts: string[]`. At runtime `contexts` is `undefined`, so `resolveTask` falls back to `[]` and `TaskCard` shows no context in the tasks list, neither a task's own nor an inherited one. The ranking page does show them, since `POST /api/rank` returns the engine's context names.
+`GET /api/tasks` returns each task's `contextId` (`queryTasks` in `db/queries.ts` selects the raw rows) and no `contexts` field, but the web `Task` type (`types/task.ts`) declares `contexts: string[]`. At runtime `contexts` is `undefined`, so `resolveTask` falls back to `[]` and `TaskCard` shows no context in the tasks list, neither a task's own nor an inherited one. The ranking page does show them, since `POST /api/rank` returns the engine's context names. The same goes for due dates: `resolveTask` has no `dueDate` at all, so a subtask with no due date of its own shows its parent's on the ranking page and none in the tasks list.
 
-- [ ] Write a failing test for the tasks list showing a task's own context and a subtask's inherited one
+- [ ] Write a failing test for the tasks list showing a task's own context and a subtask's inherited context and due date
 - [ ] Decide where the name comes from: the API returns `contexts` names (as `/api/rank` does), or the web resolves `contextId` against the contexts store. Make `types/task.ts` match what `GET /api/tasks` actually sends, and update `openapi.yaml` if the response changes
 - [ ] Coordinate with § 55 (`TASKS-FEATURES.md`), whose web item has `resolveTask.ts` resolve context and due date from ancestors

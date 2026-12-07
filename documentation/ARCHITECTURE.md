@@ -104,7 +104,7 @@ After resolving fields, three filters run in order:
 
 1. **Non-leaf exclusion** — tasks with children are grouping containers, not rankable.
 2. **Completed exclusion** — `status: "completed"` tasks are removed.
-3. **Validation** — `priority` must be 1–10; priority 1 requires `dueDate`; priority 10 requires `recurrence`; `duration` must be positive.
+3. **Validation** — `priority` must be 1–10; priority 1 requires `dueDate`; priority 10 requires `recurrence`; `duration` must be positive. Validation runs on the normalized task, after inheritance, so a priority-1 subtask's `dueDate` may be its own or the nearest ancestor's (see § Deadlines in projects under Data Model).
 
 Each excluded task produces an `ExclusionRecord` (reason + detail) that surfaces in `--explain` mode.
 
@@ -324,6 +324,17 @@ Tasks are stored as a nested JSON tree for CLI use. All fields are optional on `
 | 8–9 | Long term (months) | — |
 | 10 | Ongoing / recurring | `recurrence` required |
 
+### Deadlines in projects
+
+Decided 2026-12-07, while fixing bug § 10.8 (`tasks/TASKS-DONE.md`). A subtask's due date is its own, or if it has none, the nearest ancestor's. This applies to ranking: the engine inherits it before validating, so a priority-1 subtask with no due date of its own is valid when its project has one, and is ranked against the project's deadline. Two uses follow from this:
+
+- **A whole project is time-bound.** The project has priority 1 and a due date; its subtasks share that deadline by default, and any subtask can set its own, earlier one.
+- **One step of a project is time-bound.** The project has priority 2 or more, and a time-sensitive subtask has priority 1 with its own due date. A subtask may be more urgent than its project.
+
+Not yet enforced: a subtask's own due date being no later than its project's (§ 80, `tasks/TASKS-FEATURES.md`). How a project's priority relates to its subtasks', including whether subtasks of a priority-1 project default to priority 1, is open in § 49.
+
+Rejected: requiring every priority-1 task to store its own due date. It would force each subtask of a deadline-bound project to repeat the project's date, and the copies would go stale when the project's date changes.
+
 ### Task status
 
 `pending` → `in_progress` → `completed`
@@ -367,6 +378,8 @@ Browser (React SPA)
 The engine is called **in-process as a library** — the API does not spawn a CLI per request. The `TaskSource` abstraction described in early design docs was not implemented; the rank handler directly queries the DB. If a file-based or remote task source is needed later, that abstraction can be introduced at that point.
 
 DB rows are flat, linked only by `parentId` — the engine's `flattenTaskTree` expects a nested `RawTask.children` tree instead. `routes/rank.ts` reconstructs that tree from the flat rows (via `groupTasksByParent` in `queries.ts`) before calling `rankFromPayload`, so the engine's leaf-filtering, ancestor-chain, and field-inheritance logic all see real hierarchy. This step must not be skipped when the rank handler's task-loading path changes.
+
+The same handler maps each row to a `RawTask` so the engine's field inheritance works: an empty DB value (a `null` due date, no context) is left out of the `RawTask`, never sent as `null` or `[]`. The engine's `inheritedValue` (`normalizer.ts`) walks up to the parent only when a field is `undefined`, so `null` or `[]` would count as set and stop a subtask inheriting (bug § 10.8, `tasks/TASKS-DONE.md`). Any column that becomes nullable to mean "inherit" (energy and location in § 55) must be mapped the same way. `lastSuggestedAt` is the exception: it's per task, so it stays `null`.
 
 ---
 

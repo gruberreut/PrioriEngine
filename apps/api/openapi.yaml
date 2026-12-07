@@ -712,6 +712,16 @@ components:
           type: array
           items:
             type: string
+          description: >
+            The task's own context, or if it has none, the nearest
+            ancestor's. Lowercased by the engine.
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: >
+            The task's own due date, or if it has none, the nearest
+            ancestor's. null when no task in the chain has one.
         priority:
           type: integer
         hasChildren:
