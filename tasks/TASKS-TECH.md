@@ -2,11 +2,25 @@
 
 Technical work: the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), other than AI process (`TASKS-AI-PROCESS.md`). Read this file when `TASKS-BUGS.md` and `TASKS-AI-PROCESS.md` have no open, unblocked items, and before `TASKS-FEATURES.md` (see `CLAUDE.md` § Task Tracking).
 
-**Priority order:** § 74 (dependency updates) first, then §67 (`RankingPage` tests), since §30 rewrites that page, then §48 (shared queries split by entity), then the rest of this file in order.
+**Priority order:** § 76 (verify the client data store in the running app) first, since what it finds is filed as bugs, then § 74 (dependency updates), then §67 (`RankingPage` tests), since §30 rewrites that page, then §48 (shared queries split by entity), then the rest of this file in order.
 
 **§37 (Alpha Readiness)** collects everything needed to deploy an Alpha to friends and family for feedback, cross-referencing sections in all the task files, including §38 (Deployment) and §39 (Alpha access control). Check there for the current shape of that effort rather than re-deriving it from the full section list.
 
 Section numbers are shared with `TASKS-BUGS.md`, `TASKS-AI-PROCESS.md`, `TASKS-FEATURES.md`, `TASKS-DONE.md` and the archive files in `done/`, and never reused. A number missing here is in one of those.
+
+---
+
+## 76. Verify the client data store in the running app (`verify-data-store-app`) — high priority
+
+Filed out of order, before § 74, because it's high priority; found by an external review of the § 56 / § 69 work. PRs #22 and #23 (the client data store, § 56) both say they weren't tried in the running app, so the store has been checked only by tests. Run each check below by hand in `npm run dev`, write the result next to it, and file anything wrong as a bug in `TASKS-BUGS.md`.
+
+- [ ] The ranking page loads, and the contexts appear on both the ranking page and the Add tasks page
+- [ ] Add a context, then a task inside that new context: both appear everywhere they should
+- [ ] A duplicate context name: typed in the form, and taken on the server only (created from another tab)
+- [ ] Network offline in DevTools during a create: the failure dialog appears, and OK refreshes
+- [ ] Create 10+ contexts: confirms § 10.11 (`slideIndex` sticks at 0)
+
+Related: § 77 (Playwright) automates the first journeys.
 
 ---
 
@@ -57,6 +71,30 @@ Related: § 66 (`TaskCard` imports `features/`); moving `ScoreBreakdownData` to 
 - [ ] Fix whatever the new rules turn up
 
 **Verified by:** `npm run lint -w @priori/web` passes with the new rules, and a throwaway import of `services/` in a presentational `features/` component fails it.
+
+---
+
+## 77. End-to-end tests with Playwright (`e2e-playwright`)
+
+Found by an external review of the § 56 / § 69 work: the web tests stub `fetch` and the API tests call handlers directly, so nothing checks that the web app and the API work together. § 76 checks that by hand once; this section makes it a check on every PR.
+
+- [ ] Set up Playwright in `apps/web`, running against the real API and a test database (like the API tests' `TEST_DATABASE_URL`)
+- [ ] First journeys: create a context and a task inside it, and see the task; the failure dialog on a network error
+- [ ] Run it as its own job in the PR checks workflow (`.github/workflows/pr-checks.yml`), and add the job to the "main: PR checks required" ruleset
+- [ ] Record the decision in `documentation/ARCHITECTURE.md`, with the alternatives considered
+- [ ] Add the command to `CLAUDE.md` § Commands
+
+**Verified by:** the job is green on its PR, and a throwaway change that breaks one journey turns it red.
+
+---
+
+## 79. One shared set of priority labels (`priority-labels`)
+
+A small change. Found by an external review of the § 56 / § 69 work. `TaskCreationPage.tsx` defines its own `PRIORITY_LABELS` map (and a `CreatedTaskRow` component) in the page file, and `PriorityPicker`'s `OPTIONS` repeat the same five labels (Urgent, Soon, Medium, Later, Ongoing for 1, 3, 6, 8, 10).
+
+- [ ] Move the labels to one shared place both import (labels are display terms, which `apps/web/CLAUDE.md` § Layers keeps out of `domain/`, so a UI utility in `features/tasks/` fits), and use it in `PriorityPicker` and `TaskCreationPage`
+- [ ] Move `CreatedTaskRow` out of the page file into its own component with a story, or record why it stays (`AGENTS.md` § Component Implementation Policy: a page doesn't mix in presentational components)
+- [ ] `npm run lint -w @priori/web` and `npm test -w @priori/web` pass
 
 ---
 
@@ -633,6 +671,7 @@ The HLD decided the direction: an action removes the completed, deleted or start
 - [ ] Decide when ranking results (and tasks) are refetched while a page stays open (`documentation/techDesign/client-data-store/lld.md` § 13). A result that goes stale on screen isn't refetched by itself, because `staleTime` only marks it stale. Direction (user): no refetch while the user stays on the page; invalidate when the page regains focus after being away for a set time. TanStack's refetch-on-focus already refetches stale active queries, so decide whether the away threshold needs to differ from the 1-minute fresh window
 - [ ] `RankingPage` keeps a copy of store data in state: `prevContexts`, and each slide's context name and `slideIndex` in `slides`. This breaks `apps/web/CLAUDE.md` § Server data ("no copy of store data in `useState`"). When ranking results move into the store, derive the slides from `useContexts()` during render and keep only per-slide ranking state, keyed by context id. Accepted in § 56 as interim; found by `/code-review` at its PR review
 - [ ] Define the task types for the store, so the client ends with simple types. One `Task` type for the stored row. When the client creates a task, `data/` fills in the fields the server sets (`status: "pending"`, `priorityUpdatedAt`, `lastSuggestedAt: null`), so the optimistic create into the tasks cache (`documentation/techDesign/client-data-store/lld.md` § 13) holds a real `Task`. Fields only some endpoints add (`ancestors`, `hasChildren`) get their own types, and `contexts: string[]` goes with the rank item above. `useCreateTask().createTask` then returns a `Task` instead of the payload (interim since § 56, LLD § 9), and `CreateTaskPayload` is only the API's request body
+- [ ] Replace `useTasksCreatedSince` (`data/tasks.ts`), which lists the Add tasks page's "added this session" tasks from the mutation cache, with a read from the tasks query (e.g. tasks created since the page opened), once the tasks query exists. Then remove the session-long mutation retention (`gcTime: Infinity` on the task create) once nothing reads it, and update `ARCHITECTURE.md` (§ Frontend, "Tasks created this session come from the mutation cache") and `documentation/techDesign/client-data-store/lld.md` § 9. Added after an external review of the § 56 work
 - [ ] Last, once every page reads through the store: enforce "only `data/` calls `services/`" (`apps/web/CLAUDE.md` § Server data) for `src/features/` too, by extending `eslint.config.js` § Layer rules (`components/`, `entity/` and `domain/` are already covered, since § 56). Imports of `services/` are then allowed only from `src/data/`, `src/services/` itself and tests. Before it's turned on, move the types that pages, components and `src/domain/` import from `services/` (e.g. `ContextItem`, `CreateTaskPayload`) to `src/types/`, so the rule needs no exception for type-only imports, and drop `allowTypeImports` from the `domain/` rule. Lint must pass with the rule on. Added during § 56 at the user's request; it waits for this section because `TasksPage`, `TaskDetailPage`, `InProgressPage`, `LoadingGate` and `RankingPage` still call `services/` until their data moves here
 
 ---

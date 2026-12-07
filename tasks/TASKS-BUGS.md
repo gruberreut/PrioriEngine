@@ -40,3 +40,18 @@ Found while aligning Node in PR #25 (§ 69); the same 34 are on `main`. § 74's 
 - [ ] For each critical and high finding, check whether the vulnerable code path is reachable here (a dev-only tool, the API, or the shipped web app), and record it
 - [ ] Upgrade under § 74's policy: patch and minor fixes together in one PR, each major (if `npm audit` offers only a major) in its own PR
 - [ ] `npm audit` reports no critical or high findings, or each remaining one is recorded here with why it's accepted
+
+### 10.11 `slideIndex` sticks at 0 after the first 8 contexts
+
+Found by an external review of the § 56 / § 69 work, by reading the code (not yet reproduced in a test).
+
+`POST /api/contexts` (`routes/contexts.ts`) assigns `((MAX(slide_index) + 1) % 8)`. The stored values are already reduced to 0–7, so once a user has 8 contexts `MAX` stays 7, and every later context gets 0. § 14 (`TASKS-DONE.md`) meant indexes to cycle 0–7, 0–7, … without reusing freed ones, and `ARCHITECTURE.md` § Context theming describes it as a monotonically increasing counter. The line moved in 170c7ba (§ 56) but the bug predates it.
+
+Why the tests missed it: the wrap test in `test/routes/contexts.test.ts` checks only the 9th context, the first one past the boundary, which happens to be right.
+
+User-visible effect: from the 10th context on, every new context gets the first slide tint.
+
+- [ ] Write a failing real-DB test for the 10th and the 17th context first (expected 1 and 0)
+- [ ] Choose a fix, e.g. an ever-increasing per-user counter with index = counter % 8, or a count of the user's contexts that includes archived ones, and record the decision in `ARCHITECTURE.md` § Context theming (its formula is wrong today). Check it against § 42 (archiving, `TASKS-FEATURES.md`), whose open item assumes the never-reused counter, and against the `slideIndex` standing condition there (drop it if it keeps causing trouble)
+- [ ] Fix `routes/contexts.ts` (and a migration, if the fix adds a counter)
+- [ ] `npm test -w @priori/api` passes
