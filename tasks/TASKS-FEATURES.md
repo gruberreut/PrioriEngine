@@ -476,6 +476,18 @@ While viewing a ranking slide, tapping the FAB opens task creation pre-filled fr
 
 ---
 
+## 81. Show when a suggested task isn't the length the user chose (`duration-match-indicator`)
+
+Split from bug § 10.9 (`TASKS-BUGS.md`) at the user's request. When there aren't enough tasks of exactly the chosen length, the ranking pads its results with shorter, then longer, tasks. Each result already says which group it's in; the user should be able to see it, so they know a task is a different length than they asked for.
+
+**Blocked by:** § 10.9 (the engine and API return the group).
+
+- [ ] Design how the ranking page shows a shorter or longer task (e.g. a marker on `TaskCard`), and get it approved
+- [ ] Read the group in `rankingService.ts` and show it
+- [ ] Storybook stories for each group
+
+---
+
 ## Open Issues
 
 Issues that came up during implementation but were deferred to keep scope focused.
