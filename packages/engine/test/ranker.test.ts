@@ -1,11 +1,12 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { rankFromPayload } from "../src/api.js";
 import { normalizeTasks } from "../src/normalizer.js";
 import { formatRankOutput } from "../src/output.js";
 import { rankTasks } from "../src/ranker.js";
 import { loadTasksFromJson } from "../src/taskLoader.js";
-import { RuntimeParams } from "../src/types.js";
+import { RawTask, RuntimeParams } from "../src/types.js";
 
 const FIXTURE_DIR = path.resolve("test/fixtures");
 
@@ -195,5 +196,33 @@ describe("Priori Engine ranker", () => {
       const content = await readFile(path.join(FIXTURE_DIR, file), "utf8");
       expect(() => JSON.parse(content)).not.toThrow();
     }
+  });
+});
+
+function taskOfLength(id: string, duration: number, priority: number): RawTask {
+  return {
+    id,
+    title: id,
+    priority,
+    priorityUpdatedAt: "2026-04-17T12:00:00Z",
+    duration,
+    energyRequired: "medium",
+    location: "anywhere",
+    status: "pending",
+  };
+}
+
+describe("Priori Engine ranker: duration groups", () => {
+  it("returns only tasks of the chosen length when there are enough, even if a longer task scores higher", () => {
+    const tasks = [
+      taskOfLength("match_a", 20, 8),
+      taskOfLength("match_b", 20, 8),
+      taskOfLength("match_c", 20, 8),
+      taskOfLength("longer_urgent", 60, 2),
+    ];
+
+    const result = rankFromPayload(tasks, defaultParams({ availableTime: 20, limit: 3 }));
+
+    expect(result.top.map((ranked) => ranked.task.id).sort()).toEqual(["match_a", "match_b", "match_c"]);
   });
 });
