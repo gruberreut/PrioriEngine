@@ -101,6 +101,62 @@ describe("POST /api/rank", () => {
     expect(child.ancestors).toEqual([{ id: parent.id, title: "Parent project" }]);
   });
 
+  it("ranks a subtask with its parent's context and due date when it has neither of its own", async () => {
+    const user = await seedUser();
+    const ctx = await seedContext(user.id, "Garden");
+    const parentDueDate = new Date("2030-06-01T00:00:00.000Z");
+    const parent = await seedTask(user.id, {
+      title: "Garden project",
+      contextId: ctx.id,
+      dueDate: parentDueDate,
+    });
+    await seedTask(user.id, { title: "Plant tomatoes", parentId: parent.id, duration: 20 });
+
+    const handler = createRankHandler(db, user.id);
+    const res = await rank(handler, { availableTime: 60, energyLevel: "medium", context: "garden", limit: 5 });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.body() as {
+      top: { task: { title: string; contexts: string[]; dueDate: string | null } }[];
+    };
+    expect(body.top).toHaveLength(1);
+    const child = body.top[0]!.task;
+    expect(child.title).toBe("Plant tomatoes");
+    expect(child.contexts).toEqual(["garden"]);
+    expect(child.dueDate).toBe(parentDueDate.toISOString());
+  });
+
+  it("keeps a subtask's own context and due date over its parent's", async () => {
+    const user = await seedUser();
+    const parentCtx = await seedContext(user.id, "Garden");
+    const childCtx = await seedContext(user.id, "Errands");
+    const childDueDate = new Date("2030-03-01T00:00:00.000Z");
+    const parent = await seedTask(user.id, {
+      title: "Garden project",
+      contextId: parentCtx.id,
+      dueDate: new Date("2030-06-01T00:00:00.000Z"),
+    });
+    await seedTask(user.id, {
+      title: "Buy seeds",
+      parentId: parent.id,
+      contextId: childCtx.id,
+      dueDate: childDueDate,
+    });
+
+    const handler = createRankHandler(db, user.id);
+    const res = await rank(handler, { availableTime: 60, energyLevel: "medium", context: "errands", limit: 5 });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.body() as {
+      top: { task: { title: string; contexts: string[]; dueDate: string | null } }[];
+    };
+    expect(body.top).toHaveLength(1);
+    const child = body.top[0]!.task;
+    expect(child.title).toBe("Buy seeds");
+    expect(child.contexts).toEqual(["errands"]);
+    expect(child.dueDate).toBe(childDueDate.toISOString());
+  });
+
   it("resolves context name from DB for engine context matching", async () => {
     const user = await seedUser();
     const ctx = await seedContext(user.id, "Physical");

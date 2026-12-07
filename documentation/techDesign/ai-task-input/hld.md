@@ -45,7 +45,7 @@ At most **3 questions per batch**, and there's never a second round. The model r
 
 Each subtask can have its own **context, location, energy and due date**, and a project can contain tasks that differ in all of them. When one of these is left empty, the subtask inherits it from the nearest ancestor that has one, so changing a parent changes the children that didn't set their own. A value stated on a subtask is stored and overrides the parent. For AI drafts, a field counts as empty when the model didn't state or infer it.
 
-The task-model change behind this (energy and location becoming optional, display and form support) is its own task, **§ 55**, which this feature depends on. Context and due date are already optional but don't inherit when ranked: bug **§ 10.8**.
+The task-model change behind this (energy and location becoming optional, display and form support) is its own task, **§ 55**, which this feature depends on. Context and due date are already optional, and inherit when ranked since bug **§ 10.8** was fixed.
 
 **Priority is not inherited.** Tasks inside one project can differ in urgency, so each task keeps its own priority. How parent and child priorities relate is specified separately in § 49. **Duration is not inherited** either: a project's duration says nothing about one of its steps.
 
@@ -197,7 +197,7 @@ Fields the model omits are filled by the server's inheritance and default step, 
 | Existing | Reuse / extend |
 |---|---|
 | `routes/tasks.ts` | **Extend:** add `POST /api/tasks/batch`; `POST /api/tasks` records `prioritySource` (accepting `null` for inherited fields is § 55) |
-| `routes/rank.ts` | **Fixed separately as bug § 10.8:** DB `null` must reach the engine as a missing field. Today it passes `null`/`[]`, which stops the engine's inheritance (`inheritedValue` only walks up on `undefined`), so stored subtasks never inherit context or due date. § 55's optional energy and location depend on the same fix |
+| `routes/rank.ts` | **Fixed separately as bug § 10.8:** DB `null` reaches the engine as a missing field (the engine's `inheritedValue` only walks up on `undefined`), so stored subtasks inherit context and due date. § 55's optional energy and location need the same mapping |
 | `db/queries.ts` (→ `db/sharedQueries/tasks.ts` after § 48) | **Extend:** a shared query for open parent tasks with ancestor paths, used by drafting |
 | `lib/http.ts` | **Reuse** `json`, `readBody` |
 | `openapi.yaml` | **Extend** with every new and changed endpoint |
@@ -236,7 +236,7 @@ The shared `GET /api/ai/status` and `PATCH /api/ai/settings` are specified in th
 | Change | Detail |
 |---|---|
 | `tasks.energy_required`, `tasks.location` | Become nullable (`null` = inherit) in **§ 55**, a prerequisite; listed here for completeness |
-| `tasks.due_date`, `tasks.context_id` | Already nullable; `null` means "inherit" once bug § 10.8 is fixed |
+| `tasks.due_date`, `tasks.context_id` | Already nullable; `null` means "inherit" (bug § 10.8, fixed) |
 | `tasks.priority_source` | New, `text not null default 'stated'` (`stated \| inferred \| default`); existing rows are `stated`, since they came from the form. Kept here because § 50 builds on it |
 | `tasks.priority`, `tasks.duration` | Unchanged, `not null` (not inherited) |
 | `users.ai_enabled`, `users.ai_consented_at`, table `ai_usage_events` | From the AI integration doc |
@@ -257,7 +257,7 @@ This feature's own migration (`npm run db:generate -w @priori/api`) adds only `t
 - AI integration (§ 52): `src/ai/`, consent, allowance, usage log, status endpoints
 - A Settings page for the "Use AI" toggle (§ 23 / § 44 are both deferred)
 - The results design (draft presentation)
-- § 55 (subtasks can inherit energy and location), which itself depends on bug § 10.8 (stored subtasks don't inherit when ranked)
+- § 55 (subtasks can inherit energy and location), which depended on bug § 10.8 (stored subtasks didn't inherit when ranked; fixed)
 - § 48 if it lands first: the new parent-tasks query goes in `db/sharedQueries/tasks.ts`
 
 Related but not blocking: § 49 (parent/child priority), § 50 (priority signal; this feature ships its interim), § 51 (recurrence; this feature flags it).

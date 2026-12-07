@@ -28,27 +28,35 @@ export function createRankHandler(db: Db, userId: string) {
         const body = JSON.parse(bodyText) as Record<string, unknown>;
         const contextNameById = new Map(contextRows.map((c) => [c.id, c.name]));
 
+        // The engine inherits a field from the parent only when it's omitted
+        // (undefined): null or [] would count as set and block inheritance.
+        // So an unset due date or context is left out, not sent as empty.
+        // lastSuggestedAt stays null: it's per task, never inherited.
+        const contextNameOf = (contextId: string | null) =>
+          contextId === null ? undefined : contextNameById.get(contextId);
+
         const rawTaskById = new Map<string, RawTask>(
-          taskRows.map((t) => [
-            t.id,
-            {
-              id: t.id,
-              title: t.title,
-              priority: t.priority,
-              priorityUpdatedAt: t.priorityUpdatedAt.toISOString(),
-              dueDate: t.dueDate?.toISOString() ?? null,
-              duration: t.duration,
-              energyRequired: t.energyRequired as RawTask["energyRequired"],
-              location: t.location,
-              contexts: t.contextId
-                ? [contextNameById.get(t.contextId) ?? ""].filter(Boolean)
-                : [],
-              parentId: t.parentId,
-              status: t.status as RawTask["status"],
-              lastSuggestedAt: t.lastSuggestedAt?.toISOString() ?? null,
-              createdAt: t.createdAt.toISOString(),
-            },
-          ])
+          taskRows.map((t) => {
+            const contextName = contextNameOf(t.contextId);
+            return [
+              t.id,
+              {
+                id: t.id,
+                title: t.title,
+                priority: t.priority,
+                priorityUpdatedAt: t.priorityUpdatedAt.toISOString(),
+                ...(t.dueDate && { dueDate: t.dueDate.toISOString() }),
+                duration: t.duration,
+                energyRequired: t.energyRequired as RawTask["energyRequired"],
+                location: t.location,
+                ...(contextName && { contexts: [contextName] }),
+                parentId: t.parentId,
+                status: t.status as RawTask["status"],
+                lastSuggestedAt: t.lastSuggestedAt?.toISOString() ?? null,
+                createdAt: t.createdAt.toISOString(),
+              },
+            ];
+          })
         );
 
         // DB rows only carry parentId; reconstruct the nested `children` tree
