@@ -75,3 +75,16 @@ Today `CLAUDE.md` holds every rule and `AGENTS.md` holds only the approval polic
 - [ ] Rule in `AGENTS.md` (§ 72): a new design doc or task section starts as a copy of its template
 
 **Verified by:** a grep shows every design doc opens with both fixed lines in the template's form, and the user reviews the templates.
+
+---
+
+## 78. PR template: running-app check and a short summary (`pr-template-summary`)
+
+Found by an external review of the § 56 / § 69 work: PRs #22 and #23 each mention in passing that they weren't tried in the running app, which is easy to miss (§ 76 does that check now).
+
+- [ ] "How I verified it" gets a required line: "Tried in the running app: yes / no, and why not", so skipping it is a visible decision
+- [ ] Every PR description opens with a 2–3 line summary (what changed, how it was verified, known gaps), with the detail below
+- [ ] Update `.github/pull_request_template.md` and `CLAUDE.md` § Branch Workflow (step 5), and check `.claude/skills/finish-pr/SKILL.md`'s audit of the template's sections
+- [ ] Record the decision in `documentation/PROCESS.md` (§ Branch and PR workflow)
+
+**Verified by:** the next PR opened after this one has the summary and the running-app line, and `/finish-pr` flags a description without them.
