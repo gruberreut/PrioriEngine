@@ -9,6 +9,30 @@ import { json, readBody } from "../lib/http.js";
 import { groupTasksByParent, queryTasks } from "../db/queries.js";
 
 type Db = NodePgDatabase<typeof schema>;
+type TaskRow = typeof schema.tasks.$inferSelect;
+
+// The engine inherits a field from the parent only when it's omitted
+// (undefined): null or [] would count as set and block inheritance.
+// So an unset due date or context is left out, not sent as empty.
+// lastSuggestedAt stays null: it's per task, never inherited.
+function toEngineTask(row: TaskRow, contextNameById: Map<string, string>): RawTask {
+  const contextName = row.contextId === null ? undefined : contextNameById.get(row.contextId);
+  return {
+    id: row.id,
+    title: row.title,
+    priority: row.priority,
+    priorityUpdatedAt: row.priorityUpdatedAt.toISOString(),
+    ...(row.dueDate && { dueDate: row.dueDate.toISOString() }),
+    duration: row.duration,
+    energyRequired: row.energyRequired as RawTask["energyRequired"],
+    location: row.location,
+    ...(contextName && { contexts: [contextName] }),
+    parentId: row.parentId,
+    status: row.status as RawTask["status"],
+    lastSuggestedAt: row.lastSuggestedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
 
 export function createRankHandler(db: Db, userId: string) {
   return async (
@@ -28,35 +52,8 @@ export function createRankHandler(db: Db, userId: string) {
         const body = JSON.parse(bodyText) as Record<string, unknown>;
         const contextNameById = new Map(contextRows.map((c) => [c.id, c.name]));
 
-        // The engine inherits a field from the parent only when it's omitted
-        // (undefined): null or [] would count as set and block inheritance.
-        // So an unset due date or context is left out, not sent as empty.
-        // lastSuggestedAt stays null: it's per task, never inherited.
-        const contextNameOf = (contextId: string | null) =>
-          contextId === null ? undefined : contextNameById.get(contextId);
-
         const rawTaskById = new Map<string, RawTask>(
-          taskRows.map((t) => {
-            const contextName = contextNameOf(t.contextId);
-            return [
-              t.id,
-              {
-                id: t.id,
-                title: t.title,
-                priority: t.priority,
-                priorityUpdatedAt: t.priorityUpdatedAt.toISOString(),
-                ...(t.dueDate && { dueDate: t.dueDate.toISOString() }),
-                duration: t.duration,
-                energyRequired: t.energyRequired as RawTask["energyRequired"],
-                location: t.location,
-                ...(contextName && { contexts: [contextName] }),
-                parentId: t.parentId,
-                status: t.status as RawTask["status"],
-                lastSuggestedAt: t.lastSuggestedAt?.toISOString() ?? null,
-                createdAt: t.createdAt.toISOString(),
-              },
-            ];
-          })
+          taskRows.map((row) => [row.id, toEngineTask(row, contextNameById)])
         );
 
         // DB rows only carry parentId; reconstruct the nested `children` tree
