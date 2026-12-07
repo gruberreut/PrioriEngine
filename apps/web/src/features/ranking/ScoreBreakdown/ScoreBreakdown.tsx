@@ -54,7 +54,7 @@ export function ScoreBreakdown({ breakdown }: ScoreBreakdownProps) {
       ))}
       <div className={styles.row}>
         <span>Duration fit</span>
-        <span className={styles.valueNeutral}>{DURATION_MATCH_LABELS[breakdown.durationMatch]}</span>
+        <span className={`${styles.value} ${styles.valueNeutral}`}>{DURATION_MATCH_LABELS[breakdown.durationMatch]}</span>
       </div>
       {SCORE_ROWS_AFTER_DURATION.map(({ label, key }) => (
         <ScoreRow key={key} label={label} value={breakdown[key]} />

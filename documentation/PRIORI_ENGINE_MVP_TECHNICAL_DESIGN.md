@@ -247,6 +247,8 @@ priorityScore
 + suggestionPenalty
 ```
 
+**Superseded in part:** `durationScore` is no longer part of the score; see § 5.5.
+
 ### 5.1 Priority Score
 Priority is inverted:
 

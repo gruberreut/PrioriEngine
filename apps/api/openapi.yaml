@@ -67,7 +67,7 @@ paths:
                           durationMatch: shorter
                           flowBonus: 0
                           suggestionPenalty: 0
-                          totalScore: 14.25
+                          totalScore: 12.25
                           reasons: [priority weighting, urgency aging, energy fit]
                     exclusions: []
                 inProgressBlock:
@@ -748,7 +748,9 @@ components:
             when equal, otherwise shorter or longer. It isn't part of
             totalScore; it decides which tasks are picked. Results take
             exact tasks first, then shorter ones, then longer ones, until
-            the limit is reached; within each group, by totalScore.
+            the limit is reached. Within the shorter and longer groups, the
+            duration nearest availableTime comes first; tasks of the same
+            duration are ordered by totalScore.
         flowBonus:
           type: number
         suggestionPenalty:

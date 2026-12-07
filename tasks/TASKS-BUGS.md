@@ -62,3 +62,12 @@ Since § 10.8, a priority-1 subtask without its own due date is valid when an an
 - [ ] Fix the form so the date shown is the date submitted (e.g. set `dueDate` to tomorrow when priority 1 is chosen)
 - [ ] Validate in `POST /api/tasks`: 400 with a machine-readable `code` for priority 1 without an own or inherited due date (and priority 10 without recurrence, if recurrence is stored by then, § 51). Update `openapi.yaml`
 - [ ] Decide what happens to existing priority-1 tasks with no due date (in the dev database, or none if there are none) and record it here
+
+### 10.14 `POST /api/rank` accepts a non-numeric available time or limit
+
+Found by `/code-review` while fixing § 10.9, by reading the code (not yet reproduced in a test).
+
+`routes/rank.ts` builds the engine parameters with `Number(body.availableTime ?? 30)` and `Number(body.limit ?? 3)`, with no check. A value like `"abc"` becomes `NaN`. Since § 10.9, a `NaN` available time puts every task in the `longer` duration group (both `===` and `<` are false against `NaN`), so the response is 200 with every result marked `durationMatch: "longer"`. Before § 10.9, every task got −2 instead. Other body fields (`energyLevel`, `location`, `context`) are cast without checks too.
+
+- [ ] Write a failing real-DB test in `test/routes/rank.test.ts`: a non-numeric or non-positive `availableTime` returns 400
+- [ ] Validate the rank body with the helpers in `apps/api/src/lib/validation.ts` (adding one for a positive finite number), returning 400 with a machine-readable `code`; decide which other fields are checked in the same pass. Update `openapi.yaml`
