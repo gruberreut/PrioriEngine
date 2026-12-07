@@ -272,7 +272,7 @@ Not scoped yet beyond the rules above — this task starts with UX definition, t
 ### 2. Tech design
 
 - [ ] Decide the component/page structure for the approved flow
-- [ ] Confirm whether §14's `slide_index` needs any interaction with archiving — current answer is no, since §14 already assigns indices from a never-reused monotonic counter, so an archived context's index simply stays retired, same as a hard-deleted one would
+- [ ] Confirm whether §14's `slide_index` needs any interaction with archiving — current answer is no, since §14 assigns indices from a never-reused monotonic counter (once § 10.11 is fixed: today every context from the 10th on gets 0), so an archived context's index simply stays retired, same as a hard-deleted one would
 - [ ] Update `ARCHITECTURE.md` recording the archive-not-delete decision and why (completed tasks keep a valid `context_id`)
 
 ### 3. Implementation
