@@ -62,16 +62,19 @@ export interface ScoreWeights {
   wPriority: number;
   wUrgency: number;
   wEnergy: number;
-  wDuration: number;
   wFlow: number;
   wSuggestion: number;
 }
+
+// How a task's duration compares with the available time. It decides which
+// tasks are picked (exact first, then shorter, then longer), not their score.
+export type DurationMatch = "exact" | "shorter" | "longer";
 
 export interface ScoreBreakdown {
   priorityScore: number;
   urgencyScore: number;
   energyScore: number;
-  durationScore: number;
+  durationMatch: DurationMatch;
   flowBonus: number;
   suggestionPenalty: number;
   totalScore: number;

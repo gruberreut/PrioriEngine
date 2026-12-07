@@ -157,7 +157,7 @@ describe("rankTasks edge cases", () => {
     expect(result.top[0]?.task.id).toBe("older");
   });
 
-  it("tie-breaks by duration when scores match (zero priority, urgency, duration weight)", () => {
+  it("tie-breaks by duration when scores match (zero priority and urgency weight, both shorter than the available time)", () => {
     const tasks = [
       baseTask({
         id: "longer",
@@ -174,7 +174,7 @@ describe("rankTasks edge cases", () => {
         contexts: ["home"],
       }),
     ];
-    const w = { ...DEFAULT_WEIGHTS, wPriority: 0, wUrgency: 0, wDuration: 0 };
+    const w = { ...DEFAULT_WEIGHTS, wPriority: 0, wUrgency: 0 };
     const result = rankTasks(tasks, params, [], w);
     expect(result.top[0]?.task.id).toBe("shorter");
   });
@@ -202,7 +202,6 @@ describe("rankTasks edge cases", () => {
       ...DEFAULT_WEIGHTS,
       wPriority: 0,
       wUrgency: 0,
-      wDuration: 0,
       wEnergy: 0,
       wFlow: 0,
       wSuggestion: 0,

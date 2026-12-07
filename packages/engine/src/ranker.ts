@@ -1,4 +1,5 @@
 import {
+  DurationMatch,
   ExclusionRecord,
   NormalizedTask,
   RankResult,
@@ -12,10 +13,18 @@ export const DEFAULT_WEIGHTS: ScoreWeights = {
   wPriority: 1.0,
   wUrgency: 0.25,
   wEnergy: 1.0,
-  wDuration: 1.0,
   wFlow: 1.0,
   wSuggestion: 1.0,
 };
+
+// Matching tasks fill the results first; shorter ones pad before longer ones,
+// because getting more than the user has time for is worse than getting less.
+const DURATION_MATCH_FILL_ORDER: DurationMatch[] = ["exact", "shorter", "longer"];
+
+function durationMatchOf(duration: number, availableTime: number): DurationMatch {
+  if (duration === availableTime) return "exact";
+  return duration < availableTime ? "shorter" : "longer";
+}
 
 const energyIndex: Record<string, number> = {
   low: 0,
@@ -66,10 +75,6 @@ function computeBreakdown(
   const energyScore = energyBase * weights.wEnergy;
   reasons.push("energy fit");
 
-  const durationBase = task.duration <= params.availableTime ? 2 : -2;
-  const durationScore = durationBase * weights.wDuration;
-  reasons.push("duration fit");
-
   const flowBonus =
     params.lastCompletedProject && task.projectId === params.lastCompletedProject
       ? 1.5 * weights.wFlow
@@ -85,7 +90,6 @@ function computeBreakdown(
     priorityScore +
     urgencyScore +
     energyScore +
-    durationScore +
     flowBonus +
     suggestionPenalty;
 
@@ -93,7 +97,7 @@ function computeBreakdown(
     priorityScore,
     urgencyScore,
     energyScore,
-    durationScore,
+    durationMatch: durationMatchOf(task.duration, params.availableTime),
     flowBonus,
     suggestionPenalty,
     totalScore,
@@ -168,13 +172,15 @@ export function rankTasks(
     return false;
   });
 
-  const ranked = filtered
+  const scored = filtered
     .map((task) => ({
       task,
       breakdown: computeBreakdown(task, params, weights),
     }))
-    .sort(compareRankedTasks)
-    .slice(0, params.limit);
+    .sort(compareRankedTasks);
+  const ranked = DURATION_MATCH_FILL_ORDER.flatMap((durationMatch) =>
+    scored.filter((rankedTask) => rankedTask.breakdown.durationMatch === durationMatch)
+  ).slice(0, params.limit);
 
   return { mode: "recommendations", top: ranked, exclusions: allExclusions };
 }

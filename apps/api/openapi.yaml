@@ -64,11 +64,11 @@ paths:
                           priorityScore: 9
                           urgencyScore: 1.25
                           energyScore: 2
-                          durationScore: 2
+                          durationMatch: shorter
                           flowBonus: 0
                           suggestionPenalty: 0
                           totalScore: 14.25
-                          reasons: [priority weighting, urgency aging, energy fit, duration fit]
+                          reasons: [priority weighting, urgency aging, energy fit]
                     exclusions: []
                 inProgressBlock:
                   summary: In-progress block
@@ -740,8 +740,15 @@ components:
           type: number
         energyScore:
           type: number
-        durationScore:
-          type: number
+        durationMatch:
+          type: string
+          enum: [exact, shorter, longer]
+          description: >
+            How the task's duration compares with availableTime: exact
+            when equal, otherwise shorter or longer. It isn't part of
+            totalScore; it decides which tasks are picked. Results take
+            exact tasks first, then shorter ones, then longer ones, until
+            the limit is reached; within each group, by totalScore.
         flowBonus:
           type: number
         suggestionPenalty:

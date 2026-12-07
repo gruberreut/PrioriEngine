@@ -28,9 +28,10 @@ The engine evaluates leaf tasks from a nested JSON task tree and ranks them usin
 - urgency aging (`priorityUpdatedAt`)
 - context matching
 - energy fit
-- duration fit
 - project flow bonus
 - recent suggestion penalty
+
+Duration isn't scored: tasks whose duration equals the available time are picked first, then shorter ones, then longer ones, until the limit is reached.
 
 It is designed for local experimentation and explainable output. It returns top-N tasks (default `3`) and can print score breakdowns with `--explain`.
 

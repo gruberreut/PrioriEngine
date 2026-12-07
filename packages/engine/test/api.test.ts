@@ -28,7 +28,7 @@ describe("rankFromPayload", () => {
     const result = rankFromPayload(input, defaultParams());
     expect(result.mode).toBe("recommendations");
     expect(result.top.length).toBeGreaterThan(0);
-    expect(result.top[0]?.task.id).toBe("task_utility_bill");
+    expect(result.top[0]?.task.id).toBe("task_review_notes");
   });
 
   it("returns in_progress_block when a task is in progress", async () => {

@@ -23,6 +23,7 @@ Decided by the user (2026-12-07):
 - **Longer tasks are kept, not excluded.** They only pad the results when there aren't enough matching and shorter tasks.
 - **Each result says its group**, so the app can later show when a task isn't the length the user chose. The display (design and build) is a later feature, § 81 in `TASKS-FEATURES.md`.
 - **Rejected:** a match as "longer than half the available time, up to all of it", which would show tasks of a different length than the user chose (e.g. 20 for 30); a match as "the same picker option", which would make the engine depend on the app's list of options; and the current single "fits / exceeds" score, which treats a 5-minute and a 55-minute task the same for 60 minutes.
+- **Priority-1 tasks follow the duration groups** like any other task, for now: one that's shorter or longer than the time chosen ranks below every exact match, and is left out when there are enough of them. When one is shown, it gets a display that draws the user's attention: § 82 in `TASKS-FEATURES.md`.
 - **Known limit:** a task whose duration isn't one of the picker's options (e.g. 25, from the CLI, seeded data or future AI task input, § 53) never matches, and only appears as padding.
 
 - [ ] Write a failing test in `packages/engine/test/ranker.test.ts`: with enough matching tasks, a longer task with otherwise high scores isn't returned
@@ -64,3 +65,21 @@ Found while fixing § 10.8, by reading the code (not yet reproduced in a test).
 - [ ] Write a failing test for the tasks list showing a task's own context and a subtask's inherited context and due date
 - [ ] Decide where the name comes from: the API returns `contexts` names (as `/api/rank` does), or the web resolves `contextId` against the contexts store. Make `types/task.ts` match what `GET /api/tasks` actually sends, and update `openapi.yaml` if the response changes
 - [ ] Coordinate with § 55 (`TASKS-FEATURES.md`), whose web item has `resolveTask.ts` resolve context and due date from ancestors
+
+### 10.13 Priority-1 tasks can be saved without a due date, then never ranked
+
+Found while fixing § 10.9, by reading the code (not yet reproduced in a test).
+
+The engine requires a due date for priority 1 (`normalizer.ts`: "priority=1 requires dueDate") and drops a task without one from ranking as `invalid`. Nothing stops such a task being saved, and the user isn't told it's excluded:
+
+- `POST /api/tasks` (`routes/tasks.ts`) validates only the title; any priority is stored with or without `dueDate`.
+- The task form: choosing priority 1 in `PriorityPicker` shows a date input displaying tomorrow (`value={dueDate ?? getTomorrow()}`), but `TaskCreationForm`'s `dueDate` state stays `undefined` until the user changes the date. Accepting the date shown saves the task with `dueDate: null`.
+
+User-visible effect: a priority-1 task created with the date shown never appears in the ranking.
+
+Since § 10.8, a priority-1 subtask without its own due date is valid when an ancestor has one (`documentation/ARCHITECTURE.md` § Deadlines in projects), so the check must accept an inherited date.
+
+- [ ] Write failing tests first: a real-DB test that `POST /api/tasks` rejects priority 1 with no due date of its own or an ancestor's, and accepts it when the parent has one; and a form test that accepting the date shown submits that date
+- [ ] Fix the form so the date shown is the date submitted (e.g. set `dueDate` to tomorrow when priority 1 is chosen)
+- [ ] Validate in `POST /api/tasks`: 400 with a machine-readable `code` for priority 1 without an own or inherited due date (and priority 10 without recurrence, if recurrence is stored by then, § 51). Update `openapi.yaml`
+- [ ] Decide what happens to existing priority-1 tasks with no due date (in the dev database, or none if there are none) and record it here
