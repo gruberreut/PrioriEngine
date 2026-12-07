@@ -258,7 +258,7 @@ describe("Priori Engine ranker: duration groups", () => {
     ]);
   });
 
-  it("orders tasks within a group by score", () => {
+  it("orders tasks of the same length by score", () => {
     const tasks = [
       taskOfLength("shorter_low", 10, 8),
       taskOfLength("shorter_high", 10, 2),
@@ -267,5 +267,28 @@ describe("Priori Engine ranker: duration groups", () => {
     const result = rankFromPayload(tasks, defaultParams({ availableTime: 20, limit: 3 }));
 
     expect(result.top.map((ranked) => ranked.task.id)).toEqual(["shorter_high", "shorter_low"]);
+  });
+
+  it("pads with the shorter task nearest the available time first, ahead of score", () => {
+    const tasks = [
+      taskOfLength("shorter_10_urgent", 10, 2),
+      taskOfLength("shorter_30", 30, 9),
+      taskOfLength("shorter_20", 20, 5),
+    ];
+
+    const result = rankFromPayload(tasks, defaultParams({ availableTime: 60, limit: 3 }));
+
+    expect(result.top.map((ranked) => ranked.task.id)).toEqual(["shorter_30", "shorter_20", "shorter_10_urgent"]);
+  });
+
+  it("pads with the longer task nearest the available time first, ahead of score", () => {
+    const tasks = [
+      taskOfLength("longer_60_urgent", 60, 2),
+      taskOfLength("longer_30", 30, 9),
+    ];
+
+    const result = rankFromPayload(tasks, defaultParams({ availableTime: 20, limit: 2 }));
+
+    expect(result.top.map((ranked) => ranked.task.id)).toEqual(["longer_30", "longer_60_urgent"]);
   });
 });

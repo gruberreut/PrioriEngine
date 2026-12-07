@@ -28,7 +28,7 @@ const breakdown = {
   durationMatch: "exact" as const,
   flowBonus: 0.20,
   suggestionPenalty: 0,
-  totalScore: 2.50,
+  totalScore: 2.10,
   reasons: ["High priority", "Due soon"],
 };
 

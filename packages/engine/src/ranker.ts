@@ -21,6 +21,17 @@ export const DEFAULT_WEIGHTS: ScoreWeights = {
 // because getting more than the user has time for is worse than getting less.
 const DURATION_MATCH_FILL_ORDER: DurationMatch[] = ["exact", "shorter", "longer"];
 
+// Exact tasks first, then shorter, then longer; within the shorter and longer
+// groups, the duration nearest the available time first. Returns 0 for tasks
+// of the same duration, which the score then orders.
+function compareByDurationFit(a: RankedTask, b: RankedTask, availableTime: number): number {
+  const groupOrder =
+    DURATION_MATCH_FILL_ORDER.indexOf(a.breakdown.durationMatch) -
+    DURATION_MATCH_FILL_ORDER.indexOf(b.breakdown.durationMatch);
+  if (groupOrder !== 0) return groupOrder;
+  return Math.abs(a.task.duration - availableTime) - Math.abs(b.task.duration - availableTime);
+}
+
 function durationMatchOf(duration: number, availableTime: number): DurationMatch {
   if (duration === availableTime) return "exact";
   return duration < availableTime ? "shorter" : "longer";
@@ -117,9 +128,6 @@ function compareRankedTasks(a: RankedTask, b: RankedTask): number {
   if (aUpdated !== bUpdated) {
     return aUpdated - bUpdated;
   }
-  if (a.task.duration !== b.task.duration) {
-    return a.task.duration - b.task.duration;
-  }
   return a.task.id.localeCompare(b.task.id);
 }
 
@@ -172,15 +180,15 @@ export function rankTasks(
     return false;
   });
 
-  const scored = filtered
+  const ranked = filtered
     .map((task) => ({
       task,
       breakdown: computeBreakdown(task, params, weights),
     }))
-    .sort(compareRankedTasks);
-  const ranked = DURATION_MATCH_FILL_ORDER.flatMap((durationMatch) =>
-    scored.filter((rankedTask) => rankedTask.breakdown.durationMatch === durationMatch)
-  ).slice(0, params.limit);
+    .sort(
+      (a, b) => compareByDurationFit(a, b, params.availableTime) || compareRankedTasks(a, b)
+    )
+    .slice(0, params.limit);
 
   return { mode: "recommendations", top: ranked, exclusions: allExclusions };
 }
