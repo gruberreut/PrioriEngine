@@ -41,9 +41,9 @@ export function formatRankOutput(result: RankResult, explain: boolean): string {
       lines.push(
         `   components: priority=${formatScore(b.priorityScore)}, urgency=${formatScore(
           b.urgencyScore
-        )}, energy=${formatScore(b.energyScore)}, duration=${formatScore(
-          b.durationScore
-        )}, flow=${formatScore(b.flowBonus)}, suggestion=${formatScore(
+        )}, energy=${formatScore(b.energyScore)}, duration=${
+          b.durationMatch
+        }, flow=${formatScore(b.flowBonus)}, suggestion=${formatScore(
           b.suggestionPenalty
         )}`
       );

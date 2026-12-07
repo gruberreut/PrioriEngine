@@ -27,8 +27,12 @@ describe("Priori Engine ranker", () => {
     const normalized = normalizeTasks(loaded);
     const result = rankTasks(normalized.tasks, defaultParams());
 
-    expect(result.top.length).toBe(3);
-    expect(result.top[0]?.task.id).toBe("task_utility_bill");
+    // 20 minutes available: the 20-minute task matches, then the shorter one, then the longer one.
+    expect(result.top.map((ranked) => ranked.task.id)).toEqual([
+      "task_review_notes",
+      "task_utility_bill",
+      "task_garden_cleanup",
+    ]);
   });
 
   it("enforces default limit and absolute-value parsing expectations at engine level", async () => {
@@ -224,5 +228,44 @@ describe("Priori Engine ranker: duration groups", () => {
     const result = rankFromPayload(tasks, defaultParams({ availableTime: 20, limit: 3 }));
 
     expect(result.top.map((ranked) => ranked.task.id).sort()).toEqual(["match_a", "match_b", "match_c"]);
+  });
+
+  it("pads with shorter tasks before longer ones when there aren't enough matches", () => {
+    const tasks = [
+      taskOfLength("longer_urgent", 30, 2),
+      taskOfLength("shorter", 10, 9),
+      taskOfLength("match", 20, 9),
+    ];
+
+    const result = rankFromPayload(tasks, defaultParams({ availableTime: 20, limit: 2 }));
+
+    expect(result.top.map((ranked) => ranked.task.id)).toEqual(["match", "shorter"]);
+  });
+
+  it("fills a limit larger than the matching tasks with shorter, then longer tasks", () => {
+    const tasks = [
+      taskOfLength("longer", 60, 5),
+      taskOfLength("shorter", 10, 5),
+      taskOfLength("match", 20, 5),
+    ];
+
+    const result = rankFromPayload(tasks, defaultParams({ availableTime: 20, limit: 5 }));
+
+    expect(result.top.map((ranked) => [ranked.task.id, ranked.breakdown.durationMatch])).toEqual([
+      ["match", "exact"],
+      ["shorter", "shorter"],
+      ["longer", "longer"],
+    ]);
+  });
+
+  it("orders tasks within a group by score", () => {
+    const tasks = [
+      taskOfLength("shorter_low", 10, 8),
+      taskOfLength("shorter_high", 10, 2),
+    ];
+
+    const result = rankFromPayload(tasks, defaultParams({ availableTime: 20, limit: 3 }));
+
+    expect(result.top.map((ranked) => ranked.task.id)).toEqual(["shorter_high", "shorter_low"]);
   });
 });

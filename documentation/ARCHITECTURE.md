@@ -121,11 +121,18 @@ Each excluded task produces an `ExclusionRecord` (reason + detail) that surfaces
 | Priority score | `(11 - priority) × wPriority` | 1.0 |
 | Urgency aging | `daysSince(priorityUpdatedAt) × wUrgency` | 0.25 |
 | Energy fit | `{exact→2, ±1→1, ±2→0} × wEnergy` | 1.0 |
-| Duration fit | `{fits→+2, exceeds→-2} × wDuration` | 1.0 |
 | Flow bonus | `+1.5 × wFlow` if `projectId == lastCompletedProject` | 1.0 |
 | Suggestion penalty | `-1 × wSuggestion` if suggested within recency window | 1.0 |
 
 Recency window: 24 h for non-recurring tasks; matches the recurrence period for recurring ones.
+
+**Duration groups (not scored):** each task falls into a group by comparing its `duration` with `availableTime`: `exact` when they're equal, otherwise `shorter` or `longer`. Results take `exact` tasks first; if there aren't enough to reach `limit`, `shorter` tasks fill the remaining places, then `longer` ones. Within each group, tasks are ordered by score and the tie-breaks below. Each result's breakdown carries its group as `durationMatch`, and `--explain` prints it. Decided by the user with bug § 10.9 (`tasks/TASKS-BUGS.md`):
+- **Why exact equality:** the app offers the same four options (10, 20, 30, 60 minutes) for the available time and a task's duration, so the user gets tasks of exactly the length they chose. The engine still compares plain numbers and doesn't know the app's options.
+- **Why shorter before longer:** the user knows how much time and attention they have; getting more than they can manage is worse than getting less.
+- **Why groups, not a score:** the earlier `{fits→+2, exceeds→-2}` score was small next to priority, so a longer high-priority task outranked tasks that fit, and it treated a 5-minute and a 55-minute task the same for 60 minutes.
+- **Rejected:** excluding longer tasks outright (they're useful padding when nothing else fits); a match as "more than half the available time, up to all of it", which returns tasks of a different length than chosen; a match as "the same app option", which would make the engine depend on the app's list.
+- **Known limit:** a task whose duration isn't one of the app's options (e.g. 25, from the CLI or seeded data) never matches, and only appears as padding.
+- **Consequence, accepted for now:** a priority-1 (hard due date) task that's shorter or longer than the time chosen ranks below every exact match, and is left out when there are enough of them. The user decided priority-1 tasks follow the duration groups like any other task; when one is shown, a distinct display should draw the user's attention to it (§ 82, `tasks/TASKS-FEATURES.md`).
 
 **Tie-breaking (deterministic):** total score → lower priority number → older `priorityUpdatedAt` → shorter `duration` → `id` lexicographic.
 

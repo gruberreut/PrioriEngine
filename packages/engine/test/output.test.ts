@@ -26,7 +26,7 @@ function breakdown(partial: Partial<ScoreBreakdown> & Pick<ScoreBreakdown, "tota
     priorityScore: 1,
     urgencyScore: 0,
     energyScore: 1,
-    durationScore: 1,
+    durationMatch: "exact",
     flowBonus: 0,
     suggestionPenalty: 0,
     reasons: ["priority weighting"],
@@ -57,7 +57,7 @@ describe("formatRankOutput", () => {
         priorityScore: 1,
         urgencyScore: 0.5,
         energyScore: 1,
-        durationScore: 1,
+        durationMatch: "shorter",
         flowBonus: 0,
         suggestionPenalty: 0,
         reasons: ["a", "b"],
@@ -72,6 +72,7 @@ describe("formatRankOutput", () => {
     expect(out).toContain("1. A");
     expect(out).toContain("score:");
     expect(out).toContain("components:");
+    expect(out).toContain("duration=shorter");
     expect(out).toContain("Exclusions:");
     expect(out).toContain("context_mismatch");
   });
