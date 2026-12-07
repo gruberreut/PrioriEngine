@@ -339,11 +339,25 @@ Came up while designing AI task input (`documentation/techDesign/ai-task-input/h
 
 Current state: the engine ranks only leaf tasks (parents are excluded as `non_leaf`), but `normalizer.ts` still inherits `priority` from ancestors when a task has none, and `POST /api/tasks/:id/split` copies the original's priority onto the new parent and sibling.
 
+User's model (2026-12-07, recorded in `documentation/ARCHITECTURE.md` § Deadlines in projects): a whole project can be priority 1, so its subtasks share its deadline by default; or a project is priority 2 or more and one or more time-sensitive subtasks are priority 1 with their own deadline. So a child may be more urgent than its parent. Use this as the starting point for the items below.
+
 - [ ] Specify what a parent's priority means when only leaves are ranked: e.g. no effect, a tie-breaker, or a weight/cap applied to its children's scores
 - [ ] Specify the default priority for a new subtask when the user doesn't state one (the global default, or the parent's priority as a starting value that's then stored on the child and not inherited)
 - [ ] Decide whether a child may outrank its parent, and whether changing a parent's priority should offer to adjust its children
 - [ ] Update the engine (`normalizer.ts` priority inheritance) and the split endpoint to match
 - [ ] Record the decision in `documentation/ARCHITECTURE.md`
+
+---
+
+## 80. A subtask's deadline can't be later than its project's (`subtask-deadline-limit`)
+
+From the user's model in `documentation/ARCHITECTURE.md` § Deadlines in projects: a subtask without a due date uses its project's, and one with its own due date may only set an earlier one. Nothing checks this today.
+
+- [ ] Decide what "project" means for the limit: the nearest ancestor with a due date, or every ancestor (they're the same if each level already obeys the limit)
+- [ ] Decide what happens when a project's due date moves earlier than a subtask's own: reject the change, pull the subtask's date in, or warn
+- [ ] `POST /api/tasks` rejects a subtask due date later than its project's (real-DB tests; update `openapi.yaml`), and the same check applies wherever a due date can later be edited
+- [ ] The manual form stops the user picking a later date for a subtask (`PriorityPicker`'s date input)
+- [ ] Record the decision in `documentation/ARCHITECTURE.md` § Deadlines in projects
 
 ---
 

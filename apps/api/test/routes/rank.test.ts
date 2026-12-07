@@ -157,6 +157,47 @@ describe("POST /api/rank", () => {
     expect(child.dueDate).toBe(childDueDate.toISOString());
   });
 
+  it("inherits each field separately, past an ancestor that sets neither", async () => {
+    const user = await seedUser();
+    const rootCtx = await seedContext(user.id, "Garden");
+    const leafCtx = await seedContext(user.id, "Errands");
+    const rootDueDate = new Date("2030-06-01T00:00:00.000Z");
+    const root = await seedTask(user.id, { title: "Garden project", contextId: rootCtx.id, dueDate: rootDueDate });
+    const middle = await seedTask(user.id, { title: "Vegetable bed", parentId: root.id });
+    await seedTask(user.id, { title: "Buy compost", parentId: middle.id, contextId: leafCtx.id });
+
+    const handler = createRankHandler(db, user.id);
+    const res = await rank(handler, { availableTime: 60, energyLevel: "medium", context: "errands", limit: 5 });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.body() as {
+      top: { task: { title: string; contexts: string[]; dueDate: string | null } }[];
+    };
+    expect(body.top).toHaveLength(1);
+    const leaf = body.top[0]!.task;
+    expect(leaf.title).toBe("Buy compost");
+    expect(leaf.contexts).toEqual(["errands"]);
+    expect(leaf.dueDate).toBe(rootDueDate.toISOString());
+  });
+
+  it("ranks a priority-1 subtask with no due date of its own under its project's due date", async () => {
+    const user = await seedUser();
+    const projectDueDate = new Date("2030-06-01T00:00:00.000Z");
+    const project = await seedTask(user.id, { title: "Tax return", priority: 1, dueDate: projectDueDate });
+    await seedTask(user.id, { title: "Collect receipts", parentId: project.id, priority: 1, duration: 20 });
+
+    const handler = createRankHandler(db, user.id);
+    const res = await rank(handler, { availableTime: 60, energyLevel: "medium", limit: 5 });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.body() as {
+      top: { task: { title: string; dueDate: string | null } }[];
+    };
+    expect(body.top).toHaveLength(1);
+    expect(body.top[0]!.task.title).toBe("Collect receipts");
+    expect(body.top[0]!.task.dueDate).toBe(projectDueDate.toISOString());
+  });
+
   it("resolves context name from DB for engine context matching", async () => {
     const user = await seedUser();
     const ctx = await seedContext(user.id, "Physical");
