@@ -66,7 +66,7 @@ Found while adding `apps/web/CLAUDE.md` § Shared types in PR #23. Two gaps rema
 
 Related: § 66 (`TaskCard` imports `features/`); moving `ScoreBreakdownData` to `src/types/` removes one of those imports.
 
-- [ ] Move `RankParams`, `ScoreBreakdownData` and `RankResultMode` to `src/types/` (a ranking file, e.g. `types/ranking.ts`), and point every importer there
+- [ ] Move `RankParams`, `ScoreBreakdownData` (with its `DurationMatch`, added by § 10.9) and `RankResultMode` to `src/types/` (a ranking file, e.g. `types/ranking.ts`), and point every importer there
 - [ ] Add a lint rule so `services/` can't import from `features/`, `entity/` or `components/`
 - [ ] Extend the presentational rules (no `data/`, no `services/`) to files in `features/` whose names don't end in `Page` or `Container`
 - [ ] Fix whatever the new rules turn up

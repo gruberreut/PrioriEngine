@@ -25,7 +25,7 @@ const breakdown = {
   priorityScore: 0.80,
   urgencyScore: 0.60,
   energyScore: 0.50,
-  durationScore: 0.40,
+  durationMatch: "exact" as const,
   flowBonus: 0.20,
   suggestionPenalty: 0,
   totalScore: 2.50,

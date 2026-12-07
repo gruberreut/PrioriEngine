@@ -10,27 +10,6 @@ Per-user decision: this section (and this file) stays even when its list is empt
 
 Resolved bugs are in `done/` from § 10.8 on (`10.N-bug-<slug>.md`), and earlier ones in `TASKS-DONE.md` § 10.
 
-### 10.9 Ranking returns tasks longer than the available time
-
-Moved from the Open Issues list in `TASKS-FEATURES.md` at the user's request. Found by reading the code, not yet reproduced in a test.
-
-When ranking with an available time (e.g. 10 minutes), tasks whose duration exceeds it are still returned. `ranker.ts` only scores the fit (`durationBase` is `2` within budget, `-2` over it); nothing excludes an over-budget task, so it can still rank in the top results when its other scores are high.
-
-Decided by the user (2026-12-07):
-
-- **Duration groups.** Each task falls into one group by comparing its duration with the available time: it matches when they're equal, and is otherwise shorter or longer. A match is exact equality because the app offers the same four options (10, 20, 30, 60) for the available time and a task's duration, so the user gets tasks of exactly the length they chose. The engine still compares plain numbers and doesn't know the picker's options.
-- **Fill order.** Results take matching tasks first; if there aren't enough to reach the limit (3 by default), shorter tasks fill the remaining places, then longer ones. Shorter comes before longer because the user knows how much time and attention they have, and getting more than they can manage is worse than getting less. Order within each group stays as scored today; it matters little in a list of three.
-- **Longer tasks are kept, not excluded.** They only pad the results when there aren't enough matching and shorter tasks.
-- **Each result says its group**, so the app can later show when a task isn't the length the user chose. The display (design and build) is a later feature, § 81 in `TASKS-FEATURES.md`.
-- **Rejected:** a match as "longer than half the available time, up to all of it", which would show tasks of a different length than the user chose (e.g. 20 for 30); a match as "the same picker option", which would make the engine depend on the app's list of options; and the current single "fits / exceeds" score, which treats a 5-minute and a 55-minute task the same for 60 minutes.
-- **Priority-1 tasks follow the duration groups** like any other task, for now: one that's shorter or longer than the time chosen ranks below every exact match, and is left out when there are enough of them. When one is shown, it gets a display that draws the user's attention: § 82 in `TASKS-FEATURES.md`.
-- **Known limit:** a task whose duration isn't one of the picker's options (e.g. 25, from the CLI, seeded data or future AI task input, § 53) never matches, and only appears as padding.
-
-- [ ] Write a failing test in `packages/engine/test/ranker.test.ts`: with enough matching tasks, a longer task with otherwise high scores isn't returned
-- [ ] Group tasks by duration in `ranker.ts` and fill the results in the order above; the current `durationBase` (+2 / −2) score goes, since the groups replace it. Tests for each group, the fill order, and a limit larger than the matching tasks
-- [ ] Add the group to each ranked result (name chosen during the fix) and to the `--explain` output; document it on `RankedTaskSummary` in `apps/api/openapi.yaml`
-- [ ] Record the decisions above in `documentation/ARCHITECTURE.md` (Engine Pipeline, Stage 3), replacing the Duration fit row
-
 ### 10.10 `npm audit` reports 34 vulnerabilities, 5 critical
 
 Found while aligning Node in PR #25 (§ 69); the same 34 are on `main`. § 74's policy handles security updates like bugs, without a cooldown. Critical: `vitest`, `@vitest/coverage-v8`, `storybook` and their dependencies `tinypool` and `cross-spawn`. High (10), including `drizzle-orm` (fix in 0.45.4), `react-router-dom`, `vite` and the indirect `zod`. Most are development tools; the runtime dependencies among them are `drizzle-orm` (API) and `react-router-dom` (web).

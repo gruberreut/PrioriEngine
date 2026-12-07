@@ -478,9 +478,9 @@ While viewing a ranking slide, tapping the FAB opens task creation pre-filled fr
 
 ## 81. Show when a suggested task isn't the length the user chose (`duration-match-indicator`)
 
-Split from bug § 10.9 (`TASKS-BUGS.md`) at the user's request. When there aren't enough tasks of exactly the chosen length, the ranking pads its results with shorter, then longer, tasks. Each result already says which group it's in; the user should be able to see it, so they know a task is a different length than they asked for.
+Split from bug § 10.9 (`done/10.9-bug-ranking-duration-groups.md`) at the user's request. When there aren't enough tasks of exactly the chosen length, the ranking pads its results with shorter, then longer, tasks. Each result already says which group it's in; the user should be able to see it, so they know a task is a different length than they asked for.
 
-**Blocked by:** § 10.9 (the engine and API return the group).
+**Was blocked by:** § 10.9 (fixed, `done/10.9-bug-ranking-duration-groups.md`): each result's score breakdown carries `durationMatch` (`exact`, `shorter`, `longer`). The explain view's `ScoreBreakdown` already shows it as text; this section is the marker on the task card itself.
 
 - [ ] Design how the ranking page shows a shorter or longer task (e.g. a marker on `TaskCard`), and get it approved
 - [ ] Read the group in `rankingService.ts` and show it
@@ -490,7 +490,7 @@ Split from bug § 10.9 (`TASKS-BUGS.md`) at the user's request. When there aren'
 
 ## 82. Draw attention to priority-1 tasks in the ranking (`priority-one-highlight`)
 
-Came up while fixing bug § 10.9 (`TASKS-BUGS.md`). Priority 1 means a hard due date. Since § 10.9, priority-1 tasks follow the duration groups like any other task (`documentation/ARCHITECTURE.md` § Stage 3 — Ranker), so one isn't guaranteed a place in the results; when it is shown, the user should notice it among the others.
+Came up while fixing bug § 10.9 (`done/10.9-bug-ranking-duration-groups.md`). Priority 1 means a hard due date. Since § 10.9, priority-1 tasks follow the duration groups like any other task (`documentation/ARCHITECTURE.md` § Stage 3 — Ranker), so one isn't guaranteed a place in the results; when it is shown, the user should notice it among the others.
 
 - [ ] Design how a priority-1 task stands out on the ranking page (e.g. a `TaskCard` treatment showing the due date), and get it approved. Coordinate with § 81, which marks tasks of a different length on the same card
 - [ ] Implement it, with Storybook stories
@@ -504,4 +504,4 @@ Issues that came up during implementation but were deferred to keep scope focuse
 
 - **Split sibling title** — `POST /api/tasks/:id/split` creates the blank sibling with `title: ""`. Decide whether the API should accept an optional `siblingTitle` in the request body, or whether the client is always expected to prompt for it after navigation.
 - **Carousel swipe direction** — currently parameterized (swipe-right reveals results). Finalize after UX testing whether this should be fixed or follow locale direction.
-- **Ranking sort order** — returned tasks are not sorted in a user-intuitive order — sort results from low to high based on energy level and available time so the easiest/quickest tasks surface first. (The other half of this item, over-budget tasks still being returned, is now bug § 10.9 in `TASKS-BUGS.md`.)
+- **Ranking sort order** — returned tasks are not sorted in a user-intuitive order — sort results from low to high based on energy level and available time so the easiest/quickest tasks surface first. (The other half of this item, over-budget tasks still being returned, was bug § 10.9, fixed: `done/10.9-bug-ranking-duration-groups.md`. Since then, the ranking page lists the tasks it shows shortest first (client-side, `ResultsPanel`), while the engine picks them exact length first, then shorter, then longer (`documentation/ARCHITECTURE.md` § Stage 3 — Ranker). What's left of this item is the energy part.)
