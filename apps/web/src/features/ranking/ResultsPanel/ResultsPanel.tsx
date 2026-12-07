@@ -21,6 +21,12 @@ export type RankResultMode =
   | { mode: "recommendations"; tasks: RankedTask[]; explain?: boolean; context?: string }
   | { mode: "in_progress_block"; task: Task };
 
+// The engine decides which tasks are shown; they're listed shortest first.
+// The sort is stable, so tasks of the same length keep the engine's order.
+function sortShortestFirst(rankedTasks: RankedTask[]): RankedTask[] {
+  return [...rankedTasks].sort((a, b) => a.task.duration - b.task.duration);
+}
+
 export interface ResultsPanelProps {
   result?: RankResultMode;
   onBack?: () => void;
@@ -51,7 +57,7 @@ export function ResultsPanel({ result, onBack, onSelectTask, onInProgressAction,
 
   return (
     <div className={styles.list}>
-      {result.tasks.map(({ task, breakdown }) => (
+      {sortShortestFirst(result.tasks).map(({ task, breakdown }) => (
         <TaskCard
           key={task.id}
           task={task}

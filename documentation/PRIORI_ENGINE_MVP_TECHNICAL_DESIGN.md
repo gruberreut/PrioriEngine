@@ -289,7 +289,7 @@ Example scoring:
 
 ### 5.5 Duration Fit
 
-**Superseded** by bug § 10.9 (`tasks/TASKS-BUGS.md`): duration is no longer scored. Tasks are grouped by how their duration compares with the available time (exact, shorter, longer) and picked in that order; see `documentation/ARCHITECTURE.md` § Stage 3 — Ranker. The original design follows.
+**Superseded** by bug § 10.9 (`tasks/done/10.9-bug-ranking-duration-groups.md`): duration is no longer scored. Tasks are grouped by how their duration compares with the available time (exact, shorter, longer) and picked in that order; see `documentation/ARCHITECTURE.md` § Stage 3 — Ranker. The original design follows.
 
 Example:
 
