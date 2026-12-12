@@ -12,5 +12,10 @@ export default defineConfig({
     // React tests opt into jsdom per file with `// @vitest-environment jsdom`.
     environment: 'node',
     setupFiles: ['./test/setup.ts'],
+    coverage: {
+      // Vitest 4 reports only the files tests import unless `include` is set;
+      // list all of src so untested files show up at 0%, as under Vitest 3.
+      include: ['src/**/*.{ts,tsx}'],
+    },
   },
 });

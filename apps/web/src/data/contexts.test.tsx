@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { onlineManager, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createQueryClient } from "./core/queryClient";
@@ -26,7 +26,7 @@ function deferred() {
 }
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let onTechnicalError: ReturnType<typeof vi.fn>;
+let onTechnicalError: Mock<() => void>;
 let client: QueryClient;
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -51,7 +51,7 @@ async function renderLoaded() {
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  onTechnicalError = vi.fn();
+  onTechnicalError = vi.fn<() => void>();
   client = createQueryClient({ onTechnicalError });
   fetchMock = vi.fn(async (_path: string, init?: RequestInit) =>
     init?.method === "POST" ? new Promise<Response>(() => {}) : json(200, [work, garden]),
