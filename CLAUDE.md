@@ -70,7 +70,7 @@ Why: see `documentation/PROCESS.md` § Task tracking, § Hooks and § Documentat
 
 Work happens on a short-lived branch off `main` (the default branch; there is no `master`), named `<type>/<short-description>`, e.g. `chore/repo-cleanup`, `feat/params-bar`, `fix/duplicate-context-option`.
 
-Every change lands on `main` through a GitHub PR, even as a solo contributor — the PR is the reviewable record of plan → implementation → review. Never push directly to `main`.
+Every change lands on `main` through a PR; the "main: PR checks required" ruleset blocks direct pushes.
 
 **Starting**
 - Branch from an up-to-date `main`: `git fetch origin`, then confirm local `main` matches `origin/main` before `git checkout -b`.
