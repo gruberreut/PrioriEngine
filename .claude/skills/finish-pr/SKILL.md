@@ -31,6 +31,8 @@ Run `git fetch origin` first. If the PR's `headRefName` isn't the current branch
 - some commit in `origin/main..HEAD` changes a task file (`git log --format=%h origin/main..HEAD -- tasks/TASKS-BUGS.md tasks/TASKS-AI-PROCESS.md tasks/TASKS-TECH.md tasks/TASKS-FEATURES.md`) and the change reflects this PR's work, or
 - a commit message has a `Tasks: none — <reason>` line, and the reason is accurate (the change really has nothing to track).
 
+**c2. Required checks.** If the PR changes `.github/workflows/`, list the job names that run on pull requests to `main` after the change, and the required checks in the ruleset (`gh api repos/{owner}/{repo}/rulesets`, then `gh api repos/{owner}/{repo}/rulesets/<id>` for "main: PR checks required"). Flag any new or renamed job missing from the required checks, and any required check no job provides any more: until the ruleset is updated, a red job doesn't block the merge, or a required check can never pass. Updating the ruleset is the user's step on GitHub.
+
 **d. Report.** End with either **Ready to merge** (and the PR URL) or a short list of what's missing. Merging is the user's step on GitHub.
 
 ## 3. MERGED — clean up
