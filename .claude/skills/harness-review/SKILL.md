@@ -38,6 +38,10 @@ Run all seven. Every finding needs a file and line range; a finding without a lo
 6. **Stale references.** If a path-check script from § 70 exists, run it. Until then, check by hand, resolving each backticked path relative to the repo root, the naming file's folder and its package before reporting it, and skipping placeholders (`{Name}Page.tsx`, `PascalCase.tsx`), commands and historical names. Check `§ N` references that name a file against where the section is (`grep -n "^## N\.\|^### N " tasks/TASKS-*.md tasks/done/*.md`), and functions, files or patterns a rule names against the code (`grep -rn`).
 7. **One-off rules.** A rule that names a single incident, PR or commit as its reason, where nothing in the window shows the problem again: recommend dropping it or moving it to `PROCESS.md` as history. Don't recommend dropping a rule only because it hasn't been broken: an unbroken rule may be working.
 
+**Check memory notes against the code, not only the repo's docs.** A note that looks like a duplicate may hold a rule the repo lacks, and a note that looks like a missing rule may be out of date (both happened in the first review).
+
+**Estimate a pointer honestly.** A one-line pointer that names a file can cost as many words as the examples it replaces; the savings come from dropping explanation and procedure, and from memory.
+
 **Don't recommend** checks on the product name or asset names: the name isn't decided yet, so the old and placeholder names don't matter (`CLAUDE.md` § Naming).
 
 ## 3. Balance: when a rule can shrink
