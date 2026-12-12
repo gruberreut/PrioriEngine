@@ -2,7 +2,7 @@
 
 Technical work: the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), other than AI process (`TASKS-AI-PROCESS.md`). Read this file when `TASKS-BUGS.md` and `TASKS-AI-PROCESS.md` have no open, unblocked items, and before `TASKS-FEATURES.md` (see `CLAUDE.md` § Task Tracking).
 
-**Priority order:** § 76 (verify the client data store in the running app) first, since what it finds is filed as bugs, then § 74 (dependency updates), then §67 (`RankingPage` tests), since §30 rewrites that page, then §48 (shared queries split by entity), then the rest of this file in order.
+**Priority order:** § 76 (verify the client data store in the running app) first, since what it finds is filed as bugs, then § 74 (dependency updates), then §67 (`RankingPage` tests), since §30 rewrites that page, then §48 (shared queries split by entity), then the rest of this file in order. § 84 (`openapi.yaml` sync check) is low priority: it comes after § 76, § 30 and § 38 (deployment).
 
 **§37 (Alpha Readiness)** collects everything needed to deploy an Alpha to friends and family for feedback, cross-referencing sections in all the task files, including §38 (Deployment) and §39 (Alpha access control). Check there for the current shape of that effort rather than re-deriving it from the full section list.
 
@@ -282,10 +282,8 @@ _Note: `TaskCard` was moved from `src/features/ranking/` to `src/entity/` as par
 
 None of these are indicated by the project's current state — single dev user, no auth, `apps/api` reachable only at `localhost:3001`, one consumer (`apps/web`, local). Per `CLAUDE.md`'s "smallest footprint" guidance, don't do any of these preemptively; revisit each independently once its own trigger condition below is actually met.
 
-- [ ] **Spec/route sync check** — `openapi.yaml` is hand-authored and nothing enforces that it matches the real route handlers; drift is caught only by remembering to update it per `CLAUDE.md`'s rule. Add automated verification (e.g. a script diffing paths in `src/routes/*.ts` against the spec, or `openapi-spec-validator` for at least catching YAML/schema syntax errors) in CI or as a pre-commit check.
-  **Trigger:** endpoint count grows well past today's ~9, or spec drift has actually caused confusion or a bug at least once.
-- [ ] **Publish docs outside the running server** — e.g. GitHub Pages hosting a static Swagger UI build + the spec, or serving `/docs` from a deployed instance. Right now docs only exist while the local dev server is running.
-  **Trigger:** the API gains a consumer that isn't `apps/web` running locally — a second team, a deployed environment, a third-party integration. This mirrors the same "more than one consumer" condition `CLAUDE.md` already uses for the markdown → OpenAPI upgrade itself.
+The spec/route sync check and publishing the docs outside the running server moved to § 84, which the user decided to do without waiting for their triggers.
+
 - [ ] **Gate or remove `/docs` and `/openapi.yaml`** — currently unauthenticated, which is fine while everything is localhost-only.
   **Trigger:** `apps/api` is deployed anywhere reachable outside localhost.
 - [ ] **Revisit CORS** — `Access-Control-Allow-Origin` is hardcoded to `http://localhost:5173` in `lib/http.ts`.
@@ -873,3 +871,23 @@ The goal is a decision that defines how every entity, including future ones, is 
 - [ ] Record the decision in `documentation/ARCHITECTURE.md`: what was decided, why, and the alternatives rejected
 - [ ] Write the rule for future entities into the best-practice docs, so a new entity follows it without rereading this section: the response contract next to the create contract in `guidelines/STORE_BEST_PRACTICES.md` § 8, a hard rule in `apps/api/CLAUDE.md` (e.g. "a route never sends a database row as it is"), and the guide's § 12 "Adding an entity" checklist
 - [ ] Implementation, as the HLD's steps set out: the routes, `openapi.yaml` in the same commit, real-DB tests that a response carries exactly the public fields, and removing client mappers if the HLD decides they go
+
+---
+
+## 84. Keep `openapi.yaml` in sync with the API automatically (`openapi-sync-check`) — low priority
+
+`apps/api/CLAUDE.md` § API Documentation tells the agent to update `apps/api/openapi.yaml` in the same commit as any endpoint change. That's a guide, and nothing enforces it. This section adds a sensor, so a mismatch fails deterministically instead of depending on the agent remembering. It takes over § 16's "Spec/route sync check" and "Publish docs outside the running server" items, whose triggers are set aside: the user decided to do them now.
+
+**Priority:** low. It comes after § 76 (verify the client data store in the running app), § 30 (tasks and ranking results in the client store) and § 38 (deployment) in this file, and after § 10.11 (`slideIndex` sticks at 0, `TASKS-BUGS.md`), which the read order puts first anyway.
+
+- [ ] Decide the approach and record it in `documentation/ARCHITECTURE.md` § API Layer › Documentation (which today says the spec is kept in sync by hand), with the rejected alternatives:
+  - **a. A sync test.** Compare the routes the server handles (method + path) with the paths and methods in `openapi.yaml`, and fail on any mismatch in either direction. Today's router has no route list: `server.ts` tries each handler in `routes/*.ts`, and each matches paths itself. So this needs a declared route table that both dispatch and the test read, which changes how every handler is registered
+  - **b. Generate the spec from request/response schemas** (e.g. zod), so the code is the single source and drift can't happen. A larger change. Weigh it against the request validation planned in § 30 (`POST /api/tasks` validation, and moving `routes/tasks.ts` and `routes/rank.ts` onto `lib/validation.ts`'s hand-written helpers) and in bugs § 10.13 and § 10.14 (`TASKS-BUGS.md`), which validate `POST /api/tasks` and the rank body: adopting schemas would replace those helpers, so decide before that work lands
+  - **c. A "routes changed but `openapi.yaml` didn't" file check** with an opt-out line, like `.claude/hooks/check-tasks.sh`. Cheapest, but gives false positives on refactors that don't change the API, and doesn't catch a spec that was edited wrongly
+- [ ] Implement the chosen approach, with a test that fails on a deliberately undocumented route and on a documented route that doesn't exist
+- [ ] Run it in CI (`.github/workflows/pr-checks.yml`), in the `api` job or its own job. A new job must be added to the "main: PR checks required" ruleset, or a red check won't block the merge
+- [ ] Optional: run it in a commit or push hook for fast feedback to the agent, only if it runs in a few seconds
+- [ ] Once it's enforced, shorten "Keep the spec in sync" in `apps/api/CLAUDE.md` § API Documentation to a pointer at the check
+- [ ] After the sync check is in place: publish Swagger UI for `apps/api/openapi.yaml` to GitHub Pages on every push to `main`, next to the published Storybook, by extending `.github/workflows/storybook-pages.yml`, and link it from the README. It publishes only a spec that has passed the sync check (run the check in the workflow before deploying). A Pages site deploys one artifact, so both builds go into it (e.g. Storybook at the root as today, Swagger UI under `/api/`), and the workflow's `paths` filter gains `apps/api/openapi.yaml`. Update the workflow's name and header comment, which point to § 57
+
+**Verified by:** CI turns red on a throwaway branch that adds an undocumented route, and on one that documents a route the server doesn't handle.

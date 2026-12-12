@@ -14,7 +14,7 @@ Section numbers are shared with `TASKS-BUGS.md`, `TASKS-TECH.md`, `TASKS-FEATURE
 
 Stale agent context has already needed a fix once (commit 2811b98, "Split CLAUDE.md into root + per-area files and fix stale agent context", 2026-10-19). A script checks that every backticked file path in the agent docs resolves, so a renamed or moved file can't leave a dangling reference. It comes before § 71 and § 72 so it catches the broken references those two moves would otherwise leave.
 
-Related: § 36 and § 16's spec/route sync check, which follow the same allowlisted-check pattern.
+Related: § 36 and § 84's spec/route sync check, which follow the same allowlisted-check pattern.
 
 - [ ] Script that checks every backticked path in `AGENTS.md`, the `CLAUDE.md` files, `documentation/PROCESS.md`, `guidelines/`, `tasks/README.md` and `.claude/skills/` resolves
 - [ ] Allowlist for intentional mentions: historical names (`TASKS.md`, `design.md` in `documentation/PROCESS.md`) and placeholders (`PascalCase.tsx` in `guidelines/COMPONENT_BEST_PRACTICES.md`)
