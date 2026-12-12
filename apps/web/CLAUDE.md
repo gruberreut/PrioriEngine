@@ -145,7 +145,7 @@ Never use `useState` to shadow a prop that is also a Storybook control — the c
 ## Styling
 
 - Each component has a co-located `<Component>.module.css`, imported as `styles`. A visual variant (e.g. `flavor`) is its own class, not an inline condition.
-- No inline `style` props, except for a value computed at runtime (a depth-based indent, a context's colour). A fixed value goes in the module CSS.
+- No inline `style` props in app code, except for a value computed at runtime (a depth-based indent, a context's colour). A fixed value goes in the module CSS. Stories and the token docs helpers in `src/styles/` are exempt.
 - Mobile first: the base rules are the mobile layout, and `@media (width >= <N>px)` adds the wider layout. Stylelint enforces the range syntax; the order is the rule here. Mobile first is about the order of the CSS, not which design is preferred.
 - Global CSS (`tokens.css`, `index.css`) is imported in both `src/main.tsx` and `.storybook/preview.ts`, so stories see the same tokens as the app. A token change updates `src/styles/DesignTokens.mdx` in the same change.
 
