@@ -280,7 +280,7 @@ parameters: {
 
 ## 11. Tests
 
-- **React-rendering tests are added** (`@testing-library/react`, `@testing-library/user-event`, jsdom), set up in their own PR first: `tasks/TASKS-TECH.md` § 59.
+- **React-rendering tests are added** (`@testing-library/react`, `@testing-library/user-event`, jsdom), set up in their own PR first: `tasks/TASKS-DONE.md` § 59.
 - **Data layer.** Each `data/` module's query and mutation logic is tested through a fresh `QueryClient` with `fetch` stubbed:
   - the optimistic append and the upsert reconcile;
   - the optimistic row having no `slideIndex` until the server's arrives;
