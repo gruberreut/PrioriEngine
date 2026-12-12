@@ -21,6 +21,12 @@
             "if": "Bash(git push*)",
             "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/check-tasks.sh",
             "statusMessage": "Checking outgoing commits touch a task file..."
+          },
+          {
+            "type": "command",
+            "if": "Bash(git push*)",
+            "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/check-branch-name.sh",
+            "statusMessage": "Checking the branch name..."
           }
         ]
       }

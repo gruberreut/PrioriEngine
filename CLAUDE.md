@@ -68,7 +68,7 @@ Why: see `documentation/PROCESS.md` § Task tracking, § Hooks and § Documentat
 
 ## Branch Workflow
 
-Work happens on a short-lived branch off `main` (the default branch; there is no `master`), named `<type>/<short-description>`, e.g. `chore/repo-cleanup`, `feat/params-bar`, `fix/duplicate-context-option`.
+Work happens on a short-lived branch off `main` (there is no `master`), named `<type>/<short-description>`; a push hook (`.claude/hooks/check-branch-name.sh`) blocks other names and lists the types.
 
 Every change lands on `main` through a PR; the "main: PR checks required" ruleset blocks direct pushes.
 
