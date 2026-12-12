@@ -66,6 +66,7 @@ Mid-level. Owns state or fetch logic but is not a full page. Use sparingly — m
 - Props interface named `{ComponentName}Props`, defined above the component — never inline.
 - Callbacks named `on{Event}`: `onSubmit`, `onChange`, `onSelect`.
 - Boolean props: use affirmative adjectives or `is`/`has` prefix — `loading`, `explain`, `isDisabled`.
+- Visual variants are a string union prop with a default, not booleans: `flavor?: "flat" | "outlined"`, not `outlined?: boolean`. A third variant then extends the union instead of changing the API. Each variant is its own CSS class.
 - Pass data, not IDs. A component receives what it needs to render, not a key to look it up.
 - More than ~5 props is a signal to consider splitting the component.
 
