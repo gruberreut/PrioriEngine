@@ -10,27 +10,6 @@ Per-user decision: this section (and this file) stays even when its list is empt
 
 Resolved bugs are in `done/` from § 10.8 on (`10.N-bug-<slug>.md`), and earlier ones in `TASKS-DONE.md` § 10.
 
-### 10.10 `npm audit` reported 34 vulnerabilities, 5 critical
-
-Found while aligning Node in PR #25 (§ 69); the same 34 were on `main`. After the patch and minor upgrades and the `drizzle-orm` upgrade below, 11 remain: 3 critical and 4 moderate fixed by the `vitest` upgrade still open, and 4 moderate in `drizzle-kit` accepted below. § 74's policy handles security updates like bugs, without a cooldown. The original 34: critical `vitest`, `@vitest/coverage-v8`, `storybook` and their dependencies `tinypool` and `cross-spawn`. High (10), including `drizzle-orm` (fix in 0.45.4), `react-router-dom`, `vite` and the indirect `zod`. Most are development tools; the runtime dependencies among them are `drizzle-orm` (API) and `react-router-dom` (web).
-
-- [x] For each critical and high finding, check whether the vulnerable code path is reachable here (a dev-only tool, the API, or the shipped web app), and record it (checked 2026-12-12; none is reachable in the shipped web app or the API as used; the real exposures were the Storybook and Vite dev servers while running):
-
-  | Finding | Pulled in by | Reachable? |
-  |---|---|---|
-  | `drizzle-orm` <0.45.2 (high): SQL injection through improperly escaped identifiers | API runtime | No: the API builds no identifiers from input (no `sql.identifier` or `sql.raw`; only static column references and one static `sql` CASE in `routes/tasks.ts`) |
-  | `react-router` / `react-router-dom` <7.18.5 (high, 7 advisories) | Web runtime | No for the CSRF, SSR, RSC, turbo-stream, meta-refresh and `redirect()` advisories: the app is a client-side `BrowserRouter` app with no data router, SSR or `redirect()`. The `matchPath` ReDoS only runs in the user's own browser on their own URL |
-  | `storybook` 10.0–10.6.1 (critical): code injection into the dev server from a malicious site or the local network | Dev only (`storybook dev`) | Yes, on the developer's machine while Storybook runs. The GitHub Pages build is static and unaffected |
-  | `vite` 7.0–7.3.6 (high): `server.fs` bypasses, cross-origin script via custom middleware, `launch-editor` | Dev server, vitest | Partly, while `npm run dev` runs (localhost only); the `launch-editor` and `fs.deny` items are Windows-only |
-  | `vitest` ≤4.1.10, `@vitest/coverage-v8`, `tinypool` (critical) | Tests only | No: the UI-server bug needs `--ui` (never used), the path traversal needs `vi.mock` redirects (no `vi.mock` in the repo), the `tinypool` RCE needs attacker-controlled worker options |
-  | `cross-spawn` <7.1.0 (critical) | eslint, glob (dev) | No: Windows-only; development is on macOS, CI on Ubuntu |
-  | `brace-expansion`, `browserslist`, `fast-uri`, `source-map-js`, `ws`, `zod` (high) | eslint, babel, stylelint, storybook, jsdom (dev) | No: denial of service or parsing bugs on our own config and source files |
-- [ ] Upgrade under § 74's policy: patch and minor fixes together in one PR, each major (if `npm audit` offers only a major) in its own PR
-  - [x] Patch and minor: `npm audit fix` moves `storybook` to 10.6.10, `vite` to 7.3.8, `react-router-dom` to 7.18.7 (their `package.json` floors raised to the fixed versions, `^7.3.7` and `^7.18.5`) and fixes every indirect critical and high finding except `tinypool`: 34 findings → 12 (3 critical, 1 high, 8 moderate). The other `@storybook/*` packages and `eslint-plugin-storybook` moved to 10.6.10 with it, since Storybook packages must share one version
-  - [x] `drizzle-orm` 0.43 → 0.45.4 in its own PR (npm counts a 0.x minor as a major), with `drizzle-kit`'s `package.json` floor raised to the 0.31.11 already installed: 12 findings → 11 (3 critical, 8 moderate). The breaking change in between, 0.44's `DrizzleQueryError` wrapping driver errors, affects nothing here: the API reads no driver error codes, and its own `NOT_FOUND` thrown inside the split transaction still reaches the 404 handler. `drizzle-kit`'s moderates (`esbuild` 0.18 through `@esbuild-kit/*`) are accepted: no stable `drizzle-kit` fixes them (npm offers only a downgrade to 0.18 or the 1.0 release candidate), and the advisory is about `esbuild`'s `serve` dev server, which `drizzle-kit` never starts; it only uses `esbuild` to load TypeScript files (`drizzle.config.ts` and the schema in `src/db/schema.ts`)
-  - [ ] `vitest` and `@vitest/coverage-v8` 3 → 4.1.11 or later in their own PR (no fixed 3.x exists); this also fixes `tinypool`, `@vitest/mocker` and the `glob` / `minimatch` / `test-exclude` moderates. The move to 5 is § 74's catch-up, one major per PR
-- [ ] `npm audit` reports no critical or high findings, or each remaining one is recorded here with why it's accepted
-
 ### 10.11 `slideIndex` sticks at 0 after the first 8 contexts
 
 Found by an external review of the § 56 / § 69 work, by reading the code (not yet reproduced in a test).

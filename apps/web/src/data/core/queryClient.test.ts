@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from "vitest";
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../services/apiFetch";
 import {
@@ -11,12 +11,12 @@ const networkError = () => new ApiError("network", { kind: "network", status: nu
 const httpError = (status: number, code?: string) =>
   new ApiError(`http ${status}`, { kind: "http", status, code });
 
-let onTechnicalError: ReturnType<typeof vi.fn>;
+let onTechnicalError: Mock<() => void>;
 let queryClient: QueryClient;
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
-  onTechnicalError = vi.fn();
+  onTechnicalError = vi.fn<() => void>();
   queryClient = createQueryClient({ onTechnicalError });
 });
 
