@@ -39,7 +39,7 @@ Run the post-merge step of `CLAUDE.md` § Branch Workflow ("Afterwards", step 7)
 
 Finish by running `git status -sb` and confirm it shows `## main...origin/main` with no ahead/behind count and no changes. Report anything else as not clean.
 
-Then check whether a harness review is due. Read the last row's date in `.claude/skills/harness-review/context-size.md`. A review is due when that row is the starting point (no review yet), when the date is a month or more ago, or when 10 or more PRs have merged since it (`gh pr list --state merged --search "merged:>YYYY-MM-DD" --limit 100 --json number --jq length`). If it's due, end the report with "Harness review due: run `/harness-review`" and the reason.
+Then check whether a harness review is due. Read the last row's date in `.claude/skills/harness-review/context-size.md`. A review is due when that row's "After" is `baseline` (no review yet), when the date is a month or more ago, or when 10 or more PRs have merged since it (`gh pr list --state merged --search "merged:>=YYYY-MM-DD" --limit 100 --json number --jq length`). If it's due, end the report with "Harness review due: run `/harness-review`" and the reason.
 
 ## 4. CLOSED (not merged)
 
