@@ -14,14 +14,14 @@
   },
   "dependencies": {
     "@priori/engine": "*",
-    "drizzle-orm": "^0.43.1",
+    "drizzle-orm": "^0.45.4",
     "pg": "^8.14.1",
     "swagger-ui-dist": "^5.32.14"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
     "@types/pg": "^8.11.11",
-    "drizzle-kit": "^0.31.1",
+    "drizzle-kit": "^0.31.11",
     "tsx": "^4.19.2",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
