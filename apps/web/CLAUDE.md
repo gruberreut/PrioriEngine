@@ -142,6 +142,17 @@ const render: Story["render"] = (args) => {
 
 Never use `useState` to shadow a prop that is also a Storybook control — the control will appear to change but the component won't update.
 
+## Styling
+
+- Each component has a co-located `<Component>.module.css`, imported as `styles`. A visual variant (e.g. `flavor`) is its own class, not an inline condition.
+- No inline `style` props, except for a value computed at runtime (a depth-based indent, a context's colour). A fixed value goes in the module CSS.
+- Mobile first: the base rules are the mobile layout, and `@media (width >= <N>px)` adds the wider layout. Stylelint enforces the range syntax; the order is the rule here. Mobile first is about the order of the CSS, not which design is preferred.
+- Global CSS (`tokens.css`, `index.css`) is imported in both `src/main.tsx` and `.storybook/preview.ts`, so stories see the same tokens as the app. A token change updates `src/styles/DesignTokens.mdx` in the same change.
+
+## Code splitting
+
+`React.lazy()` with `Suspense` for routes and heavy features, and for a modal or drawer only when it pulls in heavy dependencies. Never for small components or single SVG icons: the extra round trip costs more than the bundle saves.
+
 ## Design tokens
 
 All visual values live in `apps/web/src/styles/tokens.css`, in three layers:
@@ -150,7 +161,7 @@ All visual values live in `apps/web/src/styles/tokens.css`, in three layers:
 - **Layer 2 — semantic roles** (`--color-*`, `--space-*`, `--radius-*`, `--shadow-*`, `--control-height-*`, `--focus-ring*`, `--motion-*`): what a value *means*. Mode-aware — the light block, the `[data-theme='dark']` block and the `prefers-color-scheme` block must stay in parity (enforced by `src/styles/tokens.parity.test.ts`).
 - **Layer 3 — component tokens** (`--<component>-*`): per-component knobs, one labelled group per component, in the same file.
 
-**Rule: a `*.module.css` file references Layer 3 only.** Never `var(--color-*)` directly from a component. This is what allows one component's design to be adjusted without touching any other.
+**Rule: a `*.module.css` file references Layer 3 only.** Never `var(--color-*)` directly from a component; `src/styles/layer3.test.ts` checks this for components that have a Layer-3 group. This is what allows one component's design to be adjusted without touching any other.
 
 When building or restyling a component:
 
