@@ -5,3 +5,4 @@ The words loaded into every session (`wc -w`): the root `CLAUDE.md` + `AGENTS.md
 | Date | After | `CLAUDE.md` | `AGENTS.md` | `MEMORY.md` | Total |
 |---|---|---|---|---|---|
 | 2026-12-12 | baseline | 2,412 | 157 | 419 | 2,988 |
+| 2026-12-12 | review PR #32 | 2,401 | 158 | 244 | 2,803 |
