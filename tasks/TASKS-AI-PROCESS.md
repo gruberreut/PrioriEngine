@@ -4,7 +4,7 @@ How AI-assisted development is set up and enforced in this repo: the agent rule 
 
 Read this file when `TASKS-BUGS.md` has no open, unblocked items, and before `TASKS-TECH.md` (see `CLAUDE.md` § Task Tracking). Process gaps compound across every later task, the same reason bugs come first.
 
-**Priority order:** in numeric order. Each section builds on the ones before it: § 69's CI runs the checks the later sections add, § 70's path check verifies the moves in § 71 and § 72, § 72 is written once with § 71's final paths, and § 73's task-section template follows § 71's header format.
+**Priority order:** in numeric order. Each section builds on the ones before it: § 69's CI runs the checks the later sections add, § 70's path check verifies the moves in § 71 and § 72, § 72 is written once with § 71's final paths, and § 73's task-section template follows § 71's header format. § 83 (periodic harness review) is the exception: it's low priority and waits until § 10.11 (`slideIndex` bug), § 76 (running-app check of the client data store), § 30 and § 38 (deployment) are done, though they're in other files.
 
 Section numbers are shared with `TASKS-BUGS.md`, `TASKS-TECH.md`, `TASKS-FEATURES.md`, `TASKS-DONE.md` and the archive files in `done/`, and never reused. A number missing here is in one of those.
 
@@ -90,3 +90,29 @@ Found by an external review of the § 56 / § 69 work: PRs #22 and #23 each ment
 - [ ] Record the decision in `documentation/PROCESS.md` (§ Branch and PR workflow)
 
 **Verified by:** the next PR opened after this one has the summary and the running-app line, the next web PR's line names the flows the agent checked in the running app, and `/finish-pr` flags a description without them.
+
+---
+
+## 83. Periodic harness review (`harness-review`) — low priority
+
+Every agent slip adds a guide (a rule in a `CLAUDE.md` file, `AGENTS.md`, `guidelines/` or a skill) or a sensor (a lint rule, test, hook or CI check), and nothing removes them. The always-loaded guides cost context in every session, and stale or duplicated rules make the agent worse. A periodic review keeps the harness from only growing.
+
+**Priority:** low. It doesn't jump ahead of § 10.11 (`slideIndex` sticks at 0, `TASKS-BUGS.md`), § 76 (verify the client data store in the running app), § 30 (tasks and ranking results in the client store) or § 38 (deployment), all in other files, even though this file is normally read before `TASKS-TECH.md`.
+
+Related: § 72 makes the one-time cut of the always-loaded files and records the concise style; this review keeps them within budget afterwards. § 70's path check covers stale backticked paths; this review reuses it rather than repeating it.
+
+**Word budget for the always-loaded files:** 1,500 words for the root `CLAUDE.md` and `AGENTS.md` together, counted with `wc -w`. Today they're at 2,569 (2,412 + 157); § 72 brings them under budget, and until it's done the review reports the overage and points to § 72 instead of proposing its own cuts.
+
+- [ ] Skill `.claude/skills/harness-review/SKILL.md` (`/harness-review`). It writes a report of proposals, each with the file and lines it touches and the reason, and changes nothing itself. It checks:
+  1. The always-loaded files' word count against the budget above
+  2. Guides that a sensor now enforces, whose prose can shrink to a one-line pointer to the sensor
+  3. Guides the agent keeps breaking, which could become sensors, from the "How AI was used" sections of the PRs merged since the last review (`gh pr list --state merged`)
+  4. Duplicates and contradictions between the `CLAUDE.md` files, `AGENTS.md`, `guidelines/` and `documentation/PROCESS.md`
+  5. Stale references to files, sections or patterns that no longer exist, running § 70's script for paths once it exists, and checking `§ N` references and named patterns by hand
+  6. Rules written for a one-off problem that hasn't come back since
+- [ ] Cadence: monthly, or after about 10 merged PRs, whichever comes first. The date and PR number of the last review are kept in `.claude/skills/harness-review/last-review.md`, which each review's PR updates, and which the skill reads to find the PRs merged since
+- [ ] `/finish-pr`'s post-merge cleanup reads `last-review.md` and says when a review is due, so the cadence doesn't depend on remembering it
+- [ ] Each review's applied proposals land as a normal PR; rejected ones are listed in it with the reason
+- [ ] Record the decision in `documentation/PROCESS.md`, with the rejected alternatives: reviewing only when a problem shows (stale rules make the agent worse before anyone notices); a CI check on the word count alone (enforces size, not staleness or duplication); trimming a guide only when its sensor is added (covers check 2 only); a scheduled cloud agent that opens the PRs itself (every rule change already goes through the user's approval, so a report is enough)
+
+**Verified by:** the first `/harness-review` run produces a report, and at least one of its proposals is applied or explicitly rejected with a reason.
