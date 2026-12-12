@@ -11,7 +11,7 @@ Every agent slip adds a guide (a written rule) or a sensor (a lint rule, test, h
 
 ## 1. Inputs
 
-Read `.claude/skills/harness-review/context-size.md` first. Its last row's date starts the window (if that row is the starting point, before any review, use the last 30 days), and its rows show whether the initial context is shrinking.
+Read `.claude/skills/harness-review/context-size.md` first. Its last row's date starts the window (if its "After" is `baseline`, no review has run yet: use the last 30 days), and its rows show whether the initial context is shrinking.
 
 Collect:
 
@@ -19,7 +19,7 @@ Collect:
 - **Area guides:** `apps/web/CLAUDE.md`, `apps/api/CLAUDE.md`, `packages/engine/CLAUDE.md` (loaded only when working in that folder).
 - **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `documentation/PROCESS.md`, `.github/pull_request_template.md`.
 - **Sensors:** `.claude/settings.json` and `.claude/hooks/`, `.github/workflows/`, `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, the `typecheck`/`test`/`lint` scripts in each `package.json`, `.npmrc`, and the GitHub ruleset on `main` (`gh api repos/{owner}/{repo}/rulesets`, then each ruleset by id).
-- **PRs merged in the window:** `gh pr list --state merged --search "merged:>YYYY-MM-DD" --limit 100 --json number,title,mergedAt,body`.
+- **PRs merged in the window:** `gh pr list --state merged --search "merged:>=YYYY-MM-DD" --limit 100 --json number,title,mergedAt,body`.
 
 **Measure the initial context** with `wc -w` on the three always-loaded files. The budget is **1,500 words** for `CLAUDE.md` and `AGENTS.md` together (set in § 83); `MEMORY.md` is reported next to it, and the three together are the initial context.
 
@@ -71,6 +71,6 @@ Applying them is a normal change under `CLAUDE.md` § Branch Workflow, on its ow
 - applies each accepted recommendation as its own commit, and measures the initial context after each one, so every item's real effect is known (memory changes are made directly, since memory isn't in the repo, and measured the same way);
 - files a task section for each accepted large one;
 - updates this skill from the run: accepted changes to it, and any decision of the user's that's a lasting preference about what to recommend (like the name rule in § 2), written into the skill's own text. A rejection that isn't a lasting preference is only listed in the PR;
-- adds one row to `context-size.md`, measured after all the changes.
+- adds one row to `context-size.md`, measured after all the changes, with today's date and `review PR #N` in "After".
 
 **Then report the real impact**, in the reply and at the top of the PR description: for each applied item, its estimated and its measured change in words; the initial context before → after this review, in words and percent; the change since the first row of `context-size.md`; and how many rules moved into automatic checks.
