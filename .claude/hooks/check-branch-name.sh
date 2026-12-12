@@ -8,6 +8,8 @@ runs_git push || exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
+# Known limitation: checks the branch checked out in the project folder, so `git -C <dir> push` or `git push origin <other-branch>` is judged by the wrong name; accepted, since the workflow always pushes the current branch from the project folder (same as check-tasks.sh).
+
 branch=$(git branch --show-current)
 
 # Detached HEAD, or main (pushes to main are blocked by the ruleset; pushes
