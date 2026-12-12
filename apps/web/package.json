@@ -18,7 +18,7 @@
     "@tanstack/react-query": "~5.105.0",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "react-router-dom": "^7.18.0"
+    "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.1.2",
@@ -45,7 +45,7 @@
     "stylelint-config-standard": "^40.0.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vite": "^7",
+    "vite": "^7.3.7",
     "vitest": "^3.2.4"
   }
 }
