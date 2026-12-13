@@ -19,7 +19,7 @@ Collect:
 - **Area guides:** `apps/web/CLAUDE.md`, `apps/api/CLAUDE.md`, `packages/engine/CLAUDE.md` (loaded only when working in that folder).
 - **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `documentation/PROCESS.md`, `.github/pull_request_template.md`.
 - **Sensors:** `.claude/settings.json` and `.claude/hooks/`, `.github/workflows/`, `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, the `typecheck`/`test`/`lint` scripts in each `package.json`, `.npmrc`, and the GitHub ruleset on `main` (`gh api repos/{owner}/{repo}/rulesets`, then each ruleset by id).
-- **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last row's "review PR #N".
+- **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last row's "review PR #N". If that PR's `mergedAt` is empty (not merged, or the number is wrong), stop and tell the user rather than guess the window.
 
 **Measure the initial context** with `wc -w` on the three always-loaded files. The budget is **1,500 words** for `CLAUDE.md` and `AGENTS.md` together (set in § 83); `MEMORY.md` is reported next to it, and the three together are the initial context.
 
