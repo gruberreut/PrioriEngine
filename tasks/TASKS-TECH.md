@@ -2,7 +2,7 @@
 
 Technical work: the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), other than AI process (`TASKS-AI-PROCESS.md`). Read this file when `TASKS-BUGS.md` and `TASKS-AI-PROCESS.md` have no open, unblocked items, and before `TASKS-FEATURES.md` (see `CLAUDE.md` § Task Tracking).
 
-**Priority order:** § 76 (verify the client data store in the running app) first, since what it finds is filed as bugs, then § 74 (dependency updates), then §67 (`RankingPage` tests), since §30 rewrites that page, then §48 (shared queries split by entity), then the rest of this file in order. § 84 (`openapi.yaml` sync check) is low priority: it comes after § 76, § 30 and § 38 (deployment).
+**Priority order:** § 76 (verify the client data store in the running app) first, since what it finds is filed as bugs, then § 74 (dependency updates), then § 87 (a `Text` component), before more text styling piles up for it to replace, then §67 (`RankingPage` tests), since §30 rewrites that page, then §48 (shared queries split by entity), then the rest of this file in order. § 84 (`openapi.yaml` sync check) is low priority: it comes after § 76, § 30 and § 38 (deployment).
 
 **§37 (Alpha Readiness)** collects everything needed to deploy an Alpha to friends and family for feedback, cross-referencing sections in all the task files, including §38 (Deployment) and §39 (Alpha access control). Check there for the current shape of that effort rather than re-deriving it from the full section list.
 
@@ -577,6 +577,8 @@ Not in `documentation/DESIGN-TOKENS-BY-COMPONENT.md` — no artboard reference f
 
 ### 24.12 Reconsider `TaskTreeItem`'s row design (`task-tree-item-redesign`)
 
+**Do after:** § 87 (the `Text` component). The row's title and progress text should use `Text` instead of new size tokens.
+
 Added during § 24.7 (`ListRow`): `TaskTreeItem.tsx`'s expandable row (leading chevron, title, trailing inline progress, no selection state) doesn't match `ListRow`'s shape (leading dot, title + stacked meta, selectable) or any other migrated primitive, so it was deliberately left out of that integration rather than force-fit. Since it's the only remaining un-migrated "row" in the task list/tree UI, decide whether it should be redesigned to align with `ListRow` (or a variant of it) or is legitimately a distinct shape (a disclosure row, not a selectable list item) that just needs its own Layer-3 tokens.
 
 - [ ] Compare `TaskTreeItem`'s row against `ListRow` and the artboard and decide: adapt `ListRow` (e.g. generic leading/trailing slots), give `TaskTreeItem` its own small token-driven primitive, or leave it as a pre-migration component like `TaskCard`
@@ -585,6 +587,8 @@ Added during § 24.7 (`ListRow`): `TaskTreeItem.tsx`'s expandable row (leading c
 ---
 
 ### 24.13 Redesign `Select` (`select-redesign`)
+
+**Do after:** § 87 (the `Text` component). `Select` is a control whose option text stays in its own CSS, but it should take its sizes from the type scale § 87 settles, not add new size tokens.
 
 Added after user review of the DROPDOWN/SELECT artboard section. `documentation/DESIGN-TOKENS-BY-COMPONENT.md` § 3.4 already anticipated this and lays out two options that were never turned into a task: (a) keep the native `<select>`, migrate only the closed-field styling onto `--select-*` tokens (cheap, no custom open-menu — the doc's own "correct choice for now"); (b) replace it with a fully custom listbox matching the artboard's open state exactly (18px radius menu, 40px rows, `--color-primary-tint` selected row, `--shadow-md`) — real cost: keyboard handling, focus trapping, positioning.
 
@@ -902,4 +906,18 @@ The goal is a decision that defines how every entity, including future ones, is 
 - [ ] Keep `documentation/ARCHITECTURE.md` at its path as the overview: Product Purpose, Current State, Repository Structure, Full-Stack Request Flow, User Flow, Development Workflow, Out of Scope, and the task rules the engine, API and web share (Priority semantics, Deadlines in projects, Task status, Cascading task completion). Add an index of the part pages that maps each section that moved to its new page, so references in archived `tasks/done/` files (which stay unchanged) still lead somewhere
 - [ ] Create `documentation/architecture/engine.md` (Engine Pipeline with its four stages, and Task JSON), `documentation/architecture/api.md` (API Layer and Database) and `documentation/architecture/web.md` (Frontend, and Context theming). Each keeps its entries' decisions, forces, rejected alternatives and superseded entries
 - [ ] Update the live references to moved sections: the root and area `CLAUDE.md` files, `documentation/` (HLDs, LLDs and the other design docs), `guidelines/`, the code comments in `apps/web/src/styles/tokens.css` and `apps/web/src/index.css`, `apps/api/openapi.yaml`, `apps/web/README.md`, and the open items in `tasks/TASKS-*.md` (e.g. § 84 records its decision in § API Layer › Documentation). `grep -rn "ARCHITECTURE.md" --exclude-dir=node_modules --exclude-dir=done .` lists them
-- [ ] Change the rule in root `CLAUDE.md` § Architecture Documentation: a decision goes on the page of the part it belongs to, and on the overview only when it spans parts. Point each area `CLAUDE.md` at its own page. This is a process rule, so record it in `documentation/PROCESS.md` in the same commit, with the alternatives rejected (one big file; one file per decision)
+- [ ] Give the engine pipeline one home: `packages/engine/CLAUDE.md` § Engine pipeline and `ARCHITECTURE.md` § Engine Pipeline both describe the four stages. Keep the description in `architecture/engine.md` and leave the guide what an agent needs while editing the engine, with a pointer to the page. Found by the second harness review
+- [ ] Change the rule in root `CLAUDE.md` § Architecture Documentation: a decision goes on the page of the part it belongs to, and on the overview only when it spans parts. Point each area `CLAUDE.md` at its own page. This is a process rule, so record it in `documentation/PROCESS.md` in the same commit, with the alternatives rejected (one big file; one file per decision). Then trim the user's memory note "Record decisions when settled", which names `documentation/ARCHITECTURE.md` as where decisions go, to the preference alone (record decisions once settled, not mid-discussion). Found by the second harness review
+
+---
+
+## 87. A `Text` component for all text styling (`text-component`)
+
+Text is styled in each component today: 8 shared size roles (`--font-size-*`) and per-component `*-size` tokens in 42 places, plain sizes in 14, and weights as plain values (30) except `--button-weight`. Readability on small screens would mean a media query in every component, and sizes in `px` ignore the text size the user sets on their phone or browser. Agreed with the user at the second harness review: one atomic `Text` component owns size, weight, line height and text color, and feature and entity components use it instead of font tokens. Priority: third in this file (see the priority line), so less text styling accumulates for it to replace; the sections that would add text styling first carry a "Do after § 87" note.
+
+- [ ] Record the inconsistency this section closes: `apps/web/src/styles/DesignTokens.mdx` line 42 says font sizes and weights aren't tokenized, while `apps/web/CLAUDE.md` § Design tokens, step 2, gives each component a size token, and the code follows the guide for sizes and the docs page for weights. Both are left as they are until this section rewrites them
+- [ ] Write the HLD in `documentation/techDesign/text-component/hld.md` and get it approved. It covers: the variants (e.g. `heading`, `title`, `label`, `body`, `meta`, `caption`), each with its size, weight and line height; the tones (e.g. `strong`, `body`, `muted`, `primary`), each mapped to a color role so light and dark mode keep working; an `as` prop for the element; how text adapts to the screen (media queries, mobile first) and, where a component appears at very different widths, to its container (container queries), or fluidly (`clamp()`); moving the scale from `px` to `rem` so the user's text size setting applies; controls whose text the browser paints (`Button`, `TextInput`, `Select`, `Chip`), which keep their size in their own CSS from the same scale, at 16px or more on phones so iOS doesn't zoom on focus; and which components move onto `Text`, in what order
+- [ ] Write the LLD and get it approved
+- [ ] Build `components/Text` with its Layer-3 group and stories (every variant and tone, light and dark, a narrow and a wide viewport), one component at a time per `AGENTS.md`
+- [ ] Move the components onto `Text`, a few per PR, removing their `*-size` tokens and `--button-weight` as they go
+- [ ] Rewrite the rules once it's in use: `apps/web/CLAUDE.md` § Design tokens (step 2 no longer lists a font size; text outside `components/` uses `Text`), `DesignTokens.mdx` line 42, and `documentation/DESIGN-TOKENS-BY-COMPONENT.md` where it gives components font sizes. Record the decision in `ARCHITECTURE.md` with the rejected alternatives (font tokens in every component; no font tokens at all)
