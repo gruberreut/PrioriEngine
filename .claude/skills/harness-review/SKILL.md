@@ -11,7 +11,7 @@ Every agent slip adds a guide (a written rule) or a sensor (a lint rule, test, h
 
 ## 1. Inputs
 
-Read `.claude/skills/harness-review/context-size.md` first. Its last row's date starts the window (if its "After" is `baseline`, no review has run yet: use the last 30 days), and its rows show whether the initial context is shrinking.
+Read `.claude/skills/harness-review/context-size.md` first. The window starts when the review PR named in its last row merged, so the previous review's own PRs aren't counted again (if its "After" is `baseline`, no review has run yet: use the last 30 days). Its rows show whether the initial context is shrinking.
 
 Collect:
 
@@ -19,7 +19,7 @@ Collect:
 - **Area guides:** `apps/web/CLAUDE.md`, `apps/api/CLAUDE.md`, `packages/engine/CLAUDE.md` (loaded only when working in that folder).
 - **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `documentation/PROCESS.md`, `.github/pull_request_template.md`.
 - **Sensors:** `.claude/settings.json` and `.claude/hooks/`, `.github/workflows/`, `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, the `typecheck`/`test`/`lint` scripts in each `package.json`, `.npmrc`, and the GitHub ruleset on `main` (`gh api repos/{owner}/{repo}/rulesets`, then each ruleset by id).
-- **PRs merged in the window:** `gh pr list --state merged --search "merged:>=YYYY-MM-DD" --limit 100 --json number,title,mergedAt,body`.
+- **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last row's "review PR #N".
 
 **Measure the initial context** with `wc -w` on the three always-loaded files. The budget is **1,500 words** for `CLAUDE.md` and `AGENTS.md` together (set in § 83); `MEMORY.md` is reported next to it, and the three together are the initial context.
 
@@ -35,7 +35,7 @@ Run all seven. Every finding needs a file and line range; a finding without a lo
 3. **Rules the agent keeps breaking.** Read the "How AI was used" section of each PR in the window. A correction by the user, or a slip the agent caught, that matches an existing rule is a breach. Recommend a sensor for a rule broken more than once, or once when the breach is costly and a check is cheap. A breach that an existing step already catches before the push (e.g. `/code-review`) is reported, not turned into a new sensor.
 4. **Duplicates and contradictions** between all the guides above, memory included. A rule stated in two places: recommend one home and a pointer from the other. Two statements that disagree: quote both and say which matches the code.
 5. **Project rules in memory.** Memory holds only how the user likes to work with the agent. A memory note that describes this project's code, process or conventions belongs in a repo file, where every tool and every machine sees it and `/code-review` can check against it: recommend moving it (or deleting it, when the repo already says it).
-6. **Stale references.** If a path-check script from § 70 exists, run it. Until then, check by hand, resolving each backticked path relative to the repo root, the naming file's folder and its package before reporting it, and skipping placeholders (`{Name}Page.tsx`, `PascalCase.tsx`), commands and historical names. Check `§ N` references that name a file against where the section is (`grep -n "^## N\.\|^### N " tasks/TASKS-*.md tasks/done/*.md`), and functions, files or patterns a rule names against the code (`grep -rn`).
+6. **Stale references.** If a path-check script from § 70 exists, run it. Until then, check by hand, resolving each backticked path relative to the repo root, the naming file's folder and its package before reporting it (a bare file name such as `contexts.ts` names a file in the folder the rule is about, e.g. `src/routes/`, so look there too), and skipping placeholders (`{Name}Page.tsx`, `PascalCase.tsx`), commands and historical names. Check `§ N` references that name a file against where the section is (`grep -n "^## N\.\|^### N " tasks/TASKS-*.md tasks/done/*.md`), and functions, files or patterns a rule names against the code (`grep -rn`).
 7. **One-off rules.** A rule that names a single incident, PR or commit as its reason, where nothing in the window shows the problem again: recommend dropping it or moving it to `PROCESS.md` as history. Don't recommend dropping a rule only because it hasn't been broken: an unbroken rule may be working.
 
 **Check memory notes against the code, not only the repo's docs.** A note that looks like a duplicate may hold a rule the repo lacks, and a note that looks like a missing rule may be out of date (both happened in the first review).
