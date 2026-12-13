@@ -6,3 +6,4 @@ The words loaded into every session (`wc -w`): the root `CLAUDE.md` + `AGENTS.md
 |---|---|---|---|---|---|
 | 2026-12-12 | baseline | 2,412 | 157 | 419 | 2,988 |
 | 2026-12-12 | review PR #32 | 2,401 | 158 | 244 | 2,803 |
+| 2026-12-13 | review PR #39 | 2,358 | 158 | 191 | 2,707 |
