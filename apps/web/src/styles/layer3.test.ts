@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 
 const stylesDir = fileURLToPath(new URL('.', import.meta.url));
 const srcDir = dirname(stylesDir);
-const componentsDir = join(srcDir, 'components');
 
 const css = readFileSync(join(stylesDir, 'tokens.css'), 'utf-8');
 
@@ -32,7 +31,8 @@ function extractBlock(source: string, selectorPattern: RegExp): string {
 function layer3Groups(): { label: string; dir: string }[] {
   const block = extractBlock(css, /Layer 3: component tokens[\s\S]*?\*\/\s*:root\s*\{/);
   const groups: { label: string; dir: string }[] = [];
-  for (const match of block.matchAll(/\/\*\s*([^—]+?)\s*—\s*components\/(\S+?)\s*\*\//g)) {
+  // A group's heading names its folder under src/: components/, features/ or entity/.
+  for (const match of block.matchAll(/\/\*\s*([^—*]+?)\s*—\s*((?:components|features|entity)\/\S+?)\s*\*\//g)) {
     groups.push({ label: match[1].trim(), dir: match[2].trim() });
   }
   return groups;
@@ -52,16 +52,16 @@ describe('Layer 3 component tokens', () => {
   });
 
   it.each(groups)(
-    'every group has a matching components/$dir directory ($label)',
+    'every group has a matching src/$dir directory ($label)',
     ({ dir }) => {
-      expect(existsSync(join(componentsDir, dir))).toBe(true);
+      expect(existsSync(join(srcDir, dir))).toBe(true);
     }
   );
 
   it.each(groups)(
     "$dir's module CSS references Layer 3 tokens only, not Layer 2 directly ($label)",
     ({ dir }) => {
-      const dirPath = join(componentsDir, dir);
+      const dirPath = join(srcDir, dir);
       if (!existsSync(dirPath)) return; // already caught by the assertion above
       for (const file of moduleCssFiles(dirPath)) {
         const contents = readFileSync(file, 'utf-8');
