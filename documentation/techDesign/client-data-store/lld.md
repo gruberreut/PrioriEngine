@@ -4,6 +4,8 @@ Tracked in `tasks/done/56-tech-client-data-store.md` (§ 56, done); the later mo
 
 High-level design: [`hld.md`](hld.md). General rules for every entity: [`guidelines/STORE_BEST_PRACTICES.md`](../../../guidelines/STORE_BEST_PRACTICES.md). This document is the concrete design, and points to the guide for rules it applies without change. Inside it, § 1–13 are its own sections. Higher numbers (§ 15, § 30, § 31, …) are task-file sections, and the guide's sections are written "guide §N".
 
+**Since § 10.11:** contexts have no `slideIndex`. The server assigns `creationOrder` (an identity column) instead, and the list is sorted by it; the web picks each context's tint from its position in the list (`documentation/ARCHITECTURE.md` § Context theming). Where this document says `slideIndex`, read `creationOrder`: the store handles it the same way (`null` on an optimistic row, sorted last, the server's value wins). The `MAX + 1` formula and its concurrency risk are gone.
+
 ## 1. `apiFetch` and `ApiError`
 
 Every `services/` function calls the API through one helper, so every failure reaches the store in the same shape.

@@ -326,10 +326,10 @@ paths:
     get:
       tags: [contexts]
       summary: List all contexts for the dev user
-      description: Ordered by slideIndex ascending, so callers don't need to re-sort.
+      description: Ordered by creationOrder ascending (creation order), so callers don't need to re-sort.
       responses:
         '200':
-          description: Array of contexts, ordered by slideIndex
+          description: Array of contexts, in creation order
           content:
             application/json:
               schema:
@@ -350,7 +350,7 @@ paths:
         The client may supply the id, so an optimistic row keeps it once
         saved; an existing row is never overwritten. Sending the same id and
         name again is an idempotent retry (200). The name is stored trimmed.
-        slideIndex is assigned server-side — see the Context schema.
+        creationOrder is assigned server-side — see the Context schema.
       requestBody:
         required: true
         content:
@@ -374,7 +374,7 @@ paths:
         '200':
           description: >
             Idempotent retry: this user already has a context with this id and
-            name. Returns it as stored (slideIndex isn't compared).
+            name. Returns it as stored (creationOrder isn't compared).
           content:
             application/json:
               schema:
@@ -416,7 +416,7 @@ paths:
                       id: 5c9d3b1a-1111-2222-3333-444455556666
                       userId: 5c9d3b1a-0000-0000-0000-000000000000
                       name: Deep Work
-                      slideIndex: 2
+                      creationOrder: 3
                       createdAt: '2024-01-01T00:00:00.000Z'
                 idConflict:
                   summary: Id already used
@@ -638,17 +638,17 @@ components:
           format: uuid
         name:
           type: string
-        slideIndex:
+        creationOrder:
           type: integer
-          minimum: 0
-          maximum: 7
+          minimum: 1
           description: >
-            Stable index into the eight --color-slide-* ranking-carousel
-            tints (tokens.css), assigned once at creation from a
-            monotonically increasing per-user counter (never reused, wraps
-            back to 0 past 8 contexts) so a context's background never
-            shifts if other contexts are reordered or removed. See the
-            "Context theming" section of documentation/ARCHITECTURE.md.
+            Assigned by the server on creation from one system-wide sequence
+            that only increases, so sorting a user's contexts by it gives
+            their creation order. Values have gaps (other users' contexts,
+            rejected creates); only the order means anything. The web picks
+            each context's ranking-carousel tint from its position in that
+            order. See the "Context theming" section of
+            documentation/ARCHITECTURE.md.
         createdAt:
           type: string
           format: date-time
@@ -656,7 +656,7 @@ components:
         id: 5c9d3b1a-1111-2222-3333-444455556666
         userId: 5c9d3b1a-0000-0000-0000-000000000000
         name: Learning
-        slideIndex: 0
+        creationOrder: 1
         createdAt: '2024-01-01T00:00:00.000Z'
 
     ContextConflict:

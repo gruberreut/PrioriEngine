@@ -9,7 +9,7 @@ import { useCreateTask, useTasksCreatedSince } from "./tasks";
 import type { ContextItem } from "../types/context";
 import type { CreateTaskPayload } from "../types/task";
 
-const garden: ContextItem = { id: "c-garden", name: "Garden", slideIndex: 0 };
+const garden: ContextItem = { id: "c-garden", name: "Garden", creationOrder: 0 };
 
 const input: Omit<CreateTaskPayload, "id"> = {
   parentId: null,
@@ -107,13 +107,13 @@ describe("useCreateTask", () => {
     await waitFor(() => expect(posted("/api/contexts")).toHaveLength(1));
     expect(posted("/api/tasks")).toEqual([]);
 
-    contextPost.resolve(json(201, { id: contextId, name: "Errands", slideIndex: 1 }));
+    contextPost.resolve(json(201, { id: contextId, name: "Errands", creationOrder: 1 }));
     await waitFor(() => expect(posted("/api/tasks")).toHaveLength(1));
     expect(posted("/api/tasks")[0].contextId).toBe(contextId);
   });
 
   it("is sent to the existing context when its context was merged after name_taken", async () => {
-    const existing: ContextItem = { id: "c-errands", name: "Errands", slideIndex: 1 };
+    const existing: ContextItem = { id: "c-errands", name: "Errands", creationOrder: 1 };
     fetchMock.mockImplementation(async (path: string, init?: RequestInit) => {
       if (init?.method !== "POST") return json(200, [garden]);
       if (path === "/api/contexts") {

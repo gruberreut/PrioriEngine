@@ -3,6 +3,7 @@ import {
   uuid,
   text,
   integer,
+  bigint,
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
@@ -21,7 +22,9 @@ export const contexts = pgTable(
       .notNull()
       .references(() => users.id),
     name: text("name").notNull(),
-    slideIndex: integer("slide_index").notNull(),
+    // System-wide and only ever increasing: sorting a user's contexts by it gives
+    // their creation order, which the web turns into each context's slide tint.
+    creationOrder: bigint("creation_order", { mode: "number" }).generatedAlwaysAsIdentity(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique().on(t.userId, t.name)]

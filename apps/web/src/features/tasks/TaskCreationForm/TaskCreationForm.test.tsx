@@ -5,8 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { TaskCreationForm, type TaskCreationFormProps } from "./TaskCreationForm";
 import type { ContextItem } from "../../../types/context";
 
-const garden: ContextItem = { id: "c-garden", name: "Garden", slideIndex: 0 };
-const work: ContextItem = { id: "c-work", name: "Work", slideIndex: 1 };
+const garden: ContextItem = { id: "c-garden", name: "Garden", creationOrder: 0 };
+const work: ContextItem = { id: "c-work", name: "Work", creationOrder: 1 };
 
 const defaultProps: TaskCreationFormProps = {
   contexts: [garden, work],
@@ -68,7 +68,7 @@ describe("TaskCreationForm", () => {
     });
 
     it("selects a created context and closes the field", async () => {
-      const errands: ContextItem = { id: "c-errands", name: "Errands", slideIndex: null };
+      const errands: ContextItem = { id: "c-errands", name: "Errands", creationOrder: null };
       const onCreateContext = vi.fn(() => ({ status: "created" as const, context: errands }));
       const { rerender } = render(<TaskCreationForm {...defaultProps} onCreateContext={onCreateContext} />);
       await openNewContextField();

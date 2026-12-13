@@ -15,6 +15,20 @@
       "when": 1788616859597,
       "tag": "0001_glamorous_silver_samurai",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797105226965,
+      "tag": "0002_contexts_add_creation_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797105227342,
+      "tag": "0003_contexts_drop_slide_index",
+      "breakpoints": true
     }
   ]
 }

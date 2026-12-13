@@ -20,7 +20,7 @@ const DELETE_CHILDREN_OPTIONS = [
 interface SlideData {
   label: string;
   context: string | undefined;
-  slideIndex: number | undefined;
+  backgroundColor: string;
   state: SlideState;
   result?: RankResultMode;
 }
@@ -38,13 +38,15 @@ const SLIDE_PALETTE = [
   "var(--color-slide-7)",
 ];
 
-// The "All" slide first, then one slide per context.
+// The "All" slide first, then one slide per context. A context's tint comes
+// from its position in the list, which is creation order, so the hues read in
+// the palette's ascending order.
 function buildSlides(contexts: ContextItem[]): SlideData[] {
-  const allSlide: SlideData = { label: "All", context: undefined, slideIndex: undefined, state: "idle" };
-  const contextSlides: SlideData[] = contexts.map((c) => ({
+  const allSlide: SlideData = { label: "All", context: undefined, backgroundColor: SLIDE_PALETTE[0], state: "idle" };
+  const contextSlides: SlideData[] = contexts.map((c, position) => ({
     label: c.name,
     context: c.name,
-    slideIndex: c.slideIndex ?? undefined,
+    backgroundColor: SLIDE_PALETTE[position % SLIDE_PALETTE.length],
     state: "idle",
   }));
   return [allSlide, ...contextSlides];
@@ -67,8 +69,7 @@ export function RankingPage() {
   const slidesRef = useRef<SlideData[]>(slides);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
-  // Contexts come from the store, ordered by slideIndex, so carousel pages
-  // display in the palette's intended ascending hue order. Each slide also
+  // Contexts come from the store in creation order. Each slide also
   // holds its ranking results (until § 30 moves them into the store), so the
   // slides are rebuilt when the context list changes. That's done during
   // render, not in an effect (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes);
@@ -250,7 +251,7 @@ export function RankingPage() {
               label={slide.label}
               state={slide.state}
               result={slide.result}
-              backgroundColor={SLIDE_PALETTE[(slide.slideIndex ?? 0) % SLIDE_PALETTE.length]}
+              backgroundColor={slide.backgroundColor}
               onStartTask={handleStartTask}
               onInProgressAction={handleInProgressAction}
             />

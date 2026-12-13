@@ -24,16 +24,16 @@ export const contextKeys = {
 
 const STABLE_EMPTY_CONTEXTS_WHILE_LOADING: ContextItem[] = [];
 
-// Server order. A context the server hasn't confirmed has no slideIndex yet
+// Server order. A context the server hasn't confirmed has no creationOrder yet
 // and goes last; the sort is stable, so unconfirmed ones keep creation order.
-function sortBySlideIndex(contexts: ContextItem[]): ContextItem[] {
-  return [...contexts].sort((a, b) => (a.slideIndex ?? Infinity) - (b.slideIndex ?? Infinity));
+function sortByCreationOrder(contexts: ContextItem[]): ContextItem[] {
+  return [...contexts].sort((a, b) => (a.creationOrder ?? Infinity) - (b.creationOrder ?? Infinity));
 }
 
 // Adds the row, or replaces the row with the same id, then re-sorts.
 function upsert(contexts: ContextItem[] | undefined, row: ContextItem): ContextItem[] {
   const others = (contexts ?? []).filter((c) => c.id !== row.id);
-  return sortBySlideIndex([...others, row]);
+  return sortByCreationOrder([...others, row]);
 }
 
 // ---- Merge map ----
@@ -61,7 +61,7 @@ function mergeDuplicateContext(queryClient: QueryClient, optimisticId: string, e
     const withoutOptimistic = (prev ?? []).filter((c) => c.id !== optimisticId);
     return withoutOptimistic.some((c) => c.id === existing.id)
       ? withoutOptimistic
-      : sortBySlideIndex([...withoutOptimistic, existing]);
+      : sortByCreationOrder([...withoutOptimistic, existing]);
   });
 }
 
@@ -80,7 +80,7 @@ export function useResolveContextId(): (id: string) => string {
 export function useContexts(): { contexts: ContextItem[]; isLoaded: boolean } {
   const { data } = useQuery({
     queryKey: contextKeys.all,
-    queryFn: async ({ signal }) => sortBySlideIndex(await getContextItems(signal)),
+    queryFn: async ({ signal }) => sortByCreationOrder(await getContextItems(signal)),
     staleTime: Infinity,
     gcTime: Infinity,
   });
@@ -117,9 +117,9 @@ export function useCreateContext(): {
       // Cancel any list fetch in flight first: its response was read before this
       // context existed, and landing after the write below would wipe the new row.
       await queryClient.cancelQueries({ queryKey: contextKeys.all });
-      // No slideIndex until the server assigns it in onSuccess.
+      // No creationOrder until the server assigns it in onSuccess.
       queryClient.setQueryData<ContextItem[]>(contextKeys.all, (prev) =>
-        upsert(prev, { id, name, slideIndex: null }),
+        upsert(prev, { id, name, creationOrder: null }),
       );
     },
     onSuccess: (saved) => {
@@ -158,7 +158,7 @@ export function useCreateContext(): {
 
       const id = crypto.randomUUID();
       mutate({ id, name });
-      return { status: "created", context: { id, name, slideIndex: null } };
+      return { status: "created", context: { id, name, creationOrder: null } };
     },
     [queryClient, mutate],
   );

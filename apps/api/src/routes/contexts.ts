@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { and, asc, eq, max } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
 import { contexts as contextsTable } from "../db/schema.js";
@@ -7,9 +7,6 @@ import { json, readBody } from "../lib/http.js";
 import { isUuid, nonEmptyTrimmed, parseJsonObject } from "../lib/validation.js";
 
 type Db = NodePgDatabase<typeof schema>;
-
-// Matches the number of --color-slide-* tints in tokens.css.
-const SLIDE_PALETTE_SIZE = 8;
 
 type ContextRow = typeof contextsTable.$inferSelect;
 
@@ -42,19 +39,10 @@ async function createContext(
   { id, name }: CreateContextInput
 ): Promise<CreateContextOutcome> {
   return db.transaction(async (tx) => {
-    // Assigned from a monotonically increasing counter, never by reusing
-    // a freed index — see tasks/TASKS-DONE.md §14 for why (keeps hue-wheel order
-    // matching creation order once contexts can be archived, §42).
-    const [{ maxIndex }] = await tx
-      .select({ maxIndex: max(contextsTable.slideIndex) })
-      .from(contextsTable)
-      .where(eq(contextsTable.userId, userId));
-    const slideIndex = ((maxIndex ?? -1) + 1) % SLIDE_PALETTE_SIZE;
-
     // No conflict target: covers both the id primary key and (user_id, name).
     const [created] = await tx
       .insert(contextsTable)
-      .values({ ...(id ? { id } : {}), userId, name, slideIndex })
+      .values({ ...(id ? { id } : {}), userId, name })
       .onConflictDoNothing()
       .returning();
     if (created) return { kind: "created", context: created };
@@ -62,7 +50,6 @@ async function createContext(
     if (id) {
       const [byId] = await tx.select().from(contextsTable).where(eq(contextsTable.id, id));
       if (byId) {
-        // slideIndex isn't compared: the retry gets the row as stored.
         return byId.userId === userId && byId.name === name
           ? { kind: "retry", context: byId }
           : { kind: "id_conflict" };
@@ -93,7 +80,7 @@ export function createContextsHandler(db: Db, devUserId: string) {
           .select()
           .from(contextsTable)
           .where(eq(contextsTable.userId, devUserId))
-          .orderBy(asc(contextsTable.slideIndex));
+          .orderBy(asc(contextsTable.creationOrder));
         json(res, 200, rows);
       } catch {
         json(res, 500, { error: "Database error" });
