@@ -77,3 +77,23 @@ export const Error: StoryObj<typeof ResultsSlide> = {
 export const ContextLabel: StoryObj<typeof ResultsSlide> = {
   args: { ...defaultArgs, label: "Creativity" },
 };
+
+const longListResult: RankResultMode = {
+  ...mockResult,
+  tasks: Array.from({ length: 10 }, (_, i) => ({
+    task: { ...mockResult.tasks[i % 2].task, id: `long-${i}`, title: `Task number ${i + 1}` },
+  })),
+};
+
+// A fixed-height frame stands in for the carousel page: the heading stays in
+// place while the task list scrolls under it.
+export const LongListScrolls: StoryObj<typeof ResultsSlide> = {
+  args: { ...defaultArgs, result: longListResult },
+  decorators: [
+    (Story) => (
+      <div style={{ height: "420px" }}>
+        <Story />
+      </div>
+    ),
+  ],
+};

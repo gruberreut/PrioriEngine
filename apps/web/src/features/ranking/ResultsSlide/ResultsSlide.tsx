@@ -20,18 +20,20 @@ export function ResultsSlide({ label, state, result, backgroundColor, onStartTas
   return (
     <div className={styles.slide} style={backgroundColor ? { backgroundColor } : undefined}>
       <h2 className={styles.heading}>{label}</h2>
-      {(state === "idle" || state === "loading") && (
-        <div className={styles.skeletonList}>
-          {[0, 1, 2].map((i) => (
-            <Card key={i}>
-              <Skeleton width="70%" />
-              <Skeleton width="45%" height="0.75rem" />
-            </Card>
-          ))}
-        </div>
-      )}
-      {state === "error" && <InlineMessage status="error">Failed to load results</InlineMessage>}
-      {state === "loaded" && <ResultsPanel result={result} onStartTask={onStartTask} onInProgressAction={onInProgressAction} />}
+      <div className={styles.content}>
+        {(state === "idle" || state === "loading") && (
+          <div className={styles.skeletonList}>
+            {[0, 1, 2].map((i) => (
+              <Card key={i}>
+                <Skeleton width="70%" />
+                <Skeleton width="45%" height="0.75rem" />
+              </Card>
+            ))}
+          </div>
+        )}
+        {state === "error" && <InlineMessage status="error">Failed to load results</InlineMessage>}
+        {state === "loaded" && <ResultsPanel result={result} onStartTask={onStartTask} onInProgressAction={onInProgressAction} />}
+      </div>
     </div>
   );
 }

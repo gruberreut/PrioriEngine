@@ -1,10 +1,15 @@
+/* Fills the carousel page exactly, so the page itself never scrolls: the
+   heading stays put and only .content scrolls. */
 .slide {
+  display: flex;
+  flex-direction: column;
   padding: var(--space-2);
-  min-height: 100%;
+  height: 100%;
   box-sizing: border-box;
 }
 
 .heading {
+  flex: none;
   margin: 0 0 var(--space-3);
   padding-left: var(--space-4);
   font-size: 1.25rem;
@@ -26,4 +31,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
