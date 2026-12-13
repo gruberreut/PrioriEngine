@@ -7,8 +7,8 @@ import { createQueryClient } from "./core/queryClient";
 import { contextKeys, resolveContextId, useContexts, useCreateContext, useResolveContextId } from "./contexts";
 import type { ContextItem } from "../types/context";
 
-const garden: ContextItem = { id: "c-garden", name: "Garden", slideIndex: 0 };
-const work: ContextItem = { id: "c-work", name: "Work", slideIndex: 1 };
+const garden: ContextItem = { id: "c-garden", name: "Garden", creationOrder: 0 };
+const work: ContextItem = { id: "c-work", name: "Work", creationOrder: 1 };
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -67,7 +67,7 @@ afterEach(() => {
 });
 
 describe("useContexts", () => {
-  it("is not loaded until the list arrives, then returns it sorted by slideIndex", async () => {
+  it("is not loaded until the list arrives, then returns it sorted by creationOrder", async () => {
     const { result } = renderHook(() => useContexts(), { wrapper });
 
     expect(result.current).toEqual({ contexts: [], isLoaded: false });
@@ -84,7 +84,7 @@ describe("useContexts", () => {
 });
 
 describe("useCreateContext", () => {
-  it("adds the context to the end of the list at once, with a client id and no slideIndex yet", async () => {
+  it("adds the context to the end of the list at once, with a client id and no creationOrder yet", async () => {
     const { result } = await renderLoaded();
 
     let outcome!: ReturnType<typeof result.current.create.createContext>;
@@ -94,12 +94,12 @@ describe("useCreateContext", () => {
 
     expect(outcome.status).toBe("created");
     const created = outcome.status === "created" ? outcome.context : undefined;
-    expect(created).toMatchObject({ name: "Errands", slideIndex: null });
+    expect(created).toMatchObject({ name: "Errands", creationOrder: null });
     await waitFor(() => expect(result.current.list.contexts).toEqual([garden, work, created]));
     expect(postedBodies()).toEqual([{ id: created?.id, name: "Errands" }]);
   });
 
-  it("keeps the server's slideIndex once the create succeeds", async () => {
+  it("keeps the server's creationOrder once the create succeeds", async () => {
     const post = deferred();
     fetchMock.mockImplementation(async (_path: string, init?: RequestInit) =>
       init?.method === "POST" ? post.promise : json(200, [garden, work]),
@@ -112,10 +112,10 @@ describe("useCreateContext", () => {
       if (outcome.status === "created") id = outcome.context.id;
     });
     await waitFor(() => expect(result.current.create.isSending).toBe(true));
-    post.resolve(json(201, { id, name: "Errands", slideIndex: 5, userId: "u1" }));
+    post.resolve(json(201, { id, name: "Errands", creationOrder: 5, userId: "u1" }));
 
     await waitFor(() => expect(result.current.create.isSending).toBe(false));
-    expect(result.current.list.contexts).toEqual([garden, work, { id, name: "Errands", slideIndex: 5 }]);
+    expect(result.current.list.contexts).toEqual([garden, work, { id, name: "Errands", creationOrder: 5 }]);
   });
 
   it("puts the row back if a refetch removed it while the create was pending", async () => {
@@ -132,10 +132,10 @@ describe("useCreateContext", () => {
     });
     await waitFor(() => expect(result.current.list.contexts).toHaveLength(3));
     act(() => client.setQueryData(contextKeys.all, [garden, work]));
-    post.resolve(json(201, { id, name: "Errands", slideIndex: 2 }));
+    post.resolve(json(201, { id, name: "Errands", creationOrder: 2 }));
 
     await waitFor(() => expect(result.current.list.contexts).toHaveLength(3));
-    expect(result.current.list.contexts[2]).toEqual({ id, name: "Errands", slideIndex: 2 });
+    expect(result.current.list.contexts[2]).toEqual({ id, name: "Errands", creationOrder: 2 });
   });
 
   it("returns the existing context for a name already in the list, and sends nothing", async () => {
@@ -188,7 +188,7 @@ describe("useCreateContext", () => {
   });
 
   describe("when the server says the name is taken", () => {
-    const existing: ContextItem = { id: "c-errands", name: "Errands", slideIndex: 3 };
+    const existing: ContextItem = { id: "c-errands", name: "Errands", creationOrder: 3 };
 
     beforeEach(() => {
       fetchMock.mockImplementation(async (_path: string, init?: RequestInit) =>
@@ -278,7 +278,7 @@ describe("useCreateContext", () => {
       posts++;
       if (posts === 1) throw new TypeError("Failed to fetch");
       const { id, name } = JSON.parse(init.body as string);
-      return json(201, { id, name, slideIndex: 2 });
+      return json(201, { id, name, creationOrder: 2 });
     });
     const { result } = await renderLoaded();
 
@@ -348,7 +348,7 @@ describe("useCreateContext", () => {
     await waitFor(() => expect(result.current.list.contexts).toHaveLength(4));
     expect(postedBodies()).toHaveLength(1);
 
-    posts[0].resolve(json(201, { id: firstId, name: "Errands", slideIndex: 2 }));
+    posts[0].resolve(json(201, { id: firstId, name: "Errands", creationOrder: 2 }));
     await waitFor(() => expect(posts).toHaveLength(2));
     expect((postedBodies()[1] as { name: string }).name).toBe("Reading");
   });

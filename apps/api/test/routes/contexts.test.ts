@@ -31,24 +31,24 @@ function userContexts(userId: string) {
 }
 
 describe("GET /api/contexts", () => {
-  it("returns context rows ordered by slideIndex", async () => {
+  it("returns contexts in creation order, not by name", async () => {
     const user = await seedUser();
-    await seedContext(user.id, "Sage", 2);
-    await seedContext(user.id, "Sand", 0);
-    await seedContext(user.id, "Olive", 1);
+    await seedContext(user.id, "Sage");
+    await seedContext(user.id, "Sand");
+    await seedContext(user.id, "Olive");
 
     const handler = createContextsHandler(db, user.id);
     const res = await handle(handler, "GET", "/api/contexts");
 
     expect(res.statusCode).toBe(200);
-    const body = res.body() as { name: string; slideIndex: number }[];
-    expect(body.map((c) => c.name)).toEqual(["Sand", "Olive", "Sage"]);
+    const body = res.body() as { name: string }[];
+    expect(body.map((c) => c.name)).toEqual(["Sage", "Sand", "Olive"]);
   });
 
   it("does not return contexts belonging to another user", async () => {
     const user = await seedUser();
     const other = await seedUser();
-    await seedContext(other.id, "Other user context", 0);
+    await seedContext(other.id, "Other user context");
 
     const handler = createContextsHandler(db, user.id);
     const res = await handle(handler, "GET", "/api/contexts");
@@ -59,69 +59,27 @@ describe("GET /api/contexts", () => {
 });
 
 describe("POST /api/contexts", () => {
-  it("assigns slideIndex 0 to a user's first context", async () => {
+  it("gives each new context a higher creationOrder than the ones created before it", async () => {
     const user = await seedUser();
+    const other = await seedUser();
     const handler = createContextsHandler(db, user.id);
-    const res = await handle(handler, "POST", "/api/contexts", JSON.stringify({ name: "Home" }));
+    const otherHandler = createContextsHandler(db, other.id);
 
-    expect(res.statusCode).toBe(201);
-    const body = res.body() as { name: string; slideIndex: number };
-    expect(body.name).toBe("Home");
-    expect(body.slideIndex).toBe(0);
+    const first = await post(handler, { name: "Home" });
+    await post(otherHandler, { name: "Other user's context" });
+    const second = await post(handler, { name: "Garden" });
+
+    expect(first.statusCode).toBe(201);
+    expect(second.statusCode).toBe(201);
+    const firstOrder = (first.body() as { creationOrder: number }).creationOrder;
+    const secondOrder = (second.body() as { creationOrder: number }).creationOrder;
+    expect(secondOrder).toBeGreaterThan(firstOrder);
   });
 
-  it("assigns each subsequent context the next slideIndex", async () => {
-    const user = await seedUser();
-    await seedContext(user.id, "Existing", 0);
-
-    const handler = createContextsHandler(db, user.id);
-    const res = await handle(handler, "POST", "/api/contexts", JSON.stringify({ name: "Home" }));
-
-    expect(res.statusCode).toBe(201);
-    expect((res.body() as { slideIndex: number }).slideIndex).toBe(1);
-  });
-
-  it("wraps slideIndex back to 0 after 8 contexts, without reusing a freed index", async () => {
-    const user = await seedUser();
-    for (let i = 0; i < 8; i++) {
-      await seedContext(user.id, `Context ${i}`, i);
-    }
-
-    const handler = createContextsHandler(db, user.id);
-    const res = await handle(handler, "POST", "/api/contexts", JSON.stringify({ name: "Ninth" }));
-
-    expect(res.statusCode).toBe(201);
-    expect((res.body() as { slideIndex: number }).slideIndex).toBe(0);
-  });
-
-  it("does not reuse a freed slideIndex left by an earlier (now-missing) context", async () => {
-    const user = await seedUser();
-    // Simulates a gap: contexts 0 and 2 exist, 1 does not (e.g. removed).
-    await seedContext(user.id, "First", 0);
-    await seedContext(user.id, "Third", 2);
-
-    const handler = createContextsHandler(db, user.id);
-    const res = await handle(handler, "POST", "/api/contexts", JSON.stringify({ name: "Fourth" }));
-
-    expect(res.statusCode).toBe(201);
-    expect((res.body() as { slideIndex: number }).slideIndex).toBe(3);
-  });
-
-  it("gives each user an independent slideIndex counter", async () => {
-    const userA = await seedUser();
-    const userB = await seedUser();
-    await seedContext(userA.id, "A's context", 0);
-
-    const handler = createContextsHandler(db, userB.id);
-    const res = await handle(handler, "POST", "/api/contexts", JSON.stringify({ name: "B's context" }));
-
-    expect(res.statusCode).toBe(201);
-    expect((res.body() as { slideIndex: number }).slideIndex).toBe(0);
-  });
 
   it("returns 409 name_taken with the existing row when the name is taken", async () => {
     const user = await seedUser();
-    const existing = await seedContext(user.id, "Work", 0);
+    const existing = await seedContext(user.id, "Work");
 
     const handler = createContextsHandler(db, user.id);
     const res = await post(handler, { id: randomUUID(), name: "Work" });
@@ -135,7 +93,7 @@ describe("POST /api/contexts", () => {
 
   it("returns 409 name_taken when no id is sent", async () => {
     const user = await seedUser();
-    await seedContext(user.id, "Work", 0);
+    await seedContext(user.id, "Work");
 
     const handler = createContextsHandler(db, user.id);
     const res = await post(handler, { name: "Work" });
@@ -146,7 +104,7 @@ describe("POST /api/contexts", () => {
 
   it("detects a taken name after trimming", async () => {
     const user = await seedUser();
-    await seedContext(user.id, "Work", 0);
+    await seedContext(user.id, "Work");
 
     const handler = createContextsHandler(db, user.id);
     const res = await post(handler, { name: "  Work " });
@@ -209,7 +167,7 @@ describe("POST /api/contexts — client-supplied id", () => {
   it("returns 409 id_conflict for another user's id, revealing nothing about that row", async () => {
     const user = await seedUser();
     const other = await seedUser();
-    const otherContext = await seedContext(other.id, "Private", 0);
+    const otherContext = await seedContext(other.id, "Private");
 
     const handler = createContextsHandler(db, user.id);
     const res = await post(handler, { id: otherContext.id, name: "Private" });

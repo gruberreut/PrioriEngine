@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { isContextNameTaken } from "./contexts";
 
 const contexts = [
-  { id: "a", name: "Garden", slideIndex: 0 },
-  { id: "b", name: "Work", slideIndex: 1 },
+  { id: "a", name: "Garden", creationOrder: 0 },
+  { id: "b", name: "Work", creationOrder: 1 },
 ];
 
 describe("isContextNameTaken", () => {

@@ -6,10 +6,10 @@ import { isContextNameTaken } from "../../../domain/contexts";
 import type { ContextItem } from "../../../types/context";
 
 const existingContexts: ContextItem[] = [
-  { id: "ctx-1", name: "Learning", slideIndex: 0 },
-  { id: "ctx-2", name: "Creativity", slideIndex: 1 },
-  { id: "ctx-3", name: "Projects", slideIndex: 2 },
-  { id: "ctx-4", name: "Physical", slideIndex: 3 },
+  { id: "ctx-1", name: "Learning", creationOrder: 0 },
+  { id: "ctx-2", name: "Creativity", creationOrder: 1 },
+  { id: "ctx-3", name: "Projects", creationOrder: 2 },
+  { id: "ctx-4", name: "Physical", creationOrder: 3 },
 ];
 
 const defaultArgs = {
@@ -32,7 +32,7 @@ const render: Story["render"] = (args) => {
         args.onCreateContext(name);
         const existing = isContextNameTaken(name, contexts);
         if (existing) return { status: "duplicate", existing };
-        const context: ContextItem = { id: `ctx-${crypto.randomUUID()}`, name: name.trim(), slideIndex: null };
+        const context: ContextItem = { id: `ctx-${crypto.randomUUID()}`, name: name.trim(), creationOrder: null };
         updateArgs({ contexts: [...contexts, context] });
         return { status: "created", context };
       }}

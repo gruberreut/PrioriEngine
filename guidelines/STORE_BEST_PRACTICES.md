@@ -56,7 +56,7 @@ Write down when the entity's data is stale and what the user sees then. The rule
 - **Optimistic changes are written to the cache with `setQueryData`,** so every page sees them.
 - **`onMutate` starts with `await cancelQueries(...)`** for the keys it changes, so an older response can't overwrite the optimistic change.
 - **Updaters are immutable:** return new objects and arrays, never change the old ones.
-- **Reconcile server-assigned fields** (e.g. `slideIndex`) from the response in `onSuccess`. The server's value wins. The reconcile is an upsert by id, so a row that a refetch removed while the mutation was pending comes back.
+- **Reconcile server-assigned fields** (e.g. `creationOrder`) from the response in `onSuccess`. The server's value wins. The reconcile is an upsert by id, so a row that a refetch removed while the mutation was pending comes back.
 - **Invalidate only what the change affects.** Each mutation has an entry in the entity's invalidation table: what it updates optimistically and what it invalidates once it settles.
 - **The invalidation table is documented next to the code it describes.** For a small entity, that's one comment table at the top of its `data/<entity>.ts` module. For a larger entity, document each part next to the part of the module it belongs to (e.g. next to each mutation hook or key group) instead of one big table at the top.
 - **Invalidate after the last pending mutation of the entity settles.** The entity's mutations share a `mutationKey`, and `onSettled` invalidates only when `isMutating({ mutationKey }) === 1`. Mutations still run in parallel, except creates in a shared scope (below).
@@ -74,7 +74,7 @@ The form checks as the user types, the store checks before sending, and the serv
 - Accept a client-generated id, and validate it (a UUID, otherwise 400). Validate required fields too (400).
 - Check that every id the request references (e.g. `contextId`, `parentId`) belongs to the user.
 - Never overwrite an existing row. An id that belongs to another user gets a 409 with a generic message that reveals nothing about that row.
-- A new row returns 201. A retry with the same id and the same data returns the existing row with 200, and the client treats both as success. Server-assigned fields (e.g. `slideIndex`) aren't part of "the same data".
+- A new row returns 201. A retry with the same id and the same data returns the existing row with 200, and the client treats both as success. Server-assigned fields (e.g. `creationOrder`) aren't part of "the same data".
 - Any other conflict returns 409 with a machine-readable `code`.
 
 ## 9. Errors

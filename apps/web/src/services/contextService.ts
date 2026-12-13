@@ -8,7 +8,7 @@ export type ContextRow = ContextItem & { [field: string]: unknown };
 // Keeps only ContextItem's fields, so every row in the cache has the same shape
 // whether it came from the list, a create or a name_taken body.
 export function toContextItem(row: ContextRow): ContextItem {
-  return { id: row.id, name: row.name, slideIndex: row.slideIndex };
+  return { id: row.id, name: row.name, creationOrder: row.creationOrder };
 }
 
 export async function getContexts(signal?: AbortSignal): Promise<string[]> {

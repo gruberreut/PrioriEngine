@@ -1,9 +1,9 @@
 export interface ContextItem {
   id: string;
   name: string;
-  // Assigned by the server. null only on a context the client just created
-  // and the server hasn't confirmed yet: the client doesn't predict it.
-  slideIndex: number | null;
+  // Assigned by the server; sorting by it gives creation order. null only on a
+  // context the client just created and the server hasn't confirmed yet.
+  creationOrder: number | null;
 }
 
 // What happened to a context create (documentation/techDesign/client-data-store/lld.md § 6).
