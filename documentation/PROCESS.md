@@ -81,6 +81,10 @@ Coding conventions for components (presentational vs page/container, props in an
 **The Known Bugs file always exists, and is read first.** `tasks/TASKS-BUGS.md` and its `## 10. Known Bugs` header stay even with no open bugs. Individual fixed bugs still move to `tasks/TASKS-DONE.md` § 10. Rule: `CLAUDE.md` § Task Tracking. Before the split, this was a section of `TASKS.md` that was never archived, with the bugs-first priority stated at the top of that file.
 - **Why:** bugs are fixed early so they don't compound, which makes them high priority. The file is the standing place new bugs are filed, so it has to exist and be findable even when empty.
 
+**New section and bug numbers come from a script that counts open PRs too.** `scripts/next-task-number.sh section` or `bug` prints the next free number, counting the working tree and every remote branch. Rule: `CLAUDE.md` § Task Tracking. Added by the second harness review.
+- **Why:** the rule was an `awk` command for sections and prose for bugs, and both only saw the current branch. With two PRs open at once, the next number on `main` can already be taken on the other PR's branch, and a number used twice is costly to untangle after a merge. In one session the agent gave a bug a number already taken on `main` (§ 10.12) and had to check an open PR's branch by hand to avoid reusing § 85.
+- **Rejected:** a check at push or in CI that fails on a duplicate. The duplicate would be found only after the work was written around the number. Also rejected: keeping the `awk` command and adding "check open PRs" to the prose, which still depends on remembering.
+
 ---
 
 ## Branch and PR workflow
