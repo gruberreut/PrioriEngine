@@ -9,6 +9,7 @@ import { updateTask, snoozeTask, deleteTask } from "../../../services/taskServic
 import { ConfirmDialog } from "../../../components/ConfirmDialog/ConfirmDialog";
 import type { Task } from "../../../types/task";
 import type { RankResultMode } from "../ResultsPanel/ResultsPanel";
+import { getGreeting } from "./getGreeting";
 import styles from "./RankingPage.module.css";
 import type { ContextItem } from "../../../types/context";
 
@@ -42,7 +43,7 @@ const SLIDE_PALETTE = [
 // from its position in the list, which is creation order, so the hues read in
 // the palette's ascending order.
 function buildSlides(contexts: ContextItem[]): SlideData[] {
-  const allSlide: SlideData = { label: "All", context: undefined, backgroundColor: SLIDE_PALETTE[0], state: "idle" };
+  const allSlide: SlideData = { label: "All", context: undefined, backgroundColor: "var(--color-slide-all)", state: "idle" };
   const contextSlides: SlideData[] = contexts.map((c, position) => ({
     label: c.name,
     context: c.name,
@@ -224,15 +225,18 @@ export function RankingPage() {
 
   return (
     <div className={styles.page}>
-      <ParamsBar
-        visible={visibleIndex > 0}
-        location={params.location}
-        availableTime={params.availableTime}
-        energy={params.energy}
-        onLocationChange={(location) => handleParamsChange({ ...paramsRef.current, location })}
-        onAvailableTimeChange={(availableTime) => handleParamsChange({ ...paramsRef.current, availableTime })}
-        onEnergyChange={(energy) => handleParamsChange({ ...paramsRef.current, energy })}
-      />
+      <div className={styles.topArea}>
+        <h1 className={`${styles.greeting} ${visibleIndex > 0 ? styles.greetingHidden : ""}`}>{getGreeting()}</h1>
+        <ParamsBar
+          visible={visibleIndex > 0}
+          location={params.location}
+          availableTime={params.availableTime}
+          energy={params.energy}
+          onLocationChange={(location) => handleParamsChange({ ...paramsRef.current, location })}
+          onAvailableTimeChange={(availableTime) => handleParamsChange({ ...paramsRef.current, availableTime })}
+          onEnergyChange={(energy) => handleParamsChange({ ...paramsRef.current, energy })}
+        />
+      </div>
       <div className={styles.carouselWrapper}>
         <Carousel
           activeIndex={activeIndex}
@@ -242,7 +246,7 @@ export function RankingPage() {
           showDots
           swipeHint
         >
-          <div className={styles.paramsSlide} style={{ backgroundColor: "var(--color-slide-params)" }}>
+          <div className={styles.paramsSlide}>
             <ParamsForm onParamsChange={handleParamsChange} />
           </div>
           {slides.map((slide) => (

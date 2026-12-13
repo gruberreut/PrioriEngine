@@ -60,7 +60,7 @@ export const SelectedRow = () => (
 );
 
 export const SlideRow = () => {
-  const slides = ['--color-slide-params', '--color-slide-0', '--color-slide-1', '--color-slide-2', '--color-slide-3', '--color-slide-4', '--color-slide-5', '--color-slide-6', '--color-slide-7'];
+  const slides = ['--color-slide-params', '--color-slide-all', '--color-slide-0', '--color-slide-1', '--color-slide-2', '--color-slide-3', '--color-slide-4', '--color-slide-5', '--color-slide-6', '--color-slide-7'];
   return (
     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
       {slides.map((token) => (
@@ -131,7 +131,7 @@ Success and error are deliberately the only other saturated colors on screen —
 
 ## Slide Tints
 
-Eight steps of the warm ground at very low chroma — enough to tell slides apart at a glance without competing with the accent.
+Eight steps of the warm ground at very low chroma — enough to tell slides apart at a glance without competing with the accent. One per context, in creation order. The parameters page and "All" aren't contexts, so they stay untinted, on the page background.
 
 <SlideRow />
 
