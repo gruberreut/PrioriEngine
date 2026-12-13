@@ -56,7 +56,7 @@ Dependencies between the files are fine in any direction (a feature blocked by a
 
 **Design docs: HLD, then LLD, then implementation.** Design docs live in `documentation/techDesign/<topic>/`, as `hld.md` (high-level design: decisions, flow, and which components, endpoints and tables are reused, extended or added) and `lld.md` (low-level design: implementation details such as API signatures, data objects, DB table structures and UI components). A new design doc gets a section in `tasks/TASKS-AI-PROCESS.md`, `tasks/TASKS-TECH.md` or `tasks/TASKS-FEATURES.md` in the same change; the section links to the doc, and the doc names its section (file and number) near the top, so each can be found from the other. When a task attached to an HLD is started, the first step is to write its LLD and get it approved. Implementation starts only after that approval.
 
-**Pushing without a task-file change.** A `git push` hook (`.claude/hooks/check-tasks.sh`) blocks pushes whose outgoing commits don't touch `tasks/TASKS-BUGS.md`, `tasks/TASKS-AI-PROCESS.md`, `tasks/TASKS-TECH.md` or `tasks/TASKS-FEATURES.md`. When a change genuinely has nothing to track, add a line `Tasks: none — <reason>` to one of the commit messages.
+**Push hook.** `.claude/hooks/check-tasks.sh` blocks a push whose commits change no task file; its message gives the opt-out for a change with nothing to track.
 
 Why: see `documentation/PROCESS.md` § Task tracking, § Hooks and § Documentation.
 
