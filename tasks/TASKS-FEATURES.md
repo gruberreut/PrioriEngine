@@ -68,8 +68,6 @@ Deferred. Will cover: Dexie.js in `apps/web`; local IndexedDB schema mirroring t
 
 ## 18. App design review (`design-review`)
 
-**Do after:** § 87 in `TASKS-TECH.md` (the `Text` component), so the review sees the app's text styled in one place.
-
 A broader visual/UX pass across the app. Not scoped yet — needs a walkthrough of current screens to produce a concrete list of issues before any implementation begins.
 
 - [ ] Walk through all screens (Rank, Tasks, Task Detail, Task Creation) and note visual/UX inconsistencies
@@ -292,8 +290,6 @@ Not scoped yet beyond the rules above — this task starts with UX definition, t
 
 ## 43. Default font: Rubik (`font-rubik`)
 
-**Do after:** § 87 in `TASKS-TECH.md` (the `Text` component). This section's check of line heights, truncation and label widths across every component is done once, after `Text` sets line heights per variant, instead of twice.
-
 Switch the app's default typeface (`--font-sans` in `tokens.css`, currently `system-ui, 'Segoe UI', Roboto, sans-serif`) to Rubik. Rubik must render correctly for the same language set §33 already commits to — major European languages plus Hebrew — so glyph coverage (Latin Extended + Hebrew) is a hard requirement, not just a look-and-feel swap.
 
 **Relationship to §33:** this is the font/typeface decision; §33 (Localization support) is the separate string-translation/i18n-library/RTL-layout effort. Rubik natively supports Hebrew (it's a Google Font published in both Latin and Hebrew variants), which makes it a reasonable pick ahead of §33's RTL work landing, but this task can proceed independently of §33's timeline.
@@ -325,8 +321,6 @@ Once a Settings page exists (§23) and localization is implemented (§33), give 
 ---
 
 ## 47. `TaskCard` design review (`taskcard-design-review`)
-
-**Do after:** § 87 in `TASKS-TECH.md` (the `Text` component). `TaskCard`'s text should use `Text` instead of a token group with its own sizes.
 
 `TaskCard` predates both the design-token migration and the `Card` primitive (§24) — it still reads `--color-*`/`--radius-*` Layer-2 roles directly rather than through its own Layer-3 group, and whether it should eventually move onto `Card` or stay a separate, pre-migration component was left as an open question when `Card` was built. Also folds in two display issues already filed under Open Issues, since a design review is exactly where they'd get resolved:
 - The context badge is redundant when a card is already shown on a context-specific carousel slide (e.g. "Learning") — it should only appear on the "All" slide.
@@ -485,8 +479,6 @@ While viewing a ranking slide, tapping the FAB opens task creation pre-filled fr
 
 ## 81. Show when a suggested task isn't the length the user chose (`duration-match-indicator`)
 
-**Do after:** § 87 in `TASKS-TECH.md` (the `Text` component): the marker's text should use `Text`.
-
 Split from bug § 10.9 (`done/10.9-bug-ranking-duration-groups.md`) at the user's request. When there aren't enough tasks of exactly the chosen length, the ranking pads its results with shorter, then longer, tasks. Each result already says which group it's in; the user should be able to see it, so they know a task is a different length than they asked for.
 
 **Was blocked by:** § 10.9 (fixed, `done/10.9-bug-ranking-duration-groups.md`): each result's score breakdown carries `durationMatch` (`exact`, `shorter`, `longer`). The explain view's `ScoreBreakdown` already shows it as text; this section is the marker on the task card itself.
@@ -498,8 +490,6 @@ Split from bug § 10.9 (`done/10.9-bug-ranking-duration-groups.md`) at the user'
 ---
 
 ## 82. Draw attention to priority-1 tasks in the ranking (`priority-one-highlight`)
-
-**Do after:** § 87 in `TASKS-TECH.md` (the `Text` component): the highlight's text should use `Text`.
 
 Came up while fixing bug § 10.9 (`done/10.9-bug-ranking-duration-groups.md`). Priority 1 means a hard due date. Since § 10.9, priority-1 tasks follow the duration groups like any other task (`documentation/ARCHITECTURE.md` § Stage 3 — Ranker), so one isn't guaranteed a place in the results; when it is shown, the user should notice it among the others.
 

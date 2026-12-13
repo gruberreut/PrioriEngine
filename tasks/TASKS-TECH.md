@@ -577,8 +577,6 @@ Not in `documentation/DESIGN-TOKENS-BY-COMPONENT.md` — no artboard reference f
 
 ### 24.12 Reconsider `TaskTreeItem`'s row design (`task-tree-item-redesign`)
 
-**Do after:** § 87 (the `Text` component). The row's title and progress text should use `Text` instead of new size tokens.
-
 Added during § 24.7 (`ListRow`): `TaskTreeItem.tsx`'s expandable row (leading chevron, title, trailing inline progress, no selection state) doesn't match `ListRow`'s shape (leading dot, title + stacked meta, selectable) or any other migrated primitive, so it was deliberately left out of that integration rather than force-fit. Since it's the only remaining un-migrated "row" in the task list/tree UI, decide whether it should be redesigned to align with `ListRow` (or a variant of it) or is legitimately a distinct shape (a disclosure row, not a selectable list item) that just needs its own Layer-3 tokens.
 
 - [ ] Compare `TaskTreeItem`'s row against `ListRow` and the artboard and decide: adapt `ListRow` (e.g. generic leading/trailing slots), give `TaskTreeItem` its own small token-driven primitive, or leave it as a pre-migration component like `TaskCard`
@@ -587,8 +585,6 @@ Added during § 24.7 (`ListRow`): `TaskTreeItem.tsx`'s expandable row (leading c
 ---
 
 ### 24.13 Redesign `Select` (`select-redesign`)
-
-**Do after:** § 87 (the `Text` component). `Select` is a control whose option text stays in its own CSS, but it should take its sizes from the type scale § 87 settles, not add new size tokens.
 
 Added after user review of the DROPDOWN/SELECT artboard section. `documentation/DESIGN-TOKENS-BY-COMPONENT.md` § 3.4 already anticipated this and lays out two options that were never turned into a task: (a) keep the native `<select>`, migrate only the closed-field styling onto `--select-*` tokens (cheap, no custom open-menu — the doc's own "correct choice for now"); (b) replace it with a fully custom listbox matching the artboard's open state exactly (18px radius menu, 40px rows, `--color-primary-tint` selected row, `--shadow-md`) — real cost: keyboard handling, focus trapping, positioning.
 
@@ -913,7 +909,7 @@ The goal is a decision that defines how every entity, including future ones, is 
 
 ## 87. A `Text` component for all text styling (`text-component`)
 
-Text is styled in each component today: 8 shared size roles (`--font-size-*`) and per-component `*-size` tokens in 42 places, plain sizes in 14, and weights as plain values (30) except `--button-weight`. Readability on small screens would mean a media query in every component, and sizes in `px` ignore the text size the user sets on their phone or browser. Agreed with the user at the second harness review: one atomic `Text` component owns size, weight, line height and text color, and feature and entity components use it instead of font tokens. Priority: third in this file (see the priority line), so less text styling accumulates for it to replace; the sections that would add text styling first carry a "Do after § 87" note.
+Text is styled in each component today: 8 shared size roles (`--font-size-*`) and per-component `*-size` tokens in 42 places, plain sizes in 14, and weights as plain values (30) except `--button-weight`. Readability on small screens would mean a media query in every component, and sizes in `px` ignore the text size the user sets on their phone or browser. Agreed with the user at the second harness review: one atomic `Text` component owns size, weight, line height and text color, and feature and entity components use it instead of font tokens. Priority: third in this file (see the priority line), so less text styling accumulates for it to replace. § 43 in `TASKS-FEATURES.md` (Rubik as the default font) checks line heights and truncation across every component, so it's best done after this section sets line heights per variant, to do that check once.
 
 - [ ] Record the inconsistency this section closes: `apps/web/src/styles/DesignTokens.mdx` line 42 says font sizes and weights aren't tokenized, while `apps/web/CLAUDE.md` § Design tokens, step 2, gives each component a size token, and the code follows the guide for sizes and the docs page for weights. Both are left as they are until this section rewrites them
 - [ ] Write the HLD in `documentation/techDesign/text-component/hld.md` and get it approved. It covers: the variants (e.g. `heading`, `title`, `label`, `body`, `meta`, `caption`), each with its size, weight and line height; the tones (e.g. `strong`, `body`, `muted`, `primary`), each mapped to a color role so light and dark mode keep working; an `as` prop for the element; how text adapts to the screen (media queries, mobile first) and, where a component appears at very different widths, to its container (container queries), or fluidly (`clamp()`); moving the scale from `px` to `rem` so the user's text size setting applies; controls whose text the browser paints (`Button`, `TextInput`, `Select`, `Chip`), which keep their size in their own CSS from the same scale, at 16px or more on phones so iOS doesn't zoom on focus; and which components move onto `Text`, in what order
