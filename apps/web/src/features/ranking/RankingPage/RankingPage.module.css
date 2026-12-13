@@ -6,13 +6,44 @@
   flex-direction: column;
 }
 
+/* The greeting and the ParamsBar share one cell and cross-fade: the greeting
+   shows on the params slide, the bar on every results slide. */
+.topArea {
+  display: grid;
+}
+
+.topArea > * {
+  grid-area: 1 / 1;
+}
+
+.greeting {
+  align-self: center;
+  margin: 0;
+  padding: 0 var(--space-4);
+  font-size: var(--ranking-page-greeting-size);
+  font-weight: 700;
+  color: var(--ranking-page-greeting-fg);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--motion-medium) var(--motion-ease);
+}
+
+/* Same fade-then-hide timing as ParamsBar's .hidden. */
+.greetingHidden {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-medium) var(--motion-ease),
+              visibility 0s linear var(--motion-medium);
+}
+
 .carouselWrapper {
   flex: 1;
   min-height: 0;
 }
 
 .paramsSlide {
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  background-color: var(--ranking-page-params-bg);
   min-height: 100%;
   box-sizing: border-box;
 }

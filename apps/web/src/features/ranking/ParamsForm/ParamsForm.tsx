@@ -4,7 +4,6 @@ import { Card } from "../../../components/Card/Card";
 import { EnergyPicker } from "../EnergyPicker/EnergyPicker";
 import { LocationPicker } from "../LocationPicker/LocationPicker";
 import { DurationPicker } from "../../tasks/DurationPicker/DurationPicker";
-import { getGreeting } from "./getGreeting";
 import styles from "./ParamsForm.module.css";
 import type { EnergyLevel } from "../../../types/task";
 
@@ -41,10 +40,7 @@ export function ParamsForm({ onParamsChange, disabled = false }: ParamsFormProps
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.header}>
-        <h1 className={styles.greeting}>{getGreeting()}</h1>
-        <p className={styles.subtitle}>Set what fits right now, then swipe.</p>
-      </div>
+      <p className={styles.subtitle}>Set what fits right now, then swipe.</p>
 
       <Card>
         <div className={styles.section}>

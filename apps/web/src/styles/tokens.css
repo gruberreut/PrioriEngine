@@ -59,7 +59,6 @@
   --tendril-slide-5: #ECF1FB;   /* 262° iris   */
   --tendril-slide-6: #F2EEFB;   /* 300° mauve  */
   --tendril-slide-7: #FAECF6;   /* 335° plum   */
-  --tendril-slide-params: #FFEBDF;   /* 42°, higher chroma — settings reads apart */
 
   --tendril-d-slide-0: #2F2117;
   --tendril-d-slide-1: #272516;
@@ -69,7 +68,6 @@
   --tendril-d-slide-5: #1E2530;
   --tendril-d-slide-6: #26222F;
   --tendril-d-slide-7: #2D1F2A;
-  --tendril-d-slide-params: #371F19;
 }
 
 /* ---------- Layer 2: semantic roles — LIGHT (default) ---------- */
@@ -101,8 +99,11 @@
   /* absorbed from index.css */
   --color-bg-code:          var(--tendril-surface);
 
-  /* slide palette */
-  --color-slide-params: var(--tendril-slide-params);
+  /* slide palette — the parameters page and "All" are untinted (the page
+     background): neither is a context, so neither takes one of the eight
+     context hues (§ 10.15). */
+  --color-slide-params: var(--color-bg-page);
+  --color-slide-all:    var(--color-bg-page);
   --color-slide-0: var(--tendril-slide-0);
   --color-slide-1: var(--tendril-slide-1);
   --color-slide-2: var(--tendril-slide-2);
@@ -216,7 +217,8 @@
 
   --color-bg-code:          var(--tendril-d-surface);
 
-  --color-slide-params: var(--tendril-d-slide-params);
+  --color-slide-params: var(--color-bg-page);
+  --color-slide-all:    var(--color-bg-page);
   --color-slide-0: var(--tendril-d-slide-0);
   --color-slide-1: var(--tendril-d-slide-1);
   --color-slide-2: var(--tendril-d-slide-2);
@@ -261,7 +263,8 @@
 
     --color-bg-code:          var(--tendril-d-surface);
 
-    --color-slide-params: var(--tendril-d-slide-params);
+    --color-slide-params: var(--color-bg-page);
+    --color-slide-all:    var(--color-bg-page);
     --color-slide-0: var(--tendril-d-slide-0);
     --color-slide-1: var(--tendril-d-slide-1);
     --color-slide-2: var(--tendril-d-slide-2);
@@ -688,4 +691,11 @@
      an active/selected state, and the shared global focus ring. */
   --params-bar-active-bg:     var(--color-primary-tint);
   --params-bar-focus-ring:    var(--focus-ring);
+
+  /* RankingPage — features/ranking/RankingPage */
+  --ranking-page-params-bg:      var(--color-slide-params);
+  --ranking-page-greeting-fg:    var(--color-text-strong);
+  --ranking-page-greeting-size:  28px;   /* larger than every --font-size-*: the
+                                            page's one heading, moved here from
+                                            ParamsForm with its size unchanged */
 }
