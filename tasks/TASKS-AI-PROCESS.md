@@ -4,7 +4,7 @@ How AI-assisted development is set up and enforced in this repo: the agent rule 
 
 Read this file when `TASKS-BUGS.md` has no open, unblocked items, and before `TASKS-TECH.md` (see `CLAUDE.md` § Task Tracking). Process gaps compound across every later task, the same reason bugs come first.
 
-**Priority order:** in numeric order. Each section builds on the ones before it: § 69's CI runs the checks the later sections add, § 70's path check verifies the moves in § 71 and § 72, § 72 is written once with § 71's final paths, and § 73's task-section template follows § 71's header format.
+**Priority order:** in numeric order. Each section builds on the ones before it: § 69's CI runs the checks the later sections add, § 70's path check verifies the moves in § 71 and § 72, § 72 is written once with § 71's final paths, and § 73's task-section template follows § 71's header format. § 88 (Architecture Decision Records) is low priority, and the exception to numeric order: it comes after the slideIndex bug (§ 10.11, already fixed), § 76 (verify the client data store in the running app), § 30 (tasks and ranking results in the client store) and § 38 (deployment), all in `TASKS-TECH.md`.
 
 Section numbers are shared with `TASKS-BUGS.md`, `TASKS-TECH.md`, `TASKS-FEATURES.md`, `TASKS-DONE.md` and the archive files in `done/`, and never reused. A number missing here is in one of those.
 
@@ -91,3 +91,31 @@ Found by an external review of the § 56 / § 69 work: PRs #22 and #23 each ment
 - [ ] Record the decision in `documentation/PROCESS.md` (§ Branch and PR workflow)
 
 **Verified by:** the next PR opened after this one has the summary and the running-app line, the next web PR's line names the flows the agent checked in the running app, and `/finish-pr` flags a description without them.
+
+---
+
+## 88. Architecture Decision Records (`adr-system`) — low priority
+
+Decisions and their reasoning are spread across `documentation/ARCHITECTURE.md` (~7,800 words), `documentation/PROCESS.md` (~5,800 words) and the HLD and LLD files. To check one decision, an agent has to read or search a long file. A decision can appear in several places, and a superseded one is edited inside a long section. An Architecture Decision Record (ADR) gives each significant decision one short, numbered file that the agent reads only when it's relevant, so agents don't undo deliberate choices.
+
+**Priority:** low. It comes after the slideIndex bug (§ 10.11, already fixed), § 76 (verify the client data store in the running app), § 30 (tasks and ranking results in the client store) and § 38 (deployment), all in `TASKS-TECH.md`.
+
+**Blocked by:** § 76, § 30 and § 38 (`TASKS-TECH.md`).
+
+Related: § 70 (path check), § 71 (generated indexes), § 72 (concise style for always-loaded files), § 83 (harness review, `done/83-ai-process-harness-review.md`), and § 86 (`TASKS-TECH.md`), which splits `ARCHITECTURE.md` into one page per part and rejects "one file per decision" for that page structure.
+
+- [ ] Settle the overlap with § 86 before starting: whether ADRs replace § 86's rule ("a decision goes on the page of the part it belongs to") or come after the split, with the pages describing the system and linking to ADRs. Update whichever section lands second
+- [ ] Decide where ADRs live, and record it as ADR-0001, "Record decisions as ADRs", with the rejected alternatives: one folder with an index (e.g. `documentation/adr/`) vs. ADRs next to the code they affect. Either way, an agent changing an area must be able to find that area's ADRs: an index with an "affected areas" column, pointers in the area `CLAUDE.md` files, and optionally code comments citing an ADR number. If there's an index, decide whether § 71's index generator builds it too
+- [ ] An ADR template: number and title; status and date (Proposed, Accepted, Deprecated, Superseded by ADR-N); kind (architecture or process); affected areas or paths; Context; Decision; Consequences; Alternatives considered; links (task section, HLD/LLD, PRs). Coordinate with § 73's templates
+- [ ] Rules in `CLAUDE.md` § Architecture Documentation and § Process Decisions, in § 72's concise style:
+  - Every new significant decision is an ADR, in the same PR as the change
+  - An accepted ADR is never rewritten. A change of decision is a new ADR that supersedes it, and the old one gets only a status update
+  - A decision lives in exactly one ADR. Other documents link to it instead of repeating its reasoning
+  - Before changing an area, check its ADRs
+  - Only significant, hard-to-reverse decisions are ADRs, not every coding choice
+- [ ] Document roles: ADRs hold the why; `documentation/ARCHITECTURE.md` describes the system as it is now and links to ADRs; HLDs and LLDs hold one feature's design and link the ADRs they create. Decide whether `documentation/PROCESS.md` does the same for process or is replaced by process ADRs. Update every rule that today says to record decisions in `ARCHITECTURE.md` or `PROCESS.md`: `CLAUDE.md` (§ Architecture Documentation, § Process Decisions and the "Why: see `documentation/PROCESS.md`" lines), `apps/api/CLAUDE.md`, `.github/pull_request_template.md`, `.claude/skills/finish-pr/SKILL.md`, `.claude/skills/harness-review/SKILL.md`, `.claude/hooks/check-tasks.sh`, `.claude/hooks/remind-tasks.sh`, `.github/workflows/pr-checks.yml`, `guidelines/STORE_BEST_PRACTICES.md` and `tasks/README.md` (`grep -rln "ARCHITECTURE.md\|PROCESS.md"` lists them). The user's memory note "Record decisions when settled" names `ARCHITECTURE.md` too; § 86 already trims it
+- [ ] Migrate five decisions as examples, each replacing its reasoning in the old file with a link to the ADR: TanStack Query for server data (`ARCHITECTURE.md` § Frontend, `documentation/techDesign/client-data-store/hld.md`); client-generated ids (the same two files); PR per change (`PROCESS.md` § Branch and PR workflow); lint-enforced web layers (`PROCESS.md` § Branch and PR workflow, `apps/web/eslint.config.js` § Layer rules); the three-layer design tokens (`ARCHITECTURE.md` § Frontend). Other decisions move when they're next touched
+- [ ] Optional: an `/adr` skill that drafts an ADR from the current discussion, for the user to edit and approve
+- [ ] Cover the ADR folder in § 70's path check and in the harness review (`.claude/skills/harness-review/SKILL.md`), and add a harness-review check that looks for decision reasoning repeated outside the ADRs
+
+**Verified by:** the index lists ADR-0001 and the migrated examples; each migrated decision's old location links to its ADR instead of repeating its reasoning; and a new decision made in a later PR lands as an ADR that follows the template.
