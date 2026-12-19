@@ -19,11 +19,11 @@ Related: § 36 and § 84's spec/route sync check, which follow the same allowlis
 - [x] Script that checks every backticked path in `AGENTS.md`, the `CLAUDE.md` files, `documentation/PROCESS.md`, `guidelines/`, `tasks/README.md`, `.claude/skills/` and `.github/pull_request_template.md` resolves: `scripts/check-doc-paths.mjs`, with tests in `scripts/check-doc-paths.test.mjs`
 - [x] Allowlist for intentional mentions: historical names (`TASKS.md`, `design.md` in `documentation/PROCESS.md`) and placeholders (`PascalCase.tsx` in `guidelines/COMPONENT_BEST_PRACTICES.md`)
 - [x] Run it as its own job (`doc-paths`) in § 69's workflow
-- [ ] Add the job to the "main: PR checks required" ruleset so a red check blocks the merge
+- [x] Add the job to the "main: PR checks required" ruleset so a red check blocks the merge
 - [x] Decided (user, 2026-12-19): no `git commit` hook; CI alone catches a stale path before the merge (`documentation/PROCESS.md` § CI)
 - [ ] Keep its file list current as § 71 and § 72 move files
 
-**Verified by:** the CI job is green on the PR, and a throwaway commit citing a missing path turns it red.
+**Verified by:** the CI job is green on the PR, and a throwaway commit citing a missing path turns it red (both seen: PR #41 green, throwaway PR #42 red and closed unmerged).
 
 ---
 
