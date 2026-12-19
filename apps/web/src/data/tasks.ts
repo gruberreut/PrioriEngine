@@ -8,7 +8,7 @@ import { createScope } from "./core/scopes";
 
 // Tasks in the client data store (documentation/techDesign/client-data-store/lld.md § 9).
 // Create only for now: the tasks cache and the other mutations come with
-// tasks/TASKS-TECH.md § 30, so pages that list tasks still fetch on their own.
+// task § 30, so pages that list tasks still fetch on their own.
 //
 // Invalidation table
 //   create: no tasks cache yet, so it changes nothing in the store.

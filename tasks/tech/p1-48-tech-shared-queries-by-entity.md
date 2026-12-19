@@ -1,6 +1,6 @@
-## 48. Split shared queries by entity into `db/sharedQueries/` (`shared-queries-by-entity`) — high priority
+## 48. Split shared queries by entity into `db/sharedQueries/` (`shared-queries-by-entity`)
 
-Filed out of order, right after Known Bugs, because it's high priority; the section number doesn't reflect that.
+**Blocked by:** § 76
 
 `apps/api/src/db/queries.ts` holds the queries that more than one file needs, so they aren't duplicated when one entity's code reads another entity's data (e.g. `routes/rank.ts` reading tasks through `queryTasks`). With every entity in one file it will keep growing and mix entities together. Split it into one file per entity so each entity's shared access is easy to find and review.
 

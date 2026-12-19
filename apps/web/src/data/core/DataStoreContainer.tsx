@@ -4,7 +4,7 @@ import { FailureDialog } from "../../components/FailureDialog/FailureDialog";
 import { createQueryClient } from "./queryClient";
 
 // The app's QueryClient, its provider, and the one failure dialog
-// (documentation/techDesign/client-data-store/lld.md § 3, tasks/TASKS-TECH.md § 31).
+// (documentation/techDesign/client-data-store/lld.md § 3, task § 31).
 // Rendered in main.tsx, above the router.
 export function DataStoreContainer({ children }: { children: ReactNode }) {
   // Owned by this container, not a module global, so every story and test

@@ -1,6 +1,6 @@
-## 76. Verify the client data store in the running app (`verify-data-store-app`) — high priority
+## 76. Verify the client data store in the running app (`verify-data-store-app`)
 
-Filed out of order, before § 74, because it's high priority; found by an external review of the § 56 / § 69 work. PRs #22 and #23 (the client data store, § 56) both say they weren't tried in the running app, so the store has been checked only by tests. Run each check below by hand in `npm run dev`, write the result next to it, and file anything wrong as a bug in `TASKS-BUGS.md`.
+Found by an external review of the § 56 / § 69 work. PRs #22 and #23 (the client data store, § 56) both say they weren't tried in the running app, so the store has been checked only by tests. Run each check below by hand in `npm run dev`, write the result next to it, and file anything wrong as a bug.
 
 - [ ] The ranking page loads, and the contexts appear on both the ranking page and the Add tasks page
 - [ ] Add a context, then a task inside that new context: both appear everywhere they should

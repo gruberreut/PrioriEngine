@@ -1,6 +1,6 @@
 # Client data store — LLD
 
-Tracked in `tasks/done/56-tech-client-data-store.md` (§ 56, done); the later moves are in `tasks/TASKS-TECH.md` § 30. Status: approved (user), as a whole and section by section. The decisions from the TanStack Query study session are folded into the sections they apply to.
+Tracked in `tasks/done/56-tech-client-data-store.md` (§ 56, done); the later moves are in task § 30. Status: approved (user), as a whole and section by section. The decisions from the TanStack Query study session are folded into the sections they apply to.
 
 High-level design: [`hld.md`](hld.md). General rules for every entity: [`guidelines/STORE_BEST_PRACTICES.md`](../../../guidelines/STORE_BEST_PRACTICES.md). This document is the concrete design, and points to the guide for rules it applies without change. Inside it, § 1–13 are its own sections. Higher numbers (§ 15, § 30, § 31, …) are task-file sections, and the guide's sections are written "guide §N".
 
@@ -57,7 +57,7 @@ export function retryOnceOnNetworkOrServerError(failureCount: number, error: Api
 
 ## 3. `data/` layout and the failure dialog
 
-This is also the design for `tasks/TASKS-TECH.md` § 31 (the central failure dialog), which has no LLD of its own (decided, user).
+This is also the design for task § 31 (the central failure dialog), which has no LLD of its own (decided, user).
 
 ```
 src/data/
@@ -119,7 +119,7 @@ The general rules are in the guide (§5 Reading data, §6 Changing data). Here t
 **Creates that can depend on each other share one fixed `scope` (decided, user).** Every create that can reference another entity, or be referenced by one (context create and task create now), uses the same scope id, defined once in `data/core/scopes.ts`. TanStack then sends them one after another, so a task's request never reaches the server before its context exists. This settles the HLD's open question (`scope` vs awaiting the pending create).
 
 - **Why a fixed scope.** `scope` is a `useMutation` option, fixed per hook instance. `mutate(variables, options)` accepts only `onSuccess`, `onError` and `onSettled`. So a per-call scope such as `"context:<contextId>"` isn't possible with `useMutation`. The fixed scope needs no extra code and works with persisted mutations (§ 15). Since context creates already run one at a time (§ 6) and the UI is optimistic, sending creates in order costs the user nothing visible. The trade-off: every context and task create waits for the one before it, so a slow or failing create holds up all the creates queued behind it, including unrelated ones, until it settles. Nothing in the client times a request out (`apiFetch` takes only the caller's `AbortSignal`), so a request that hangs holds up the queue until the browser gives up on it.
-- **A dependent whose parent failed.** A queued create is still sent after the one before it fails. So a dependent create first resolves the id it references: a task create calls `resolveContextId` (§ 6), which redirects it to the existing context after `name_taken`. If the context failed for any other reason (a technical failure, which already opened the dialog), the task is still sent in § 56, and the server rejects it on the foreign key. It joins the dialog that's already open. Not sending it is tracked in `tasks/TASKS-TECH.md` § 62 (low priority).
+- **A dependent whose parent failed.** A queued create is still sent after the one before it fails. So a dependent create first resolves the id it references: a task create calls `resolveContextId` (§ 6), which redirects it to the existing context after `name_taken`. If the context failed for any other reason (a technical failure, which already opened the dialog), the task is still sent in § 56, and the server rejects it on the foreign key. It joins the dialog that's already open. Not sending it is tracked in task § 62 (low priority).
 - **Rejected:** awaiting the pending create through a map of promises in `data/contexts.ts` (code we'd maintain, and it doesn't survive § 15's persistence), and a `MutationObserver` per call (it bypasses `useMutation`'s state, and its callbacks can fire after the page unmounts).
 - **Revisit** if sending creates in order becomes a real problem.
 
@@ -225,7 +225,7 @@ export function useTasksCreatedSince(since: number): CreateTaskPayload[]; // as 
 ```
 
 - **Scope and context id.** The mutation uses the shared create scope (§ 5). Its `mutationFn` sends `resolveContextId(queryClient, contextId)` (§ 6), with the client from the hook's `useQueryClient()`. After a technical failure of its context it's still sent (§ 5; not sending it is § 62). A subtask whose parent is still being created waits behind it in the same scope.
-- **Returns the payload, not a `Task`.** `Task` has fields only the server sets (`status`, `priorityUpdatedAt`, `contexts`, …), which the client would have to make up. The payload, with its final id, is all the "Added this session" list and the parent selection need. (Changed from `Task` at implementation, user-approved.) Interim: § 30 defines the task types for the store, and `createTask` then returns a `Task` (`tasks/TASKS-TECH.md` § 30).
+- **Returns the payload, not a `Task`.** `Task` has fields only the server sets (`status`, `priorityUpdatedAt`, `contexts`, …), which the client would have to make up. The payload, with its final id, is all the "Added this session" list and the parent selection need. (Changed from `Task` at implementation, user-approved.) Interim: § 30 defines the task types for the store, and `createTask` then returns a `Task` (task § 30).
 - **No retry.** `POST /api/tasks` isn't idempotent until § 30.
 - **Created tasks are read from the mutation cache (decided, user, at PR review).** The task mutation sets `gcTime: Infinity`, so every task create stays in TanStack's mutation cache for the session, and `useTasksCreatedSince(since)` lists them with `useMutationState`, leaving out a create whose status is `error`. A task that failed to save then drops out of the "Added this session" list, so it can't be picked as a parent; a page-held list kept it after the failure dialog's refresh, which only invalidates queries. Keeping creates all session is fine while the user is the only one changing their tasks; revisit it with any collaboration mode. Nothing else reads the mutation cache, so it doesn't affect ranking or any query. `submittedAt` is set when `mutate` is called, including for a create queued in the scope, so `since` filters reliably. Rejected: the page keeping its own list and dropping a task on a failure callback (a page copy of what it created, which `apps/web/CLAUDE.md` § Server data forbids).
 - **No tasks cache yet.** `TasksPage`, `TaskDetailPage`, `InProgressPage` and `LoadingGate` keep fetching as today until § 30. That's a tracked gap: a task created here appears on those pages when they next fetch.
@@ -305,7 +305,7 @@ parameters: {
 
 A failed background refetch of data already on screen is a technical error, as the HLD's default says: logged, then the failure dialog and a refresh. This doesn't affect § 56, since contexts never refetch in the background. It matters from § 30, when tasks refetch in the background.
 
-How the store and services behave by connectivity is decided in `tasks/TASKS-FEATURES.md` § 60 (online and offline state), together with an indication of the state for the user. That includes this case and the dialog loop it can cause when the server is down.
+How the store and services behave by connectivity is decided in task § 60 (online and offline state), together with an indication of the state for the user. That includes this case and the dialog loop it can cause when the server is down.
 
 ## 13. Later entities (§ 30): design input
 

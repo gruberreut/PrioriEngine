@@ -7,7 +7,7 @@ export interface FailureDialogProps {
 
 const OPTIONS = [{ label: "OK", value: "ok", variant: "primary" as const }];
 
-// The app's one dialog for a failed backend call (tasks/TASKS-TECH.md § 31).
+// The app's one dialog for a failed backend call (task § 31).
 // OK and dismissing both call onConfirm: either way the data is refreshed.
 export function FailureDialog({ open, onConfirm }: FailureDialogProps) {
   return (
