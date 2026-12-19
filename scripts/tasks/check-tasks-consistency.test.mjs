@@ -101,6 +101,14 @@ test("reports a Blocked by line it can't read", () => {
   }
 });
 
+test("reports a Not before line it can't read", () => {
+  const dated = (line) => ({ "tech/p1-80-tech-slug.md": `## 80. Title\n\n${line}\n\n- [ ] One\n` });
+  assert.deepEqual(problemsWith(dated("**Not before:** 2027-02-01")), []);
+  for (const line of ["**Not before:** 2027-02", "**Not before:** 2027-02-30", "Not before: 2027-02-01", "- **Not before:** 2027-02-01"]) {
+    assertOnlyProblem(dated(line), /can't read/);
+  }
+});
+
 test("reads every file from disk except the README and hidden files", (t) => {
   const tasksDir = mkdtempSync(path.join(tmpdir(), "task-files-"));
   t.after(() => rmSync(tasksDir, { recursive: true }));
