@@ -131,6 +131,10 @@ Coding conventions for components (presentational vs page/container, props in an
 - **Why:** checks come in two kinds. Import direction can be linted, so it now is (`apps/web/eslint.config.js` § Layer rules, blocked at commit by the lint hook). Whether a concept is display or domain is a judgment, so it needs a written rule (`apps/web/CLAUDE.md` § Layers) and a review against it. Doing that review before the push catches the issue before the user's PR review, when fixing it doesn't add review rounds.
 - **Rejected:** a hook that blocks the push until a review has run. A hook can't tell whether a review happened or whether its findings were dealt with, so it would only check that a command was typed. Also rejected: relying on the user's PR review alone, which is where this case was caught, one step too late.
 
+**A merged branch is force-deleted after comparing its last commit with the PR's.** `/finish-pr` deletes the local branch with `git branch -D` once its tip is the PR's last commit, and otherwise stops and asks. Rule: `.claude/skills/finish-pr/SKILL.md` § 3. Added by the third harness review.
+- **Why:** PRs are merged by rebase, so `main` gets new commits and git doesn't see the branch as merged. Comparing the commits proves everything on the branch was in the PR, whichever way it was merged.
+- **Rejected:** comparing the branch's files with `main`. They differ as soon as another PR merges.
+
 ---
 
 ## Hooks
