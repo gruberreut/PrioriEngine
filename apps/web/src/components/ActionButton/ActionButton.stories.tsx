@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Icon } from "../Icon/Icon";
 import { Trash } from "../../assets/icons/Trash";
 import { ActionButton } from "./ActionButton";
 
 const defaultArgs = {
-  icon: <Icon asset={Trash} label="Delete" size={20} />,
+  iconAsset: Trash,
   label: "Delete",
   showLabel: false,
+  disabled: false,
 };
 
 const meta: Meta<typeof ActionButton> = {
@@ -28,9 +28,13 @@ export const WithLabel: StoryObj<typeof ActionButton> = {
 };
 
 export const Colored: StoryObj<typeof ActionButton> = {
-  args: { ...defaultArgs, showLabel: true, color: "#fee2e2" },
+  args: { ...defaultArgs, showLabel: true, color: "var(--color-action-delete)" },
 };
 
 export const LongLabel: StoryObj<typeof ActionButton> = {
   args: { ...defaultArgs, showLabel: true, label: "Delete subtasks too" },
+};
+
+export const Disabled: StoryObj<typeof ActionButton> = {
+  args: { ...defaultArgs, showLabel: true, color: "var(--color-action-delete)", disabled: true },
 };

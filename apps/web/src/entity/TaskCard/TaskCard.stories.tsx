@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Icon } from "../../components/Icon/Icon";
-import { Play } from "../../assets/icons/Play";
-import { Pencil } from "../../assets/icons/Pencil";
-import { Moon } from "../../assets/icons/Moon";
-import { CheckCircle } from "../../assets/icons/CheckCircle";
-import { Trash } from "../../assets/icons/Trash";
+import { withNarrowPaddedScreen } from "../../../.storybook/withNarrowScreen";
+import { TASK_ACTIONS } from "./taskActions";
 import { TaskCard, type TaskAction } from "./TaskCard";
 
 const contexts = [
@@ -39,18 +35,14 @@ const breakdown = {
   reasons: ["High priority", "Due soon"],
 };
 
-const inProgressActions: TaskAction[] = [
-  { id: "complete", icon: <Icon asset={CheckCircle} label="Complete" size={24} />, label: "Complete", color: "#d1fae5" },
-  { id: "snooze", icon: <Icon asset={Moon} label="Snooze" size={24} />, label: "Snooze", color: "#ede9fe" },
-  { id: "delete", icon: <Icon asset={Trash} label="Delete" size={24} />, label: "Delete", color: "#fee2e2" },
-];
+const inProgressActions: TaskAction[] = [TASK_ACTIONS.complete, TASK_ACTIONS.snooze, TASK_ACTIONS.delete];
 
 const sampleActions: TaskAction[] = [
-  { id: "start", icon: <Icon asset={Play} label="Start" size={24} />, label: "Start", color: "#d1fae5" },
-  { id: "edit", icon: <Icon asset={Pencil} label="Edit" size={24} />, label: "Edit", color: "#fef9c3" },
-  { id: "snooze", icon: <Icon asset={Moon} label="Snooze" size={24} />, label: "Snooze", color: "#ede9fe" },
-  { id: "complete", icon: <Icon asset={CheckCircle} label="Complete" size={24} />, label: "Complete", color: "#d1fae5" },
-  { id: "delete", icon: <Icon asset={Trash} label="Delete" size={24} />, label: "Delete", color: "#fee2e2" },
+  TASK_ACTIONS.start,
+  TASK_ACTIONS.edit,
+  TASK_ACTIONS.snooze,
+  TASK_ACTIONS.complete,
+  TASK_ACTIONS.delete,
 ];
 
 const defaultArgs = {
@@ -118,6 +110,22 @@ export const WithActions: StoryObj<typeof TaskCard> = {
 
 export const WithActionLabels: StoryObj<typeof TaskCard> = {
   args: { ...defaultArgs, actions: sampleActions, showActionLabels: true },
+};
+
+/** Every action there is. No screen shows them all together. */
+export const AllActions: StoryObj<typeof TaskCard> = {
+  args: { ...defaultArgs, actions: Object.values(TASK_ACTIONS), showActionLabels: true },
+};
+
+/** Buttons that don't fit wrap onto a second row. */
+export const ActionsOnNarrowScreen: StoryObj<typeof TaskCard> = {
+  args: { ...defaultArgs, actions: sampleActions },
+  decorators: [withNarrowPaddedScreen],
+};
+
+export const ActionLabelsOnNarrowScreen: StoryObj<typeof TaskCard> = {
+  args: { ...defaultArgs, actions: sampleActions, showActionLabels: true },
+  decorators: [withNarrowPaddedScreen],
 };
 
 // Location

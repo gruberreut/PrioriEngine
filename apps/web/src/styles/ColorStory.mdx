@@ -127,13 +127,26 @@ Each text role shown as real text, on both canvas and surface, with the computed
 <Swatch token="--color-success" label="positive scores, success states" />
 <Swatch token="--color-error" label="negative scores, error states" />
 
-Success and error are deliberately the only other saturated colors on screen — reserved for states the accent doesn't cover, never used as a second call to action.
+Besides the icons, success and error are deliberately the only other saturated colors on screen — reserved for states the accent doesn't cover, never used as a second call to action.
 
 ## Slide Tints
 
 Eight steps of the warm ground at very low chroma — enough to tell slides apart at a glance without competing with the accent. One per context, in creation order. The parameters page and "All" aren't contexts, so they stay untinted, on the page background.
 
 <SlideRow />
+
+## Task Actions
+
+The pale fill behind each action's colored icon, so an action looks the same on every screen. Start and Complete share green. Each action is defined once, in `src/entity/TaskCard/taskActions.ts`.
+
+<TextSample textToken="--color-text-strong" bgToken="--color-action-start" label="Start" />
+<TextSample textToken="--color-text-strong" bgToken="--color-action-complete" label="Complete" />
+<TextSample textToken="--color-text-strong" bgToken="--color-action-snooze" label="Snooze" />
+<TextSample textToken="--color-text-strong" bgToken="--color-action-edit" label="Edit" />
+<TextSample textToken="--color-text-strong" bgToken="--color-action-add-another" label="Add another" />
+<TextSample textToken="--color-text-strong" bgToken="--color-action-add-subtask" label="Add subtask" />
+<TextSample textToken="--color-text-strong" bgToken="--color-action-split" label="Split" />
+<TextSample textToken="--color-text-strong" bgToken="--color-action-delete" label="Delete" />
 
 ## Do / Don't
 

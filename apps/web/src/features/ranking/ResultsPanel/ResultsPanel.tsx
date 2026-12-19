@@ -2,16 +2,13 @@ import { useState } from "react";
 import type { ContextItem } from "../../../types/context";
 import type { Task } from "../../../types/task";
 import { TaskCard, type TaskAction } from "../../../entity/TaskCard/TaskCard";
+import { TASK_ACTIONS } from "../../../entity/TaskCard/taskActions";
 import { InProgressBlock } from "../InProgressBlock/InProgressBlock";
 import { EmptyState } from "../EmptyState/EmptyState";
 import type { ScoreBreakdownData } from "../ScoreBreakdown/ScoreBreakdown";
-import { Icon } from "../../../components/Icon/Icon";
-import { Play } from "../../../assets/icons/Play";
 import styles from "./ResultsPanel.module.css";
 
-const START_ACTIONS: TaskAction[] = [
-  { id: "start", icon: <Icon asset={Play} label="Start" size={20} /> },
-];
+const START_ACTIONS: TaskAction[] = [TASK_ACTIONS.start];
 
 export interface RankedTask {
   task: Task;

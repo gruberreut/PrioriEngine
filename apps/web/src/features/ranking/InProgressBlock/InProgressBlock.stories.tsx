@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { withNarrowPaddedScreen } from "../../../../.storybook/withNarrowScreen";
 import { InProgressBlock } from "./InProgressBlock";
 
 const task = {
@@ -34,4 +35,9 @@ export default meta;
 
 export const Default: StoryObj<typeof InProgressBlock> = {
   args: defaultArgs,
+};
+
+export const NarrowScreen: StoryObj<typeof InProgressBlock> = {
+  args: defaultArgs,
+  decorators: [withNarrowPaddedScreen],
 };

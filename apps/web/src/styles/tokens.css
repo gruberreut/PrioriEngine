@@ -68,6 +68,23 @@
   --tendril-d-slide-5: #1E2530;
   --tendril-d-slide-6: #26222F;
   --tendril-d-slide-7: #2D1F2A;
+
+  /* task action buttons — a pale fill behind each action's colored icon */
+  --tendril-action-green: #D1FAE5;
+  --tendril-action-violet: #EDE9FE;
+  --tendril-action-yellow: #FEF9C3;
+  --tendril-action-blue: #DBEAFE;
+  --tendril-action-cyan: #CFFAFE;
+  --tendril-action-orange: #FFEDD5;
+  --tendril-action-red: #FEE2E2;
+
+  --tendril-d-action-green: #1C3A2B;
+  --tendril-d-action-violet: #322B4D;
+  --tendril-d-action-yellow: #3D3517;
+  --tendril-d-action-blue: #1F3050;
+  --tendril-d-action-cyan: #16383F;
+  --tendril-d-action-orange: #45291A;
+  --tendril-d-action-red: #472424;
 }
 
 /* ---------- Layer 2: semantic roles — LIGHT (default) ---------- */
@@ -112,6 +129,16 @@
   --color-slide-5: var(--tendril-slide-5);
   --color-slide-6: var(--tendril-slide-6);
   --color-slide-7: var(--tendril-slide-7);
+
+  /* the fill of each task action's button (entity/TaskCard/taskActions.ts) */
+  --color-action-start: var(--tendril-action-green);
+  --color-action-complete: var(--tendril-action-green);
+  --color-action-snooze: var(--tendril-action-violet);
+  --color-action-edit: var(--tendril-action-yellow);
+  --color-action-add-another: var(--tendril-action-blue);
+  --color-action-add-subtask: var(--tendril-action-cyan);
+  --color-action-split: var(--tendril-action-orange);
+  --color-action-delete: var(--tendril-action-red);
 
   --shadow-sm: 0 1px 2px rgb(46 42 38 / .06);
   --shadow-md: 0 4px 12px rgb(46 42 38 / .10);
@@ -203,7 +230,7 @@
 
   --color-bg-page:          var(--tendril-d-canvas);
   --color-bg-surface:       var(--tendril-d-surface);
-  --color-bg-disabled:      var(--tendril-d-hairline);
+  --color-bg-disabled:      var(--tendril-d-hairline-2);
 
   --color-primary:          var(--tendril-d-accent);
   --color-primary-hover:    var(--tendril-d-accent-over);
@@ -228,6 +255,15 @@
   --color-slide-6: var(--tendril-d-slide-6);
   --color-slide-7: var(--tendril-d-slide-7);
 
+  --color-action-start: var(--tendril-d-action-green);
+  --color-action-complete: var(--tendril-d-action-green);
+  --color-action-snooze: var(--tendril-d-action-violet);
+  --color-action-edit: var(--tendril-d-action-yellow);
+  --color-action-add-another: var(--tendril-d-action-blue);
+  --color-action-add-subtask: var(--tendril-d-action-cyan);
+  --color-action-split: var(--tendril-d-action-orange);
+  --color-action-delete: var(--tendril-d-action-red);
+
   --shadow-sm: 0 1px 2px rgb(0 0 0 / .40);
   --shadow-md: 0 4px 12px rgb(0 0 0 / .50);
   --shadow-lg: 0 6px 16px rgb(0 0 0 / .60);
@@ -249,7 +285,7 @@
 
     --color-bg-page:          var(--tendril-d-canvas);
     --color-bg-surface:       var(--tendril-d-surface);
-    --color-bg-disabled:      var(--tendril-d-hairline);
+    --color-bg-disabled:      var(--tendril-d-hairline-2);
 
     --color-primary:          var(--tendril-d-accent);
     --color-primary-hover:    var(--tendril-d-accent-over);
@@ -273,6 +309,15 @@
     --color-slide-5: var(--tendril-d-slide-5);
     --color-slide-6: var(--tendril-d-slide-6);
     --color-slide-7: var(--tendril-d-slide-7);
+
+    --color-action-start: var(--tendril-d-action-green);
+    --color-action-complete: var(--tendril-d-action-green);
+    --color-action-snooze: var(--tendril-d-action-violet);
+    --color-action-edit: var(--tendril-d-action-yellow);
+    --color-action-add-another: var(--tendril-d-action-blue);
+    --color-action-add-subtask: var(--tendril-d-action-cyan);
+    --color-action-split: var(--tendril-d-action-orange);
+    --color-action-delete: var(--tendril-d-action-red);
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / .40);
     --shadow-md: 0 4px 12px rgb(0 0 0 / .50);

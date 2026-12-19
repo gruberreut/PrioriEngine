@@ -1,18 +1,11 @@
-import { Icon } from "../../../components/Icon/Icon";
-import { CheckCircle } from "../../../assets/icons/CheckCircle";
-import { Moon } from "../../../assets/icons/Moon";
-import { Trash } from "../../../assets/icons/Trash";
 import type { ContextItem } from "../../../types/context";
 import type { Task } from "../../../types/task";
 import { TaskCard, type TaskAction } from "../../../entity/TaskCard/TaskCard";
+import { TASK_ACTIONS } from "../../../entity/TaskCard/taskActions";
 import { Card } from "../../../components/Card/Card";
 import styles from "./InProgressBlock.module.css";
 
-const ACTIONS: TaskAction[] = [
-  { id: "complete", icon: <Icon asset={CheckCircle} label="Complete" size={24} />, label: "Complete", color: "#d1fae5" },
-  { id: "snooze", icon: <Icon asset={Moon} label="Snooze" size={24} />, label: "Snooze", color: "#ede9fe" },
-  { id: "delete", icon: <Icon asset={Trash} label="Delete" size={24} />, label: "Delete", color: "#fee2e2" },
-];
+const ACTIONS: TaskAction[] = [TASK_ACTIONS.complete, TASK_ACTIONS.snooze, TASK_ACTIONS.delete];
 
 export interface InProgressBlockProps {
   task: Task;

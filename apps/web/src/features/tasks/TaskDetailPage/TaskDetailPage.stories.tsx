@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { Task } from "../../../types/task";
 import { contextKeys } from "../../../data/contexts";
 import { withDataStore } from "../../../../.storybook/withDataStore";
+import { withNarrowScreen } from "../../../../.storybook/withNarrowScreen";
 import { TaskDetailPage } from "./TaskDetailPage";
 
 function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
@@ -53,6 +54,11 @@ export const StartDisabled: StoryObj<typeof TaskDetailPage> = {
     ...defaultArgs,
     initialState: { status: "loaded", task, tasks: [task, inProgressTask] },
   },
+};
+
+export const NarrowScreen: StoryObj<typeof TaskDetailPage> = {
+  args: defaultArgs,
+  decorators: [withNarrowScreen],
 };
 
 export const Loading: StoryObj<typeof TaskDetailPage> = {

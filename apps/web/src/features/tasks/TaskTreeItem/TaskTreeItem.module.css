@@ -60,12 +60,13 @@
   white-space: nowrap;
 }
 
-.rowCompleted .title {
-  color: var(--color-text-disabled);
-}
-
 .progress {
   flex-shrink: 0;
   font-size: var(--font-size-action);
   color: var(--color-text-muted);
+}
+
+.rowCompleted .title,
+.rowCompleted .progress {
+  color: var(--color-text-body);
 }
