@@ -48,6 +48,9 @@
 .inputRow {
   position: relative;
   display: grid;
+
+  /* Lets the input shrink below its default width, for narrow rows. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .dateIcon {
