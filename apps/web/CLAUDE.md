@@ -72,27 +72,16 @@ import userEvent from "@testing-library/user-event";
 
 ## Storybook
 
-Every component must have a corresponding Storybook story file. This applies to all components — especially basic, atomic ones in `src/components/`. A component is not considered complete without stories.
+Every component has a story file next to it; only Pages and Containers may go without one. `src/storybookRules.test.ts` checks this, the story titles, the callbacks and the `useState` rule below.
 
 ### Story hierarchy
-
-Story titles must follow this convention to keep the Storybook sidebar organized:
 
 - **`Atomic/<ComponentName>`** — generic UI primitives in `src/components/` (e.g. Select, Checkbox, Carousel)
 - **`Atomic/<Group>/<ComponentName>`** — a family of related primitives, grouped in the sidebar only; each keeps its own folder in `src/components/` (e.g. Atomic/Dialogs/ConfirmDialog and Atomic/Dialogs/FailureDialog). Each one's docs page names the others
 - **`Entity/<ComponentName>`** — domain-aware shared components in `src/entity/` (e.g. Entity/TaskCard)
 - **`Features/<Feature>/<ComponentName>`** — feature-specific components in `src/features/` (e.g. Features/Ranking/ParamsForm, Features/Tasks/DurationPicker)
 
-Before a story is considered complete, every callback prop on the component (`onClick`, `onSelect`, `onAction`, `onChange`, etc.) must be wired to the Storybook actions panel via `argTypes` in the story's `meta`:
-
-```ts
-argTypes: {
-  onAction: { action: "onAction" },
-  onSelect: { action: "onSelect" },
-}
-```
-
-Do not leave any callback prop unwired.
+Every callback prop logs to the actions panel: `argTypes: { onSelect: { action: "onSelect" } }` in `meta`, or `fn()` in its `args`.
 
 ### Story structure
 
@@ -140,7 +129,7 @@ const render: Story["render"] = (args) => {
 };
 ```
 
-Never use `useState` to shadow a prop that is also a Storybook control — the control will appear to change but the component won't update.
+Never copy a control into `useState`: the control would stop updating the component.
 
 ## Styling
 

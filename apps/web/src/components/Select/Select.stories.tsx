@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Select } from "./Select";
 import type { SelectOption } from "./Select";
@@ -52,13 +53,20 @@ export const Focused: Story = {
   args: defaultArgs,
   render: (args) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [value, setValue] = useState(args.value);
+    const [{ value }, updateArgs] = useArgs<{ value: string | undefined }>();
     useEffect(() => {
       containerRef.current?.querySelector("button")?.focus();
     }, []);
     return (
       <div ref={containerRef}>
-        <Select {...args} value={value} onChange={setValue} />
+        <Select
+          {...args}
+          value={value}
+          onChange={(val) => {
+            updateArgs({ value: val });
+            args.onChange?.(val);
+          }}
+        />
       </div>
     );
   },
@@ -68,13 +76,20 @@ export const Open: Story = {
   args: defaultArgs,
   render: (args) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [value, setValue] = useState(args.value);
+    const [{ value }, updateArgs] = useArgs<{ value: string | undefined }>();
     useEffect(() => {
       containerRef.current?.querySelector("button")?.click();
     }, []);
     return (
       <div ref={containerRef} style={{ paddingBottom: "220px" }}>
-        <Select {...args} value={value} onChange={setValue} />
+        <Select
+          {...args}
+          value={value}
+          onChange={(val) => {
+            updateArgs({ value: val });
+            args.onChange?.(val);
+          }}
+        />
       </div>
     );
   },
@@ -89,13 +104,20 @@ export const LongList: Story = {
   },
   render: (args) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [value, setValue] = useState(args.value);
+    const [{ value }, updateArgs] = useArgs<{ value: string | undefined }>();
     useEffect(() => {
       containerRef.current?.querySelector("button")?.click();
     }, []);
     return (
       <div ref={containerRef} style={{ paddingBottom: "260px" }}>
-        <Select {...args} value={value} onChange={setValue} />
+        <Select
+          {...args}
+          value={value}
+          onChange={(val) => {
+            updateArgs({ value: val });
+            args.onChange?.(val);
+          }}
+        />
       </div>
     );
   },
@@ -151,13 +173,20 @@ export const NarrowContainer: Story = {
   args: defaultArgs,
   render: (args) => {
     const wrapperRef = useRef<HTMLDivElement>(null);
-    const [value, setValue] = useState(args.value);
+    const [{ value }, updateArgs] = useArgs<{ value: string | undefined }>();
     useEffect(() => {
       wrapperRef.current?.querySelector("button")?.click();
     }, []);
     return (
       <div ref={wrapperRef} style={{ width: "320px" }}>
-        <Select {...args} value={value} onChange={setValue} />
+        <Select
+          {...args}
+          value={value}
+          onChange={(val) => {
+            updateArgs({ value: val });
+            args.onChange?.(val);
+          }}
+        />
       </div>
     );
   },
