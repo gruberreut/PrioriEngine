@@ -69,7 +69,9 @@ export function TasksPage({ initialState }: TasksPageProps) {
   }
 
   function handleDelete(task: Task) {
-    if (task.hasChildren) {
+    // Checked in the loaded list: `hasChildren` doesn't follow the deletes made here.
+    const hasSubtasks = state.status === "loaded" && state.tasks.some((t) => t.parentId === task.id);
+    if (hasSubtasks) {
       setPendingDeleteId(task.id);
       return;
     }
