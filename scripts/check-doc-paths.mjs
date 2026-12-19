@@ -22,7 +22,15 @@ const CHECKED_DOCS = [
 // per doc, so the same name still counts as stale anywhere else.
 const INTENTIONALLY_MISSING_PATHS_BY_DOC = {
   // Old and rejected layouts, named in the reasoning
-  "documentation/PROCESS.md": ["TASKS.md", "tasks/bugs.md", "design.md"],
+  "documentation/PROCESS.md": [
+    "TASKS.md",
+    "tasks/bugs.md",
+    "design.md",
+    "tasks/TASKS-BUGS.md",
+    "tasks/TASKS-AI-PROCESS.md",
+    "tasks/TASKS-TECH.md",
+    "tasks/TASKS-FEATURES.md",
+  ],
   // Examples of a naming pattern
   "guidelines/COMPONENT_BEST_PRACTICES.md": ["PascalCase.tsx", "PascalCase.stories.tsx", "PascalCase/index.ts"],
   // The agent's memory index, kept outside the repo
@@ -34,12 +42,16 @@ const INTENTIONALLY_MISSING_PATHS_BY_DOC = {
 // as paths, and reported, after the folder itself is renamed or removed.
 const KNOWN_TOP_LEVEL_DIRS = [".claude", ".github", "apps", "documentation", "guidelines", "packages", "scripts", "tasks"];
 
+// Git doesn't keep an empty directory, so one of these is missing whenever its
+// last section is archived (e.g. no open bugs).
+const DIRS_THAT_CAN_BE_EMPTY = ["tasks/bug", "tasks/ai-process", "tasks/tech", "tasks/feature"];
+
 const FILE_EXTENSION = /[^/]\.(md|mdx|ts|tsx|js|mjs|cjs|css|html|json|ya?ml|sh|sql)$/;
 const LINE_REFERENCE_OR_ANCHOR = /((:\d+(-\d+)?)+|#.*)$/;
 const PLACEHOLDER_OR_GLOB = /[<>{}*$~]/;
 
 function listAllPaths(repoFiles) {
-  const allPaths = new Set(repoFiles);
+  const allPaths = new Set([...repoFiles, ...DIRS_THAT_CAN_BE_EMPTY]);
   for (const file of repoFiles) {
     for (let dir = path.posix.dirname(file); dir !== "."; dir = path.posix.dirname(dir)) allPaths.add(dir);
   }

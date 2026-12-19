@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Naming
 
-The app's name is **unsettled** — "Tendril" turned out to already be in use by another app/company and is being replaced. Until a new name is chosen, use **TempAppName** as a placeholder everywhere the app's name would otherwise appear — UI copy, docs, commit messages, general discussion. Don't reintroduce "Tendril" as the product name in new work. See `tasks/TASKS-FEATURES.md` § 41 for the task tracking the eventual real-name rollout (including internal identifiers like the `--tendril-*` token prefix, deliberately left alone for now — see that task for why).
+The app's name is **unsettled** — "Tendril" turned out to already be in use by another app/company and is being replaced. Until a new name is chosen, use **TempAppName** as a placeholder everywhere the app's name would otherwise appear — UI copy, docs, commit messages, general discussion. Don't reintroduce "Tendril" as the product name in new work. See § 41 for the task tracking the eventual real-name rollout (including internal identifiers like the `--tendril-*` token prefix, deliberately left alone for now — see that task for why).
 
 The backend ranking engine (`packages/engine`) is called **Priori Engine** — this name is unaffected and correct to use when specifically discussing the Priori Engine's ranking system itself.
 
@@ -33,28 +33,29 @@ Why: see `documentation/PROCESS.md` § Approval and pacing.
 
 ## Task Tracking
 
-Active and upcoming work is tracked in four files in `tasks/`, and completed work is archived in `tasks/done/` and `tasks/TASKS-DONE.md`:
+Each task section and each bug is its own file in `tasks/`, in the directory of its category:
 
-- `tasks/TASKS-BUGS.md` — known bugs, all in `## 10. Known Bugs`, one `### 10.N` subsection per bug.
-- `tasks/TASKS-AI-PROCESS.md` — AI process: how the agent and the user work in this repo. Agent rule files (`AGENTS.md` and the `CLAUDE.md` files), hooks, skills, PR checks, doc and task templates, and the structure of the task files themselves. Product infrastructure (deployment, analytics, app tooling) stays in `tasks/TASKS-TECH.md`.
-- `tasks/TASKS-TECH.md` — technical tasks: the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), and it isn't AI process.
-- `tasks/TASKS-FEATURES.md` — features: the goal is a behaviour users see. A large feature keeps its technical subtasks, unless a technical part blocks other work or is needed by more than one feature; then it becomes its own `tasks/TASKS-TECH.md` section, linked from the feature with "Depends on §N".
-- `tasks/done/` — the archive: one file per completed section or fixed bug, named `<N>-<category>-<slug>.md`, where the category is `bug`, `ai-process`, `tech` or `feature` (e.g. `69-ai-process-pr-checks-ci.md`, `10.8-bug-subtask-inheritance-in-rank.md`).
-- `tasks/TASKS-DONE.md` — sections and fixed bugs (§ 10) archived before `tasks/done/` existed. § 71 moves its contents into `tasks/done/`.
+- `tasks/bug/` — known bugs, numbered `10.N`.
+- `tasks/ai-process/` — how the agent and the user work in this repo: agent rule files (`AGENTS.md` and the `CLAUDE.md` files), hooks, skills, PR checks, doc and task templates, and the task system itself. Product infrastructure (deployment, analytics, app tooling) is `tech`.
+- `tasks/tech/` — the goal is not a change users can see (refactors, infrastructure, tooling, docs, quality), and it isn't AI process.
+- `tasks/feature/` — the goal is a behaviour users see. A large feature keeps its technical subtasks, unless a technical part blocks other work or is needed by more than one feature; then it becomes its own `tech` section that the feature is blocked by.
+- `tasks/done/` — finished sections and bugs. Older ones are in `tasks/TASKS-DONE.md`, a closed archive: nothing is added to it.
 
-Dependencies between the files are fine in any direction (a feature blocked by a bug, a technical task blocked by a feature).
+**Choosing work.** First run `node scripts/tasks/task-index.mjs`. It goes through the categories in the order above and stops at the first with something ready to start. Anything under "due now" comes first, then the first section that isn't blocked, unless the user picks another. Then read only that section's file. Before starting a feature, check the open `bug` and `tech` sections in the same area (`--all` lists everything) and do those first, or ask the user.
 
-**Read order.** When choosing what to work on, read `tasks/TASKS-BUGS.md` first. Read `tasks/TASKS-AI-PROCESS.md` only when `tasks/TASKS-BUGS.md` has no open, unblocked items, `tasks/TASKS-TECH.md` only when `tasks/TASKS-AI-PROCESS.md` has none either, and `tasks/TASKS-FEATURES.md` only when `tasks/TASKS-TECH.md` has none either, or when the user asks. When an item is blocked by a section in a file you haven't read ("Depends on §N", "Blocked by §N"), read just that section. A section's priority ("high priority", a file's priority-order line) ranks it within its own file; it doesn't change the order the files are read in. Before starting a feature section, check `tasks/TASKS-BUGS.md` and `tasks/TASKS-TECH.md` for open items in the same area and do those first, or ask the user.
+**File format.** The name is `p<1|2|3>-<N>-<category>-<slug>.md`, and the first line is the heading: ``## N. Title (`slug`)``, or `### 10.N Title` for a bug.
 
-**Numbers** are shared across all the task files, `tasks/done/` included, and never renumbered or reused. Take the next one from `scripts/tasks/next-task-number.sh section` (a top-level section) or `bug` (a `### 10.N` bug); it counts open PRs' branches too.
+- **Priority** is only in the file name: p1 high, p2 normal, p3 low or deferred. It ranks a section within its category; changing it is a `git mv`.
+- **Order:** a section that must wait for others has a line `**Blocked by:** § N, § M`, with explanations on the next line.
+- **Dates:** a recurring check is a p1 section per run, with a line `**Not before:** YYYY-MM-DD`. Its last item creates the section for the next run.
+- **Numbers** are never reused. Take the next one from `scripts/tasks/next-task-number.sh section` or `bug`.
+- **References** are the number alone (`§ N`), never the file. To find the file: `git ls-files tasks | grep -E '/(p[1-3]-)?<N>-'`; if there's none, it's in `tasks/TASKS-DONE.md`. A subsection (`§ 24.8`) is inside its section's file, so look up the number before the dot; only bugs (`10.N`) have their own.
 
-**Archiving.** When every item in a top-level numbered section (`## N. ...`) is checked off with no open sub-items left anywhere in it, move that section's full content, unchanged, into a new file `tasks/done/<N>-<category>-<slug>.md` (its number, its category, and the slug from its heading), with a `Type: ai-process`, `Type: tech` or `Type: feature` line directly under its heading. The file name's category matches the `Type:` line. Leave no stub behind: a number missing from the active files is in `tasks/done/` or `tasks/TASKS-DONE.md`. Do not archive a section that has any unchecked item anywhere in it, even if most of it is done — a partially-complete section stays in full, including its already-completed subsections.
+**Archiving.** Once every item in a section is ticked, `git mv` its file into `tasks/done/`, name unchanged, in the same PR. CI (`scripts/tasks/check-tasks-consistency.mjs`) checks this, the format and the numbers.
 
-**Every PR leaves the repo consistent, or the gap tracked.** In the same PR as the change, update the task files so they describe the repository as it will be once the PR merges: tick finished items, reword items the change made out of date, and add new work it uncovered. A PR may leave an inconsistency (a doc describing something not yet built, two docs that disagree, code that doesn't follow a rule yet) only when an item in `tasks/TASKS-*.md` records closing it; add that item in the same PR if none exists.
+**Every PR leaves the repo consistent, or the gap tracked.** In the same PR as the change, update the task files so they describe the repository as it will be once the PR merges: tick finished items, reword items the change made out of date, and add new work it uncovered. A PR may leave an inconsistency (a doc describing something not yet built, two docs that disagree, code that doesn't follow a rule yet) only when an item in a task file records closing it; add that item in the same PR if none exists.
 
-**Exception: Known Bugs.** `tasks/TASKS-BUGS.md` and its `## 10. Known Bugs` header always exist, even with no open bugs — it's the standing place new bugs get filed. Each fixed bug is archived on its own: its full `### 10.N` subsection, unchanged, moves into a new file `tasks/done/10.N-bug-<slug>.md`, with a `Type: bug` line directly under its heading.
-
-**Design docs: HLD, then LLD, then implementation.** Design docs live in `documentation/techDesign/<topic>/`, as `hld.md` (high-level design: decisions, flow, and which components, endpoints and tables are reused, extended or added) and `lld.md` (low-level design: implementation details such as API signatures, data objects, DB table structures and UI components). A new design doc gets a section in `tasks/TASKS-AI-PROCESS.md`, `tasks/TASKS-TECH.md` or `tasks/TASKS-FEATURES.md` in the same change; the section links to the doc, and the doc names its section (file and number) near the top, so each can be found from the other. When a task attached to an HLD is started, the first step is to write its LLD and get it approved. Implementation starts only after that approval.
+**Design docs: HLD, then LLD, then implementation.** Design docs live in `documentation/techDesign/<topic>/`, as `hld.md` (high-level design: decisions, flow, and which components, endpoints and tables are reused, extended or added) and `lld.md` (low-level design: implementation details such as API signatures, data objects, DB table structures and UI components). A new design doc gets a task section in the same change; the section links to the doc, and the doc names its section (`§ N`) near the top, so each can be found from the other. When a task attached to an HLD is started, the first step is to write its LLD and get it approved. Implementation starts only after that approval.
 
 **Push hook.** `.claude/hooks/check-tasks.sh` blocks a push whose commits change no task file; its message gives the opt-out for a change with nothing to track.
 
@@ -70,7 +71,7 @@ Every change lands on `main` through a PR; the "main: PR checks required" rulese
 - Branch from an up-to-date `main`: `git fetch origin`, then confirm local `main` matches `origin/main` before `git checkout -b`.
 
 **Finishing** (only with explicit user approval at each outward-facing step: commit, push, PR creation)
-1. Update the task files (`tasks/TASKS-BUGS.md`, `tasks/TASKS-AI-PROCESS.md`, `tasks/TASKS-TECH.md`, `tasks/TASKS-FEATURES.md`, and `tasks/done/` or `tasks/TASKS-DONE.md` when archiving) for the completed work as a commit on the branch (see § Task Tracking).
+1. Update the task files for the completed work, archiving finished ones, as a commit on the branch (see § Task Tracking).
 2. Run `/code-review` on the branch. Fix its findings, or raise the ones you disagree with with the user, before pushing. It checks the code against the CLAUDE.md rules, including the layer rules in `apps/web/CLAUDE.md` § Layers that lint can't check.
 3. `git fetch origin`, then check divergence in **both** directions before pushing: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry — flag anything unexpected).
 4. Push the branch: `git push -u origin <branch>`.
@@ -105,7 +106,7 @@ When evaluating a technology or architecture decision:
 
 All commands are run from the repository root unless noted. The root `build`, `typecheck`, `test` and `test:coverage` scripts cover `packages/engine` only; web and API have their own workspace scripts, listed after the engine block.
 
-CI (`.github/workflows/pr-checks.yml`) runs every package's typecheck and tests, web lint and build, and `scripts/check-doc-paths.mjs` (backticked paths in the agent docs must exist), on each PR to `main`. Node is 26: `.nvmrc` sets it for CI, and `engines` with `engine-strict` in `.npmrc` makes npm refuse any other major.
+CI (`.github/workflows/pr-checks.yml`) runs every package's typecheck and tests, web lint and build, `scripts/check-doc-paths.mjs` (backticked paths in the agent docs must exist) and the task files' consistency check, on each PR to `main`. Node is 26: `.nvmrc` sets it for CI, and `engines` with `engine-strict` in `.npmrc` makes npm refuse any other major.
 
 ```bash
 npm ci                             # install all workspace dependencies (use this, not npm install)

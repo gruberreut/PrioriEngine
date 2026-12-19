@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Prints the next free task-file number:
-#   section  a new top-level section (## N.) in any tasks/TASKS-*.md file
-#   bug      a new known bug (### 10.N) in tasks/TASKS-BUGS.md
-# Numbers are shared across the task files and tasks/done/ (CLAUDE.md § Task
-# Tracking). It counts the working tree and every remote branch, so a number
+#   section  a new section (## N.)
+#   bug      a new known bug (### 10.N)
+# Numbers are shared across everything in tasks/ (CLAUDE.md § Task Tracking). It
+# reads the headings, so branches that still have the old TASKS-*.md files count
+# too. It counts the working tree and every remote branch, so a number
 # already taken on an open PR's branch isn't handed out again.
 set -euo pipefail
 
@@ -18,9 +19,9 @@ git fetch --quiet --prune origin || echo "warning: git fetch failed; counting th
 
 highest=$(
   {
-    grep -hE "$pattern" tasks/TASKS-*.md tasks/done/*.md || true
+    grep -rhE --include='*.md' "$pattern" tasks || true
     for ref in $(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v '/HEAD$'); do
-      git grep -hE "$pattern" "$ref" -- 'tasks/TASKS-*.md' 'tasks/done/*.md' || true
+      git grep -hE "$pattern" "$ref" -- 'tasks/*.md' || true
     done
   } | sed -E "$number" | sort -n | tail -1
 )
