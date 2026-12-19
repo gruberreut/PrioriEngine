@@ -5,6 +5,7 @@ import { useContexts, useCreateContext, useResolveContextId } from "../../../dat
 import { useCreateTask, useTasksCreatedSince } from "../../../data/tasks";
 import { ListRow } from "../../../components/ListRow/ListRow";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
+import { readSubtaskParent } from "../subtaskCreationUrl";
 import styles from "./TaskCreationPage.module.css";
 import type { ContextItem } from "../../../types/context";
 import type { CreateTaskPayload } from "../../../types/task";
@@ -41,9 +42,8 @@ function CreatedTaskRow({
 export function TaskCreationPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const urlParentId = searchParams.get("parentId");
-  const urlParentTitle = searchParams.get("parentTitle");
-  const urlParentDueDate = searchParams.get("parentDueDate");
+  const urlParent = readSubtaskParent(searchParams);
+  const urlParentId = urlParent?.id ?? null;
   const { contexts, isLoaded: contextsLoaded } = useContexts();
   const { createContext, isSending: sendingContext, nameTakenOnServer, reset: clearNameTakenOnServer } = useCreateContext();
   const { createTask, isSending: sendingTask } = useCreateTask();
@@ -67,13 +67,13 @@ export function TaskCreationPage() {
   // A selected task whose create failed has left the list, and can't be a parent.
   const selectedParent = createdTasks.find((t) => t.id === selectedParentId);
   const validParentId = selectedParent || selectedParentId === urlParentId ? selectedParentId : null;
-  const parentTitle = selectedParent?.title ?? (selectedParentId === urlParentId ? urlParentTitle : null);
+  const parentTitle = selectedParent?.title ?? (selectedParentId === urlParentId ? urlParent?.title : null);
 
   // The chosen parent's own due date, or the nearest one above it: through the
   // tasks created here, up to the parent the page was opened with.
   function findDueDateToInherit(parentId: string | null | undefined): string | null {
     if (!parentId) return null;
-    if (parentId === urlParentId) return urlParentDueDate;
+    if (parentId === urlParent?.id) return urlParent.dueDate;
     const parent = createdTasks.find((t) => t.id === parentId);
     return parent?.dueDate ?? findDueDateToInherit(parent?.parentId);
   }
