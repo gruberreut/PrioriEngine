@@ -156,10 +156,12 @@ export function createTasksHandler(db: Db, devUserId: string) {
         }
 
         const found = await db.transaction(async (tx) => {
-          const [target] = await tx.select().from(tasksTable).where(eq(tasksTable.id, taskId));
+          // One query, so the task and its ancestors come from the same moment
+          // even if another delete commits in between.
+          const rows = await tx.select().from(tasksTable).where(eq(tasksTable.userId, devUserId));
+          const target = rows.find((row) => row.id === taskId);
           if (!target) return false;
 
-          const rows = await tx.select().from(tasksTable).where(eq(tasksTable.userId, target.userId));
           const grouped = groupTasksByParent(rows);
           const directChildren = grouped.get(taskId) ?? [];
 

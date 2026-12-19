@@ -11,3 +11,4 @@ No auth approach (self-rolled sessions vs. a third-party provider, e.g. Auth0/Cl
 - [ ] Wire `provisionDefaultContexts` (§7, implemented in § 54) into the new-user path so every real signup gets its default contexts, same as `seed.ts`'s dev-user path
 - [ ] Replace the loading gate's placeholder auth step (§19) with the real check
 - [ ] Update `ARCHITECTURE.md` recording the auth approach chosen and why
+- [ ] `POST /api/tasks/:id/split`, `POST /api/tasks/:id/snooze` and `PUT /api/tasks/:id` look a task up by id alone, so they'd act on another user's task. Add the user to each lookup, so it's a 404 (as `DELETE` does since § 10.17), with real-DB tests. Must be done before there's more than one user

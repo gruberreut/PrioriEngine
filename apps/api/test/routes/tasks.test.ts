@@ -461,6 +461,17 @@ describe("DELETE /api/tasks/:id", () => {
     expect(res.statusCode).toBe(404);
   });
 
+  it("returns 404 for another user's task, and leaves it alone", async () => {
+    const user = await seedUser();
+    const otherUser = await seedUser();
+    const otherUsersTask = await seedTask(otherUser.id);
+
+    const res = await handle(createTasksHandler(db, user.id), "DELETE", `/api/tasks/${otherUsersTask.id}`);
+
+    expect(res.statusCode).toBe(404);
+    expect(await db.select().from(tasksTable).where(eq(tasksTable.id, otherUsersTask.id))).toHaveLength(1);
+  });
+
   it("reparents direct children to null when childAction is reparent", async () => {
     const user = await seedUser();
     const parent = await seedTask(user.id, { title: "Parent" });
