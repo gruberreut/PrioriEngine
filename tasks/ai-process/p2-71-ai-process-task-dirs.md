@@ -19,8 +19,8 @@ The task system is a tool, not a product: as simple as possible while still lett
 - [x] Replace the Open Issues list in `TASKS-FEATURES.md` with § 89 and § 90; its third issue, the carousel's swipe direction, is already an item in § 33
 
 **Step 2: pure move**
-- [ ] Move every active section and bug into its own file, with no content changes; then delete the four active files
-- [ ] A content-parity script shows each section is identical before and after, and lists every line not carried over (the old files' introductions and the § 10 header). Its output goes in the PR description
+- [x] Move every active section and bug into its own file, with no content changes; then delete the four active files
+- [x] A content-parity script shows each section is identical before and after, and lists every line not carried over (the old files' introductions and the § 10 header). Its output goes in the PR description
 
 **Step 3: content edits**
 - [ ] Remove the priority suffixes, "Priority order" and "Priority:" lines and "filed out of order" notes; add the "Blocked by" lines
