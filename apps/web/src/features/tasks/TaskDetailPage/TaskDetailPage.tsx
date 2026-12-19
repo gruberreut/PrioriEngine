@@ -5,7 +5,7 @@ import { TaskCard } from "../../../entity/TaskCard/TaskCard";
 import { Icon } from "../../../components/Icon/Icon";
 import { Play } from "../../../assets/icons/Play";
 import { getTasks, updateTask, splitTask } from "../../../services/taskService";
-import { resolveTask, getAncestors, getEffectiveDueDate } from "../resolveTask";
+import { resolveTask, getAncestors, getOwnOrInheritedDueDate } from "../resolveTask";
 import { buildSubtaskCreationUrl } from "../subtaskCreationUrl";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskDetailPage.module.css";
@@ -118,7 +118,7 @@ export function TaskDetailPage({ taskId: propTaskId, initialState }: TaskDetailP
       navigate("/tasks/new");
     } else if (actionId === "add-subtask") {
       // Due dates are stored as midnight UTC of the chosen day, so the ISO date part is that day.
-      const dueDate = getEffectiveDueDate(task, ancestors)?.slice(0, 10) ?? null;
+      const dueDate = getOwnOrInheritedDueDate(task, ancestors)?.slice(0, 10) ?? null;
       navigate(buildSubtaskCreationUrl({ id: task.id, title: task.title, dueDate }));
     } else if (actionId === "split") {
       void handleSplit();
