@@ -1,5 +1,7 @@
 ## 31. General failed-backend-call handling (`backend-error-handling`)
 
+**Blocked by:** § 30
+
 Prompted by `TasksPage`'s optimistic delete (§29): rather
 than build a bespoke "something went wrong, click OK to refresh" flow per
 page/action, the app needs one general mechanism for handling a backend call
@@ -7,7 +9,7 @@ that fails (whether following an optimistic update or any other unexpected
 failure) — notify the user once, in one consistent way, and refresh the
 current page's data afterward.
 
-The § 56 client store (in `done/56-tech-client-data-store.md`) changed this section's premise: pages no longer each own their fetch and register a way to refresh it. "Refresh the current page's data" means refetching the store's active queries, and the dialog opens for any store call that fails unexpectedly. A page that still calls `services/` directly isn't covered until its data moves into the store (§ 30).
+The § 56 client store changed this section's premise: pages no longer each own their fetch and register a way to refresh it. "Refresh the current page's data" means refetching the store's active queries, and the dialog opens for any store call that fails unexpectedly. A page that still calls `services/` directly isn't covered until its data moves into the store (§ 30).
 
 - [x] Design where this mechanism lives. **Decided (user, in `documentation/techDesign/client-data-store/hld.md` § Failure path):** one `ConfirmDialog` with a single OK button, mounted once at the app root. The § 56 data layer opens it when a mutation fails unexpectedly. Built before § 56 moves contexts into the store. Rejected: each page rendering its own dialog until this section lands
 - [x] Decide the notification UX. **Decided (user):** show the user an error message, and refresh the page after they confirm it (the current `TasksPage` MVP behaviour). This is the failure path for § 56's optimistic store updates. Rejected: a dismissible toast that refreshes in the background

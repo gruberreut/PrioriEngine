@@ -1,4 +1,4 @@
-## 32. Analytics and error tracking setup (`analytics-setup`) — deferred, low priority
+## 32. Analytics and error tracking setup (`analytics-setup`)
 
 Not needed while the app has a single dev user and no production
 deployment. Once production deployment is under consideration, add a way

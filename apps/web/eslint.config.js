@@ -86,7 +86,7 @@ export default defineConfig([globalIgnores(['dist', 'coverage', 'storybook-stati
   ),
 }, {
   // components/ and entity/: presentational. Data arrives as props.
-  // entity/ may still import features/ until tasks/TASKS-TECH.md § 66.
+  // entity/ may still import features/ until task § 66.
   files: ['src/entity/**/*.{ts,tsx}'],
   ignores: ['src/**/*.test.{ts,tsx}'],
   rules: noRestrictedImports(...presentational),

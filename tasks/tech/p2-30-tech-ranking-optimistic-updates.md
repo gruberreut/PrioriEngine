@@ -1,6 +1,8 @@
 ## 30. Tasks and ranking results in the client store (`ranking-optimistic-updates`)
 
-The rest of the task data, and ranking results, move into the client data store (§ 56, in `done/56-tech-client-data-store.md`): `data/tasks.ts` and `data/ranking.ts`, as planned in `documentation/techDesign/client-data-store/hld.md` § Later moves. Task create is already there.
+**Blocked by:** § 67
+
+The rest of the task data, and ranking results, move into the client data store (§ 56): `data/tasks.ts` and `data/ranking.ts`, as planned in `documentation/techDesign/client-data-store/hld.md` § Later moves. Task create is already there.
 
 Today every page that reads tasks still fetches them itself (`TasksPage`, `TaskDetailPage`, `InProgressPage`, `LoadingGate`), and so does `RankingPage` for ranking results. `RankingPage`'s start, complete, snooze and delete wait for the backend and then call `refreshAfterMutation()`, which resets every slide to `idle` and re-runs `/api/rank` for the slide on screen: a full reload rather than a local update. If the call fails, the page catches the error and does nothing, so the user isn't told. `TasksPage`'s delete (§ 29) is optimistic, with its own "Something went wrong" dialog.
 

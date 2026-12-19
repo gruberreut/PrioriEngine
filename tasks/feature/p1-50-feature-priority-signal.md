@@ -1,6 +1,6 @@
-## 50. Priority signal quality (`priority-signal`) — high priority
+## 50. Priority signal quality (`priority-signal`)
 
-Filed out of order, right after § 48, because it's high priority; the section number doesn't reflect that. Came up while designing AI task input (`documentation/techDesign/ai-task-input/hld.md`).
+Came up while designing AI task input (`documentation/techDesign/ai-task-input/hld.md`).
 
 The ranking is only as good as its inputs, and priority is its main lever. If new tasks always get a middle default, users have little reason to set priority, and ranking ends up driven mostly by energy and duration fit. This touches the core of the product. Making things worse, the ranker doesn't use due dates at all: its urgency term is days since `priorityUpdatedAt`, so a task due tomorrow scores the same as one with no deadline.
 

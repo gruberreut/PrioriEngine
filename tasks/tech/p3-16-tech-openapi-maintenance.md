@@ -1,4 +1,6 @@
-## 16. OpenAPI documentation maintenance (`openapi-maintenance`) — low priority
+## 16. OpenAPI documentation maintenance (`openapi-maintenance`)
+
+**Blocked by:** § 38
 
 Each item waits for its own trigger below; per `CLAUDE.md`'s "smallest footprint" guidance, don't do any of them preemptively. The gate and CORS items' trigger is now met by the planned deployment, and § 37 and § 38 track them.
 

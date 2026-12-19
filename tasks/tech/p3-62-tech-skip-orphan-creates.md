@@ -1,4 +1,4 @@
-## 62. Don't send a create whose referenced context failed to save (`skip-orphan-creates`) — low priority
+## 62. Don't send a create whose referenced context failed to save (`skip-orphan-creates`)
 
 Split out of § 56 (decided, user). `documentation/techDesign/client-data-store/lld.md` § 5 and § 9: a task create queued behind a context create in the shared scope is still sent after that context create fails. After `name_taken` it's redirected to the existing context (`resolveContextId`). After a technical failure, though, the queued task is sent with the failed context's id, so the server rejects it on the foreign key. The context's failure has already opened the central dialog, so the second failure adds nothing the user sees. It's a request that can't succeed. The cached list can't detect this: the optimistic row stays in it until the dialog's refresh lands, which is after the queued task has been sent.
 

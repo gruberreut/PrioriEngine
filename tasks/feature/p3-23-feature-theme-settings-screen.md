@@ -1,4 +1,4 @@
-## 23. Theme settings screen (`theme-settings-screen`) — deferred, low priority
+## 23. Theme settings screen (`theme-settings-screen`)
 
 Since § 22.4, theme has no manual UI: `auto` picks light/dark by time of day (`timeOfDayTheme()` in `useTheme.ts`), and the only override is `window.switchTheme('light' | 'dark' | 'auto')` from the browser console. Build a real settings screen so a user can set this without the console.
 

@@ -1,5 +1,7 @@
 ## 72. `AGENTS.md` as the tool-agnostic entry file (`agents-md-entry`)
 
+**Blocked by:** § 71
+
 Today `CLAUDE.md` holds every rule and `AGENTS.md` holds only the approval policies, so tools that read only `AGENTS.md` miss task tracking, the branch workflow, HLD → LLD and the decision logs.
 
 - [ ] Move every tool-agnostic rule into `AGENTS.md`, starting with a short routing table: where things live, and what to read for which kind of task

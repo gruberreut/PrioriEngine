@@ -2,7 +2,9 @@
 
 HLD: `documentation/techDesign/ai-integration/hld.md`. **Has an HLD: its LLD must be written and approved before implementation starts.** Project-wide foundation for AI features: Claude via `@anthropic-ai/sdk` in one `apps/api/src/ai/` module, structured output only (no tools), user input treated as data never instructions, opt-in consent with a Settings toggle, a strictly enforced per-user allowance, and metadata-only usage logging. First consumer: § 53.
 
-**Blocked by:** § 34 (Auth). The allowance and consent are per user. The pricing research below is not blocked and can start now.
+**Blocked by:** § 34
+
+The allowance and consent are per user. The pricing research below is not blocked and can start now.
 
 - [ ] **First: research AI pricing.** Per-model token prices, what one task-drafting call costs (typical and worst-case input, `max_tokens` output, with and without prompt caching), the Console's spend limits, and what an allowance per user per period would cost at expected usage. Leaning towards a low-cost model, since task drafting is a fairly simple extraction job; the research should confirm it's enough. Write the findings into the AI integration doc
 - [ ] Decide the allowance period (daily, monthly or rolling) and size, from the pricing research

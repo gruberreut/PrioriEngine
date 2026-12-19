@@ -23,9 +23,9 @@ The task system is a tool, not a product: as simple as possible while still lett
 - [x] A content-parity script shows each section is identical before and after, and lists every line not carried over (the old files' introductions and the § 10 header). Its output goes in the PR description
 
 **Step 3: content edits**
-- [ ] Remove the priority suffixes, "Priority order" and "Priority:" lines and "filed out of order" notes; add the "Blocked by" lines
-- [ ] Turn references that name one of the four active files into `§ N`, in active sections, code comments and docs, and fix the wrong one in `.github/workflows/storybook-pages.yml`. Archived sections stay unchanged
-- [ ] Reword items this section makes out of date (§ 70, § 73, § 86, § 88), and put the next runtime check's date in § 74's title
+- [x] Remove the priority suffixes, "Priority order" and "Priority:" lines and "filed out of order" notes; add the "Blocked by" lines
+- [x] Turn references that name one of the four active files into `§ N`, in active sections, code comments and docs, and fix the wrong one in `.github/workflows/storybook-pages.yml`. Archived sections stay unchanged
+- [x] Reword items this section makes out of date (§ 70, § 73, § 86, § 88), and put the next runtime check's date in § 74's title
 
 **Step 4: rules and tooling**
 - [ ] `CLAUDE.md` § Task Tracking: run the index script first; shorten the numbering and archiving procedures to a pointer. Update `tasks/README.md`. Both say `TASKS-DONE.md` is a closed archive
@@ -33,6 +33,8 @@ The task system is a tool, not a product: as simple as possible while still lett
 - [ ] `scripts/tasks/next-task-number.sh`: read the new layout, and both layouts on open PRs' branches
 - [ ] The `finish-pr` and `harness-review` skills, `.github/pull_request_template.md`, and the file list and allowed old names in `scripts/check-doc-paths.mjs`
 - [ ] Run the scripts' tests and the consistency check as a CI job, and add it to the "main: PR checks required" ruleset
+
+- [ ] Decide where § 74's standing runtime check goes. It's never ticked, so once § 74 is unblocked the index always stops at technical work and never reaches features; and its date isn't shown while a bug or AI process section is open
 
 **Step 5: record the decision**
 - [ ] `documentation/PROCESS.md` § Task tracking: the decision, the entries it supersedes, and the rejected alternatives: keep the single files; a generated index over them; committed `INDEX.md` files kept in sync by CI; priority in a header line. Include the words read to choose work, before and after

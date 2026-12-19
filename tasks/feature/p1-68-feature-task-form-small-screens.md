@@ -1,6 +1,6 @@
-## 68. Task form fits small phones (`task-form-small-screens`) — high priority
+## 68. Task form fits small phones (`task-form-small-screens`)
 
-Filed out of order, right after § 50, because it's high priority; the section number doesn't reflect that. Found by the user in Storybook during § 56 (`tasks/TASKS-TECH.md`).
+Found by the user in Storybook during § 56.
 
 At 320×568, `TaskCreationForm` overflows horizontally: the priority field does, and so do the Add and Cancel buttons in the new-context row. The overflow starts in `PriorityPicker` (`src/features/tasks/PriorityPicker/`, which uses `SplitGroup`). The fix isn't decided yet.
 

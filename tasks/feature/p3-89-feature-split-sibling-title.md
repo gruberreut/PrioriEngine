@@ -1,4 +1,4 @@
-## 89. Title of the new task created by a split (`split-sibling-title`) — low priority
+## 89. Title of the new task created by a split (`split-sibling-title`)
 
 `POST /api/tasks/:id/split` creates the blank sibling with `title: ""`.
 

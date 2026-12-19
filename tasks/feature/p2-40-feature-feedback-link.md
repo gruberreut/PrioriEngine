@@ -1,6 +1,6 @@
 ## 40. In-app feedback link (`feedback-link`)
 
-**Depends on:** §37's feedback-loop item — the form needs to be published before this points anywhere real (it can stay titled "Priori" until §41 picks a real name — see §37).
+**Depends on:** §37's feedback-loop item — the form needs to be published before this points anywhere real (it can stay titled "Priori" until §41 picks a real name — see §37). It isn't a "Blocked by" line, because § 37 lists this section as one of its own items: if the form isn't published yet, publish it first.
 
 Decided: testers reach the "Priori Beta Feedback" Google Form through a button inside the app, not a manually-sent link (see §37).
 
