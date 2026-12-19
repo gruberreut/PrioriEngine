@@ -45,6 +45,44 @@
   border-color: var(--input-border-error);
 }
 
+.inputRow {
+  position: relative;
+  display: grid;
+}
+
+.dateIcon {
+  display: none;
+}
+
+/* Our icon stands in for the browser's, which stays on top, invisible, to open
+   the date picker. Browsers that can't hide theirs (Firefox) keep it. */
+@supports selector(::-webkit-calendar-picker-indicator) {
+  .control::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: var(--input-height);
+    height: auto;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .dateIcon {
+    position: absolute;
+    inset-block: 0;
+    right: var(--input-pad-x);
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .control:disabled + .dateIcon {
+    opacity: 0.4;
+  }
+}
+
 .textarea {
   height: auto;
   min-height: var(--input-min-height);

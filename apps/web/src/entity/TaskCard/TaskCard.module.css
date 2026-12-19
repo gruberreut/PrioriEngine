@@ -71,6 +71,12 @@
   text-transform: capitalize;
 }
 
+.dueDate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .locationMeta {
   display: flex;
   align-items: center;

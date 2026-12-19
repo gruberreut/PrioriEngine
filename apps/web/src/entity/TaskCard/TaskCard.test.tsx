@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { TaskCard } from "./TaskCard";
 import type { Task } from "../../types/task";
@@ -25,6 +25,14 @@ const task: Task = {
   lastSuggestedAt: null,
 };
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-19T12:00:00.000Z") });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("TaskCard", () => {
   it("shows the task's own due date and context over inherited ones", () => {
     const ownAndInherited = {
@@ -36,7 +44,7 @@ describe("TaskCard", () => {
     };
     render(<TaskCard task={ownAndInherited} contexts={contexts} />);
 
-    expect(screen.getByText("Due 1 Feb 2027")).toBeTruthy();
+    expect(screen.getByText("1 Feb 2027")).toBeTruthy();
     expect(screen.getByText("Errands")).toBeTruthy();
     expect(screen.queryByText("Garden")).toBeNull();
   });
@@ -45,14 +53,25 @@ describe("TaskCard", () => {
     const inheritedOnly = { ...task, inheritedDueDate: "2027-03-01T00:00:00.000Z", inheritedContextId: "c-garden" };
     render(<TaskCard task={inheritedOnly} contexts={contexts} />);
 
-    expect(screen.getByText("Due 1 Mar 2027")).toBeTruthy();
+    expect(screen.getByText("1 Mar 2027")).toBeTruthy();
     expect(screen.getByText("Garden")).toBeTruthy();
   });
 
   it("shows neither when there are none", () => {
     render(<TaskCard task={task} contexts={contexts} />);
 
-    expect(screen.queryByText(/^Due/)).toBeNull();
+    expect(screen.queryByRole("img", { name: "Due" })).toBeNull();
     expect(screen.queryByText("Garden")).toBeNull();
+  });
+
+  it.each([
+    ["without the year when it's this year", "2026-12-31T00:00:00.000Z", "31 Dec"],
+    ["with the year when it's a later one", "2027-01-01T00:00:00.000Z", "1 Jan 2027"],
+    ["with the year when it's an earlier one", "2025-12-31T00:00:00.000Z", "31 Dec 2025"],
+  ])("shows the due date %s", (_, dueDate, shownDate) => {
+    render(<TaskCard task={{ ...task, dueDate }} />);
+
+    expect(screen.getByRole("img", { name: "Due" })).toBeTruthy();
+    expect(screen.getByText(shownDate)).toBeTruthy();
   });
 });

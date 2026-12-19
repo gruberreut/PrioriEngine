@@ -136,8 +136,15 @@ export const LocationAnywhere: StoryObj<typeof TaskCard> = {
 
 // Due date and context
 
-export const WithDueDate: StoryObj<typeof TaskCard> = {
-  args: { ...defaultArgs, task: { ...task, dueDate: "2027-03-01T00:00:00.000Z" } },
+const thisYear = new Date().getFullYear();
+
+export const DueThisYear: StoryObj<typeof TaskCard> = {
+  args: { ...defaultArgs, task: { ...task, dueDate: `${thisYear}-03-01T00:00:00.000Z` } },
+};
+
+/** The year is shown only when it isn't the current one. */
+export const DueNextYear: StoryObj<typeof TaskCard> = {
+  args: { ...defaultArgs, task: { ...task, dueDate: `${thisYear + 1}-03-01T00:00:00.000Z` } },
 };
 
 /** Neither is set on the task, so the nearest ancestor's are shown. */

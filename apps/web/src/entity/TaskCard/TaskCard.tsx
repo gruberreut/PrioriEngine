@@ -6,6 +6,7 @@ import { ScoreBreakdown, type ScoreBreakdownData } from "../../features/ranking/
 import { LocationIcon } from "../../features/ranking/LocationIcon/LocationIcon";
 import { Icon } from "../../components/Icon/Icon";
 import { SpinnerArc } from "../../assets/icons/SpinnerArc";
+import { Calendar } from "../../assets/icons/Calendar";
 import { CheckCircle } from "../../assets/icons/CheckCircle";
 import { Breadcrumbs } from "../../components/Breadcrumbs/Breadcrumbs";
 import { ActionButton } from "../../components/ActionButton/ActionButton";
@@ -32,13 +33,18 @@ export interface TaskCardProps {
   onAction?: (actionId: string) => void;
 }
 
-// Due dates are stored as midnight UTC of the chosen day, so they're shown in UTC.
-const dueDateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+/** "1 Mar", or "1 Mar 2028" when it isn't this year. */
+function formatDueDate(dueDate: string): string {
+  // Due dates are stored as midnight UTC of the chosen day, so they're read in UTC.
+  const date = new Date(dueDate);
+  const isThisYear = date.getUTCFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: isThisYear ? undefined : "numeric",
+    timeZone: "UTC",
+  });
+}
 
 export function TaskCard({ task, contexts = [], breakdown, explain = false, flavor = "outlined", selected = false, actions, showActionLabels = false, onSelect, onAction }: TaskCardProps) {
   const inProgress = task.status === "in_progress";
@@ -65,7 +71,12 @@ export function TaskCard({ task, contexts = [], breakdown, explain = false, flav
           <span>{task.duration} min</span>
           <span className={styles.context}>{task.energyRequired} energy</span>
           {contextName && <span>{contextName}</span>}
-          {dueDate && <span>Due {dueDateFormat.format(new Date(dueDate))}</span>}
+          {dueDate && (
+            <span className={styles.dueDate}>
+              <Icon asset={Calendar} label="Due" size={18} />
+              <span>{formatDueDate(dueDate)}</span>
+            </span>
+          )}
           {task.location && (
             <span className={styles.locationMeta}>
               <LocationIcon location={task.location} size={18} />

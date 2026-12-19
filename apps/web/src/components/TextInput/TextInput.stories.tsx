@@ -73,6 +73,16 @@ export const Error: Story = {
   render,
 };
 
+export const DateInput: Story = {
+  args: { ...defaultArgs, label: "Due date", placeholder: undefined, type: "date", value: "2027-03-01" },
+  render,
+};
+
+export const DateInputDisabled: Story = {
+  args: { ...defaultArgs, label: "Due date", placeholder: undefined, type: "date", value: "2027-03-01", disabled: true },
+  render,
+};
+
 export const TextareaAtMinHeight: Story = {
   args: { ...defaultArgs, label: "Notes", placeholder: "Add any extra detail…" },
   render: (args) => {
