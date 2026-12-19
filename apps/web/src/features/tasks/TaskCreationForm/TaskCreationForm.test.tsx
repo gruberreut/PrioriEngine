@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeAll } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TaskCreationForm, type TaskCreationFormProps } from "./TaskCreationForm";
 import type { ContextItem } from "../../../types/context";
@@ -174,6 +174,79 @@ describe("TaskCreationForm", () => {
       await userEvent.click(screen.getByRole("button", { name: "Save task" }));
 
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: null }));
+    });
+  });
+
+  describe("the due date of an urgent task", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function renderWithTitle(onSubmit: TaskCreationFormProps["onSubmit"]) {
+      render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} />);
+      await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "File the tax return");
+    }
+
+    // A date input has no role, and userEvent can't clear one reliably in jsdom.
+    function setDueDate(value: string) {
+      fireEvent.change(screen.getByLabelText("Due date"), { target: { value } });
+    }
+
+    const choosePriority = (name: string) => userEvent.click(screen.getByRole("radio", { name }));
+    const save = () => userEvent.click(screen.getByRole("button", { name: "Save task" }));
+
+    // Just after midnight and just before it: one of them is on another UTC day
+    // in any time zone that isn't UTC.
+    it.each([
+      ["just after midnight", new Date(2027, 0, 14, 0, 30)],
+      ["just before midnight", new Date(2027, 0, 14, 23, 30)],
+    ])("submits the date shown, tomorrow in local time, when it's left unchanged (%s)", async (_, now) => {
+      vi.useFakeTimers({ toFake: ["Date"], now });
+      const onSubmit = vi.fn();
+      await renderWithTitle(onSubmit);
+
+      await choosePriority("Urgent");
+      expect(screen.getByLabelText("Due date")).toHaveProperty("value", "2027-01-15");
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ priority: 1, dueDate: "2027-01-15" }));
+    });
+
+    it("submits the date the user picks", async () => {
+      const onSubmit = vi.fn();
+      await renderWithTitle(onSubmit);
+
+      await choosePriority("Urgent");
+      setDueDate("2027-03-01");
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ dueDate: "2027-03-01" }));
+    });
+
+    it("submits no due date once another priority hides it", async () => {
+      const onSubmit = vi.fn();
+      await renderWithTitle(onSubmit);
+
+      await choosePriority("Urgent");
+      await choosePriority("Soon");
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ priority: 3, dueDate: null }));
+    });
+
+    it("requires a date when the user clears it", async () => {
+      const onSubmit = vi.fn();
+      await renderWithTitle(onSubmit);
+
+      await choosePriority("Urgent");
+      setDueDate("");
+      await save();
+
+      expect(screen.getByText("Due date is required")).toBeTruthy();
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      setDueDate("2027-03-01");
+      expect(screen.queryByText("Due date is required")).toBeNull();
     });
   });
 

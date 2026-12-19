@@ -1,12 +1,7 @@
 import { TextInput } from "../../../components/TextInput/TextInput";
 import { SplitGroup } from "../../../components/SplitGroup/SplitGroup";
+import { requiresDueDate } from "../../../domain/tasks";
 import styles from "./PriorityPicker.module.css";
-
-function getTomorrow(): string {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
 
 const OPTIONS = [
   { label: "Urgent", value: 1 },
@@ -21,6 +16,7 @@ export interface PriorityPickerProps {
   onChange: (value: number) => void;
   dueDate?: string;
   onDueDateChange?: (date: string) => void;
+  dueDateError?: string;
   label?: string;
   disabled?: boolean;
 }
@@ -30,6 +26,7 @@ export function PriorityPicker({
   onChange,
   dueDate,
   onDueDateChange,
+  dueDateError,
   label,
   disabled = false,
 }: PriorityPickerProps) {
@@ -45,13 +42,14 @@ export function PriorityPicker({
         label={label ?? "Priority"}
         disabled={disabled}
       />
-      {value === 1 && (
+      {requiresDueDate(value) && (
         <TextInput
           label="Due date"
           hideLabel
           type="date"
-          value={dueDate ?? getTomorrow()}
+          value={dueDate ?? ""}
           onChange={(val) => onDueDateChange?.(val)}
+          error={dueDateError}
           disabled={disabled}
         />
       )}
