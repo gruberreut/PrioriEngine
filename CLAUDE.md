@@ -105,7 +105,7 @@ When evaluating a technology or architecture decision:
 
 All commands are run from the repository root unless noted. The root `build`, `typecheck`, `test` and `test:coverage` scripts cover `packages/engine` only; web and API have their own workspace scripts, listed after the engine block.
 
-CI (`.github/workflows/pr-checks.yml`) runs every package's typecheck and tests, and web lint and build, on each PR to `main`. Node is 26: `.nvmrc` sets it for CI, and `engines` with `engine-strict` in `.npmrc` makes npm refuse any other major.
+CI (`.github/workflows/pr-checks.yml`) runs every package's typecheck and tests, web lint and build, and `scripts/check-doc-paths.mjs` (backticked paths in the agent docs must exist), on each PR to `main`. Node is 26: `.nvmrc` sets it for CI, and `engines` with `engine-strict` in `.npmrc` makes npm refuse any other major.
 
 ```bash
 npm ci                             # install all workspace dependencies (use this, not npm install)

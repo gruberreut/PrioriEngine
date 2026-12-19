@@ -16,13 +16,14 @@ Stale agent context has already needed a fix once (commit 2811b98, "Split CLAUDE
 
 Related: § 36 and § 84's spec/route sync check, which follow the same allowlisted-check pattern.
 
-- [ ] Script that checks every backticked path in `AGENTS.md`, the `CLAUDE.md` files, `documentation/PROCESS.md`, `guidelines/`, `tasks/README.md` and `.claude/skills/` resolves
-- [ ] Allowlist for intentional mentions: historical names (`TASKS.md`, `design.md` in `documentation/PROCESS.md`) and placeholders (`PascalCase.tsx` in `guidelines/COMPONENT_BEST_PRACTICES.md`)
-- [ ] Run it as its own job in § 69's workflow, and add the job to the "main: PR checks required" ruleset so a red check blocks the merge
-- [ ] Run it in a `git commit` hook when any of the checked files change
+- [x] Script that checks every backticked path in `AGENTS.md`, the `CLAUDE.md` files, `documentation/PROCESS.md`, `guidelines/`, `tasks/README.md` and `.claude/skills/` resolves: `scripts/check-doc-paths.mjs`, with tests in `scripts/check-doc-paths.test.mjs`
+- [x] Allowlist for intentional mentions: historical names (`TASKS.md`, `design.md` in `documentation/PROCESS.md`) and placeholders (`PascalCase.tsx` in `guidelines/COMPONENT_BEST_PRACTICES.md`)
+- [x] Run it as its own job (`doc-paths`) in § 69's workflow
+- [ ] Add the job to the "main: PR checks required" ruleset so a red check blocks the merge
+- [x] Decided (user, 2026-12-19): no `git commit` hook; CI alone catches a stale path before the merge (`documentation/PROCESS.md` § CI)
 - [ ] Keep its file list current as § 71 and § 72 move files
 
-**Verified by:** the CI job is green on the PR, and a throwaway commit citing a missing path is blocked by the hook and turns the CI job red.
+**Verified by:** the CI job is green on the PR, and a throwaway commit citing a missing path turns it red.
 
 ---
 
