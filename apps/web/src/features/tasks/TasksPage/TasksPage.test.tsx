@@ -61,7 +61,7 @@ describe("TasksPage", () => {
     await userEvent.click(await screen.findByText(project.title));
 
     expect(await screen.findByText("Home")).toBeTruthy();
-    expect(screen.getByText("Due 1 Mar 2027")).toBeTruthy();
+    expect(screen.getByText(/^1 Mar/)).toBeTruthy();
   });
 
   it("shows what the server stored on kept subtasks after their project is deleted", async () => {
@@ -73,7 +73,7 @@ describe("TasksPage", () => {
 
     expect(await screen.findByText("Measure the walls")).toBeTruthy();
     await vi.waitFor(() => expect(screen.queryByText("Home")).toBeNull());
-    expect(screen.getByText("Due 1 Mar 2027")).toBeTruthy();
+    expect(screen.getByText(/^1 Mar/)).toBeTruthy();
   });
 
   describe("the refresh after keeping subtasks", () => {

@@ -1,5 +1,7 @@
 import { useId } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { Calendar } from "../../assets/icons/Calendar";
+import { Icon } from "../Icon/Icon";
 import styles from "./TextInput.module.css";
 
 interface FieldChromeProps {
@@ -64,19 +66,26 @@ export function TextInput({
       help={help}
       error={error}
       renderControl={({ id, describedBy }) => (
-        <input
-          id={id}
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          disabled={disabled}
-          autoFocus={autoFocus}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className={[styles.control, error ? styles.controlError : ""].filter(Boolean).join(" ")}
-        />
+        <div className={styles.inputRow}>
+          <input
+            id={id}
+            type={type}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            disabled={disabled}
+            autoFocus={autoFocus}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            className={[styles.control, error ? styles.controlError : ""].filter(Boolean).join(" ")}
+          />
+          {type === "date" && (
+            <span className={styles.dateIcon} aria-hidden="true">
+              <Icon asset={Calendar} label="Calendar" size={18} />
+            </span>
+          )}
+        </div>
       )}
     />
   );

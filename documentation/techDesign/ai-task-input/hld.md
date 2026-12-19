@@ -117,7 +117,7 @@ All of these run in the browser on the draft tree and make no AI call: no allowa
 Drafts are shown with `TaskCard`. Whether that means extending `TaskCard` (e.g. a new `flavor`) or building a review page that composes it is decided once the results design exists. It should be coordinated with § 47 (the `TaskCard` design review). The design has to cover:
 
 - the draft tree (nesting, existing-project breadcrumbs)
-- priority and due date on the card, since `TaskCard` shows neither today
+- priority on the card, since `TaskCard` doesn't show it today (it shows the due date)
 - how guessed (non-stated) values are distinguished from stated ones, per field
 - how open questions are shown and answered, including the default
 - the recurrence note
