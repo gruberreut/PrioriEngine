@@ -53,11 +53,9 @@ Each task section and each bug is its own file in `tasks/`, in the directory of 
 
 **Archiving.** Once every item in a section is ticked, `git mv` its file into `tasks/done/`, name unchanged, in the same PR. CI (`scripts/tasks/check-tasks-consistency.mjs`) checks this, the format and the numbers.
 
-**Every PR leaves the repo consistent, or the gap tracked.** In the same PR as the change, update the task files so they describe the repository as it will be once the PR merges: tick finished items, reword items the change made out of date, and add new work it uncovered. A PR may leave an inconsistency (a doc describing something not yet built, two docs that disagree, code that doesn't follow a rule yet) only when an item in a task file records closing it; add that item in the same PR if none exists.
+**Every PR leaves the repo consistent, or the gap tracked** (a push hook checks). In the same PR as the change, update the task files so they describe the repository as it will be once the PR merges: tick finished items, reword items the change made out of date, and add new work it uncovered. A PR may leave an inconsistency (a doc describing something not yet built, two docs that disagree, code that doesn't follow a rule yet) only when an item in a task file records closing it; add that item in the same PR if none exists.
 
 **Design docs: HLD, then LLD, then implementation.** Design docs live in `documentation/techDesign/<topic>/`, as `hld.md` (high-level design: decisions, flow, and which components, endpoints and tables are reused, extended or added) and `lld.md` (low-level design: implementation details such as API signatures, data objects, DB table structures and UI components). A new design doc gets a task section in the same change; the section links to the doc, and the doc names its section (`§ N`) near the top, so each can be found from the other. When a task attached to an HLD is started, the first step is to write its LLD and get it approved. Implementation starts only after that approval.
-
-**Push hook.** `.claude/hooks/check-tasks.sh` blocks a push whose commits change no task file; its message gives the opt-out for a change with nothing to track.
 
 Why: see `documentation/PROCESS.md` § Task tracking, § Hooks and § Documentation.
 
@@ -106,7 +104,7 @@ When evaluating a technology or architecture decision:
 
 All commands are run from the repository root unless noted. The root `build`, `typecheck`, `test` and `test:coverage` scripts cover `packages/engine` only; web and API have their own workspace scripts, listed after the engine block.
 
-CI (`.github/workflows/pr-checks.yml`) runs every package's typecheck and tests, web lint and build, `scripts/check-doc-paths.mjs` (backticked paths in the agent docs must exist) and the task files' consistency check, on each PR to `main`. Node is 26: `.nvmrc` sets it for CI, and `engines` with `engine-strict` in `.npmrc` makes npm refuse any other major.
+CI (`.github/workflows/pr-checks.yml`) runs every package's checks on each PR to `main`. Node is 26; npm refuses any other major.
 
 ```bash
 npm ci                             # install all workspace dependencies (use this, not npm install)
