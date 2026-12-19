@@ -29,3 +29,22 @@ export function groupTasksByParent<T extends { id: string; parentId: string | nu
 
   return grouped;
 }
+
+/** The nearest due date above a task: its parent's, or else the next ancestor's that has one. */
+export function findInheritedDueDate(
+  task: { parentId: string | null },
+  tasks: { id: string; parentId: string | null; dueDate: Date | null }[]
+): Date | null {
+  const tasksById = new Map(tasks.map((t) => [t.id, t]));
+  // Nothing in the schema prevents a parent cycle, so stop at a repeated ancestor.
+  const visitedIds = new Set<string>();
+  let ancestorId = task.parentId;
+  while (ancestorId && !visitedIds.has(ancestorId)) {
+    visitedIds.add(ancestorId);
+    const ancestor = tasksById.get(ancestorId);
+    if (!ancestor) return null;
+    if (ancestor.dueDate) return ancestor.dueDate;
+    ancestorId = ancestor.parentId;
+  }
+  return null;
+}
