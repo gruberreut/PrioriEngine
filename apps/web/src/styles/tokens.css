@@ -214,7 +214,7 @@
    has no way to share a declaration block between a bare selector and one
    nested in @media without a preprocessor or build step. See
    ARCHITECTURE.md for the accepted trade-off and the token-parity guardrail
-   that keeps the two blocks in sync (test/tokenParity.test.ts).
+   that keeps the two blocks in sync (src/styles/tokens.parity.test.ts).
 
    Mode-independent scales (radius, spacing, heights, focus, motion, z-index,
    type) are deliberately absent here — they are declared once above. */

@@ -1,6 +1,6 @@
 # Runs each package's checks, the agent docs' path check and the task files'
-# consistency check on every PR to main, one job each, so each shows on the PR as its own named check. See tasks/done/69-ai-process-pr-checks-ci.md
-# (§ 69) and documentation/PROCESS.md § CI.
+# consistency check on every PR to main, one job each, so each shows on the PR as its own named check. See § 69 and
+# documentation/PROCESS.md § CI.
 name: PR checks
 
 on:
