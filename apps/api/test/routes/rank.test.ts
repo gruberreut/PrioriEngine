@@ -212,4 +212,43 @@ describe("POST /api/rank", () => {
     expect(body.top).toHaveLength(1);
     expect(body.top[0]!.task.title).toBe("Physical task");
   });
+
+  describe("validates its parameters", () => {
+    const validParams = { availableTime: 30, energyLevel: "medium" };
+
+    it.each<[string, Record<string, unknown>, string]>([
+      ["a non-numeric available time", { availableTime: "abc" }, "availableTime"],
+      ["a numeric string as available time", { availableTime: "30" }, "availableTime"],
+      ["a zero available time", { availableTime: 0 }, "availableTime"],
+      ["a negative available time", { availableTime: -10 }, "availableTime"],
+      ["a null available time", { availableTime: null }, "availableTime"],
+      ["a non-numeric limit", { limit: "abc" }, "limit"],
+      ["a fractional limit", { limit: 1.5 }, "limit"],
+      ["a zero limit", { limit: 0 }, "limit"],
+      ["an unknown energy level", { energyLevel: "extreme" }, "energyLevel"],
+      ["an unknown location", { location: "moon" }, "location"],
+      ["a non-string context", { context: 7 }, "context"],
+      ["a non-boolean explain", { explain: "yes" }, "explain"],
+    ])("returns 400 for %s", async (_, overrides, invalidField) => {
+      const user = await seedUser();
+      const res = await rank(createRankHandler(db, user.id), { ...validParams, ...overrides });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "invalid_rank_param", field: invalidField });
+    });
+
+    it("applies the defaults to omitted parameters", async () => {
+      const user = await seedUser();
+      await seedTask(user.id, { title: "Half an hour", duration: 30 });
+      const res = await rank(createRankHandler(db, user.id), {});
+      expect(res.statusCode).toBe(200);
+      expect(res.body()).toMatchObject({ top: [{ breakdown: { durationMatch: "exact" } }] });
+    });
+
+    it("returns 400 for a body that isn't a JSON object", async () => {
+      const user = await seedUser();
+      const res = mockRes();
+      await createRankHandler(db, user.id)(mockReq("[]"), res, "/api/rank", "POST");
+      expect(res.statusCode).toBe(400);
+    });
+  });
 });

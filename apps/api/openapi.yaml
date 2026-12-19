@@ -85,7 +85,19 @@ paths:
                       hasChildren: false
                     exclusions: []
         '400':
-          description: Invalid request body
+          description: >
+            The body isn't a JSON object, or a parameter is invalid (code
+            `invalid_rank_param`, with its name in `field`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Invalid availableTime
+                code: invalid_rank_param
+                field: availableTime
+        '500':
+          description: Database error
           content:
             application/json:
               schema:
@@ -156,8 +168,10 @@ paths:
                 $ref: '#/components/schemas/Task'
         '400':
           description: >
-            Invalid body; title missing, empty, or whitespace-only; or priority 1
-            with no due date of its own or an ancestor's (code `due_date_required`)
+            Invalid body; title missing, empty, or whitespace-only; a `parentId`
+            that isn't another of the user's tasks (code `invalid_parent`); or
+            priority 1 with no due date of its own or an ancestor's (code
+            `due_date_required`)
           content:
             application/json:
               schema:
@@ -167,6 +181,11 @@ paths:
                   summary: Title missing
                   value:
                     error: Title is required
+                invalidParent:
+                  summary: Parent unknown, another user's, or the task itself
+                  value:
+                    error: Parent task not found
+                    code: invalid_parent
                 dueDateRequired:
                   summary: Priority 1 without an own or inherited due date
                   value:
@@ -465,6 +484,9 @@ components:
         code:
           type: string
           description: Machine-readable error code, on errors the client handles itself (e.g. a 409).
+        field:
+          type: string
+          description: The invalid field's name, on errors about one field.
 
     EnergyLevel:
       type: string
@@ -689,13 +711,17 @@ components:
 
     RankRequest:
       type: object
-      required: [availableTime, energyLevel]
       properties:
         availableTime:
           type: number
+          minimum: 0
+          exclusiveMinimum: true
+          default: 30
           description: Minutes
         energyLevel:
-          $ref: '#/components/schemas/EnergyLevel'
+          allOf:
+            - $ref: '#/components/schemas/EnergyLevel'
+          default: medium
         context:
           type: string
           description: Filters to a single context label. Omit to include all contexts.
@@ -707,6 +733,7 @@ components:
           default: false
         limit:
           type: integer
+          minimum: 1
           default: 3
 
     RankedTaskSummary:

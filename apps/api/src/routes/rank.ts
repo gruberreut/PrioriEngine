@@ -6,6 +6,7 @@ import { contexts as contextsTable } from "../db/schema.js";
 import { rankFromPayload } from "@priori/engine";
 import type { RawTask, RuntimeParams } from "@priori/engine";
 import { json, readBody } from "../lib/http.js";
+import { isPositiveNumber, parseJsonObject } from "../lib/validation.js";
 import { groupTasksByParent, queryTasks } from "../db/queries.js";
 
 type Db = NodePgDatabase<typeof schema>;
@@ -34,6 +35,27 @@ function toEngineTask(row: TaskRow, contextNameById: Map<string, string>): RawTa
   };
 }
 
+type RequestedRankParams = Omit<RuntimeParams, "currentTime">;
+
+const ENERGY_LEVELS: unknown[] = ["low", "medium", "high"];
+const LOCATIONS: unknown[] = ["home", "in-person", "anywhere"];
+
+const RANK_PARAM_CHECKS: Record<string, (value: unknown) => boolean> = {
+  availableTime: isPositiveNumber,
+  energyLevel: (value) => ENERGY_LEVELS.includes(value),
+  context: (value) => typeof value === "string",
+  location: (value) => LOCATIONS.includes(value),
+  explain: (value) => typeof value === "boolean",
+  limit: (value) => isPositiveNumber(value) && Number.isInteger(value),
+};
+
+/** The name of the first invalid parameter, or undefined. An omitted one is valid: it gets its default. */
+function findInvalidRankParam(body: Record<string, unknown>): string | undefined {
+  return Object.keys(RANK_PARAM_CHECKS).find(
+    (name) => body[name] !== undefined && !RANK_PARAM_CHECKS[name]!(body[name])
+  );
+}
+
 export function createRankHandler(db: Db, userId: string) {
   return async (
     req: IncomingMessage,
@@ -43,13 +65,23 @@ export function createRankHandler(db: Db, userId: string) {
   ): Promise<boolean> => {
     if (method === "POST" && pathname === "/api/rank") {
       try {
-        const [bodyText, taskRows, contextRows] = await Promise.all([
-          readBody(req),
+        const body = parseJsonObject(await readBody(req));
+        if (!body) {
+          json(res, 400, { error: "Invalid request body" });
+          return true;
+        }
+        const invalidField = findInvalidRankParam(body);
+        if (invalidField) {
+          json(res, 400, { error: `Invalid ${invalidField}`, code: "invalid_rank_param", field: invalidField });
+          return true;
+        }
+        const requestedParams = body as Partial<RequestedRankParams>;
+
+        const [taskRows, contextRows] = await Promise.all([
           queryTasks(db, userId),
           db.select().from(contextsTable).where(eq(contextsTable.userId, userId)),
         ]);
 
-        const body = JSON.parse(bodyText) as Record<string, unknown>;
         const contextNameById = new Map(contextRows.map((c) => [c.id, c.name]));
 
         const rawTaskById = new Map<string, RawTask>(
@@ -70,12 +102,12 @@ export function createRankHandler(db: Db, userId: string) {
 
         const params: RuntimeParams = {
           currentTime: new Date(),
-          availableTime: Number(body.availableTime ?? 30),
-          energyLevel: (body.energyLevel as RuntimeParams["energyLevel"]) ?? "medium",
-          context: body.context as string | undefined,
-          location: body.location as string | undefined,
-          explain: Boolean(body.explain ?? false),
-          limit: Number(body.limit ?? 3),
+          availableTime: requestedParams.availableTime ?? 30,
+          energyLevel: requestedParams.energyLevel ?? "medium",
+          context: requestedParams.context,
+          location: requestedParams.location,
+          explain: requestedParams.explain ?? false,
+          limit: requestedParams.limit ?? 3,
         };
 
         const result = rankFromPayload(rawTasks, params);
@@ -89,7 +121,7 @@ export function createRankHandler(db: Db, userId: string) {
           json(res, 200, result);
         }
       } catch {
-        json(res, 400, { error: "Invalid request body" });
+        json(res, 500, { error: "Database error" });
       }
       return true;
     }

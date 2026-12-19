@@ -192,13 +192,54 @@ describe("POST /api/tasks", () => {
       expect(res.body()).toMatchObject({ code: "due_date_required" });
     }, 2000);
 
-    it("doesn't count a due date on another user's task", async () => {
+  });
+
+  describe("the parent must be one of the user's tasks", () => {
+    async function createSubtask(userId: string, fields: { id: string; parentId: unknown }) {
+      const handler = createTasksHandler(db, userId);
+      const body = { title: "Measure the walls", priority: 3, duration: 20, energyRequired: "low", ...fields };
+      const res = await handle(handler, "POST", "/api/tasks", JSON.stringify(body));
+      const storedRows = await db.select().from(tasksTable).where(eq(tasksTable.id, fields.id));
+      return { res, storedRows };
+    }
+
+    it("accepts the user's own task", async () => {
+      const user = await seedUser();
+      const parent = await seedTask(user.id);
+      const { res, storedRows } = await createSubtask(user.id, { id: randomUUID(), parentId: parent.id });
+      expect(res.statusCode).toBe(201);
+      expect(storedRows[0]!.parentId).toBe(parent.id);
+    });
+
+    it("rejects the task's own id", async () => {
+      const user = await seedUser();
+      const id = randomUUID();
+      const { res, storedRows } = await createSubtask(user.id, { id, parentId: id });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "invalid_parent" });
+      expect(storedRows).toHaveLength(0);
+    });
+
+    it.each([
+      ["an unknown id", randomUUID()],
+      ["a value that isn't a UUID", "not-a-uuid"],
+      ["an empty string", ""],
+    ])("rejects %s", async (_, parentId) => {
+      const user = await seedUser();
+      const { res, storedRows } = await createSubtask(user.id, { id: randomUUID(), parentId });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "invalid_parent" });
+      expect(storedRows).toHaveLength(0);
+    });
+
+    it("rejects another user's task", async () => {
       const user = await seedUser();
       const otherUser = await seedUser();
       const otherUsersTask = await seedTask(otherUser.id, { dueDate: new Date("2027-01-15") });
-      const { res } = await createUrgentTask(user.id, { parentId: otherUsersTask.id });
+      const { res, storedRows } = await createSubtask(user.id, { id: randomUUID(), parentId: otherUsersTask.id });
       expect(res.statusCode).toBe(400);
-      expect(res.body()).toMatchObject({ code: "due_date_required" });
+      expect(res.body()).toMatchObject({ code: "invalid_parent" });
+      expect(storedRows).toHaveLength(0);
     });
   });
 });
