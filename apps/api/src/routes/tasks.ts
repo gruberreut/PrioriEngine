@@ -27,8 +27,11 @@ function collectDescendantIds(
 
 /** True if a subtask of `parentId` would inherit a due date from any of its ancestors. */
 async function hasInheritedDueDate(db: Db, userId: string, parentId: string | null): Promise<boolean> {
+  // Nothing in the schema prevents a parent cycle, so stop at a repeated ancestor.
+  const visitedIds = new Set<string>();
   let ancestorId = parentId;
-  while (ancestorId) {
+  while (ancestorId && !visitedIds.has(ancestorId)) {
+    visitedIds.add(ancestorId);
     const [ancestor] = await db
       .select({ dueDate: tasksTable.dueDate, parentId: tasksTable.parentId })
       .from(tasksTable)

@@ -110,7 +110,7 @@ All of these run in the browser on the draft tree and make no AI call: no allowa
 | AI off | The manual form only, unchanged from today |
 | First use (no consent yet) | The consent notice; agreeing shows the AI text box, declining shows the manual form |
 
-`?parentId=` / `?parentTitle=` keep working in all states.
+`?parentId=` / `?parentTitle=` / `?parentDueDate=` keep working in all states.
 
 ### Draft presentation: `TaskCard`, final shape pending design
 

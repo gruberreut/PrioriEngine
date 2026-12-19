@@ -43,6 +43,7 @@ export function TaskCreationPage() {
   const [searchParams] = useSearchParams();
   const urlParentId = searchParams.get("parentId");
   const urlParentTitle = searchParams.get("parentTitle");
+  const urlParentDueDate = searchParams.get("parentDueDate");
   const { contexts, isLoaded: contextsLoaded } = useContexts();
   const { createContext, isSending: sendingContext, nameTakenOnServer, reset: clearNameTakenOnServer } = useCreateContext();
   const { createTask, isSending: sendingTask } = useCreateTask();
@@ -68,6 +69,15 @@ export function TaskCreationPage() {
   const validParentId = selectedParent || selectedParentId === urlParentId ? selectedParentId : null;
   const parentTitle = selectedParent?.title ?? (selectedParentId === urlParentId ? urlParentTitle : null);
 
+  // The chosen parent's own due date, or the nearest one above it: through the
+  // tasks created here, up to the parent the page was opened with.
+  function findDueDateToInherit(parentId: string | null | undefined): string | null {
+    if (!parentId) return null;
+    if (parentId === urlParentId) return urlParentDueDate;
+    const parent = createdTasks.find((t) => t.id === parentId);
+    return parent?.dueDate ?? findDueDateToInherit(parent?.parentId);
+  }
+
   return (
     <div className={styles.page}>
       <h1 className={styles.heading}>Add tasks</h1>
@@ -90,6 +100,7 @@ export function TaskCreationPage() {
         submitDisabled={sendingTask}
         resolveContextId={resolveContextId}
         defaultContextId={selectedParent?.contextId}
+        inheritedDueDate={findDueDateToInherit(validParentId)}
       />
       {createdTasks.length > 0 && (
         <div className={styles.createdList}>

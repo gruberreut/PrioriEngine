@@ -182,6 +182,16 @@ describe("POST /api/tasks", () => {
       expect(storedRows).toHaveLength(0);
     });
 
+    it("rejects a subtask whose ancestors form a cycle with no due date", async () => {
+      const user = await seedUser();
+      const [firstId, secondId] = [randomUUID(), randomUUID()];
+      await seedTask(user.id, { id: firstId, parentId: secondId });
+      await seedTask(user.id, { id: secondId, parentId: firstId });
+      const { res } = await createUrgentTask(user.id, { parentId: firstId });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "due_date_required" });
+    }, 2000);
+
     it("doesn't count a due date on another user's task", async () => {
       const user = await seedUser();
       const otherUser = await seedUser();

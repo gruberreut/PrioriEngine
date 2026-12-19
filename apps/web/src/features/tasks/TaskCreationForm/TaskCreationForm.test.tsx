@@ -182,8 +182,8 @@ describe("TaskCreationForm", () => {
       vi.useRealTimers();
     });
 
-    async function renderWithTitle(onSubmit: TaskCreationFormProps["onSubmit"]) {
-      render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} />);
+    async function renderWithTitle(onSubmit: TaskCreationFormProps["onSubmit"], inheritedDueDate?: string) {
+      render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} inheritedDueDate={inheritedDueDate} />);
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "File the tax return");
     }
 
@@ -247,6 +247,39 @@ describe("TaskCreationForm", () => {
 
       setDueDate("2027-03-01");
       expect(screen.queryByText("Due date is required")).toBeNull();
+    });
+
+    it("shows an inherited due date, and submits none so it stays inherited", async () => {
+      const onSubmit = vi.fn();
+      await renderWithTitle(onSubmit, "2027-03-01");
+
+      await choosePriority("Urgent");
+      expect(screen.getByLabelText("Due date")).toHaveProperty("value", "2027-03-01");
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ priority: 1, dueDate: null }));
+    });
+
+    it("submits the subtask's own date when the user changes the inherited one", async () => {
+      const onSubmit = vi.fn();
+      await renderWithTitle(onSubmit, "2027-03-01");
+
+      await choosePriority("Urgent");
+      setDueDate("2027-02-01");
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ dueDate: "2027-02-01" }));
+    });
+
+    it("goes back to inheriting when the user clears the date", async () => {
+      const onSubmit = vi.fn();
+      await renderWithTitle(onSubmit, "2027-03-01");
+
+      await choosePriority("Urgent");
+      setDueDate("");
+      await save();
+
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ dueDate: null }));
     });
   });
 

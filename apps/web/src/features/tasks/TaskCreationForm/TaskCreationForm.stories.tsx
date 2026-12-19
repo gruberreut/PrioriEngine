@@ -17,6 +17,7 @@ const defaultArgs = {
   contextNameTakenOnServer: null,
   addContextDisabled: false,
   submitDisabled: false,
+  inheritedDueDate: null,
 };
 
 // Stands in for the store: Add appends the new context to `contexts`, the way
@@ -85,6 +86,11 @@ export const AddContextDisabled: Story = {
 /** A task create is being sent: Save is disabled. */
 export const SubmitDisabled: Story = {
   args: { ...defaultArgs, contexts: existingContexts, submitDisabled: true },
+};
+
+/** A subtask of a project with a deadline: choosing Urgent shows that date, and saving leaves it inherited. */
+export const InheritedDueDate: Story = {
+  args: { ...defaultArgs, contexts: existingContexts, inheritedDueDate: "2027-03-01" },
 };
 
 /**
