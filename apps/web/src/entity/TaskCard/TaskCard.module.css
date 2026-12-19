@@ -48,6 +48,10 @@
   padding: 0;
 }
 
+.breadcrumbs {
+  color: var(--color-text-muted);
+}
+
 .title {
   font-weight: 600;
   font-size: var(--font-size-card-title);
@@ -62,12 +66,13 @@
   color: var(--color-text-muted);
 }
 
+.completed .breadcrumbs,
 .completed .title,
 .completed .meta {
   color: var(--color-text-body);
 }
 
-.context {
+.energy {
   text-transform: capitalize;
 }
 

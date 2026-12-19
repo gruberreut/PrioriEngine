@@ -64,6 +64,15 @@ describe("TaskCard", () => {
     expect(screen.queryByText("Garden")).toBeNull();
   });
 
+  it("shows the context as the first breadcrumb", () => {
+    const taskInProject = { ...task, contextId: "c-garden", ancestors: [{ id: "p-1", title: "Home projects" }] };
+    render(<TaskCard task={taskInProject} contexts={contexts} />);
+
+    const context = screen.getByText("Garden");
+    const project = screen.getByText("Home projects");
+    expect(context.compareDocumentPosition(project) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it.each([
     ["without the year when it's this year", "2026-12-31T00:00:00.000Z", "31 Dec"],
     ["with the year when it's a later one", "2027-01-01T00:00:00.000Z", "1 Jan 2027"],

@@ -8,7 +8,7 @@ import { Icon, type IconAssetProps } from "../../components/Icon/Icon";
 import { SpinnerArc } from "../../assets/icons/SpinnerArc";
 import { Calendar } from "../../assets/icons/Calendar";
 import { CheckCircle } from "../../assets/icons/CheckCircle";
-import { Breadcrumbs } from "../../components/Breadcrumbs/Breadcrumbs";
+import { Breadcrumbs, type Breadcrumb } from "../../components/Breadcrumbs/Breadcrumbs";
 import { ActionButton } from "../../components/ActionButton/ActionButton";
 import styles from "./TaskCard.module.css";
 
@@ -51,7 +51,11 @@ export function TaskCard({ task, contexts = [], breakdown, explain = false, flav
   const inProgress = task.status === "in_progress";
   const completed = task.status === "completed";
   const contextId = ownOrInheritedContextId(task);
-  const contextName = contexts.find((c) => c.id === contextId)?.name;
+  const context = contexts.find((c) => c.id === contextId);
+  const breadcrumbs: Breadcrumb[] = [
+    ...(context ? [{ id: context.id, title: context.name, emphasized: true }] : []),
+    ...(task.ancestors ?? []),
+  ];
   const dueDate = ownOrInheritedDueDate(task);
   return (
     <div
@@ -64,14 +68,15 @@ export function TaskCard({ task, contexts = [], breakdown, explain = false, flav
       {inProgress && <Icon asset={SpinnerArc} label="In progress" size={36} />}
       {completed && <Icon asset={CheckCircle} label="Completed" size={36} />}
       <div className={styles.content}>
-        {task.ancestors && task.ancestors.length > 0 && (
-          <Breadcrumbs ancestors={task.ancestors} />
+        {breadcrumbs.length > 0 && (
+          <div className={styles.breadcrumbs}>
+            <Breadcrumbs breadcrumbs={breadcrumbs} />
+          </div>
         )}
         <div className={styles.title}>{task.title}</div>
         <div className={styles.meta}>
           <span>{task.duration} min</span>
-          <span className={styles.context}>{task.energyRequired} energy</span>
-          {contextName && <span>{contextName}</span>}
+          <span className={styles.energy}>{task.energyRequired} energy</span>
           {dueDate && (
             <span className={styles.dueDate}>
               <Icon asset={Calendar} label="Due" size={18} />
