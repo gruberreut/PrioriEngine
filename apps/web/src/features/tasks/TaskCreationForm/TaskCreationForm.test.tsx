@@ -215,6 +215,19 @@ describe("TaskCreationForm", () => {
       expect(submitted).toMatchObject({ contextId: work.id });
     });
 
+    it("comes back when the picked context leaves the list", async () => {
+      const onSubmit = vi.fn();
+      const props = { ...defaultProps, inheritedContextId: garden.id, onSubmit };
+      const { rerender } = render(<TaskCreationForm {...props} />);
+      await choose("Work");
+      rerender(<TaskCreationForm {...props} contexts={[garden]} />);
+
+      expect(contextTrigger().textContent).toBe("Garden");
+      await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Buy seeds");
+      await userEvent.click(screen.getByRole("button", { name: "Save task" }));
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: null }));
+    });
+
     it("comes back when the user clears their pick", async () => {
       const { shownContext, submitted } = await saveWith(async () => {
         await choose("Work");

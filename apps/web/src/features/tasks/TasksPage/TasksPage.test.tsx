@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DataStoreContainer } from "../../../data/core/DataStoreContainer";
 import type { Task } from "../../../types/task";
@@ -79,8 +79,9 @@ describe("TasksPage", () => {
   describe("the refresh after keeping subtasks", () => {
     const leaf: Task = { ...project, id: "t-leaf", title: "Water the plants", hasChildren: false };
 
-    async function deleteProjectKeepingSubtasks() {
-      await userEvent.click((await screen.findAllByRole("button", { name: "Delete" }))[0]!);
+    async function deleteProjectKeepingSubtasks(title: string) {
+      const row = screen.getByRole("button", { name: new RegExp(title) });
+      await userEvent.click(within(row).getByRole("button", { name: "Delete" }));
       await userEvent.click(screen.getByRole("button", { name: "Keep subtasks" }));
     }
 
@@ -98,11 +99,37 @@ describe("TasksPage", () => {
       await screen.findByText(leaf.title);
 
       await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[1]!);
-      await deleteProjectKeepingSubtasks();
+      await deleteProjectKeepingSubtasks(project.title);
 
       await vi.waitFor(() => expect(tasksRequests).toBe(2));
       await screen.findByText(subtask.title);
       expect(screen.queryByText(leaf.title)).toBeNull();
+    });
+
+    it("keeps showing subtasks of another project whose delete is still being sent", async () => {
+      const otherProject: Task = { ...project, id: "t-other", title: "Plan the holiday" };
+      const otherSubtask: Task = { ...subtask, id: "t-other-subtask", title: "Book flights", parentId: otherProject.id };
+      let tasksRequests = 0;
+      vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+        if (init?.method === "DELETE") {
+          return path.endsWith(otherProject.id) ? new Promise<Response>(() => {}) : new Response(null, { status: 204 });
+        }
+        if (path === "/api/tasks") tasksRequests++;
+        const tasks = tasksRequests > 1
+          ? [{ ...subtask, parentId: null }, otherProject, otherSubtask]
+          : [otherProject, otherSubtask, project, subtask];
+        return new Response(JSON.stringify(path === "/api/tasks" ? tasks : []), { status: 200 });
+      });
+      render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
+      await screen.findByText(otherProject.title);
+
+      await deleteProjectKeepingSubtasks(otherProject.title);
+      await deleteProjectKeepingSubtasks(project.title);
+
+      await vi.waitFor(() => expect(tasksRequests).toBe(2));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(screen.getByText(otherSubtask.title)).toBeTruthy();
+      expect(screen.getByText(subtask.title)).toBeTruthy();
     });
 
     it("keeps the list on screen when it fails", async () => {
@@ -115,7 +142,7 @@ describe("TasksPage", () => {
       render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
       await screen.findByText(project.title);
 
-      await deleteProjectKeepingSubtasks();
+      await deleteProjectKeepingSubtasks(project.title);
 
       await vi.waitFor(() => expect(tasksRequests).toBe(2));
       expect(await screen.findByText(subtask.title)).toBeTruthy();
