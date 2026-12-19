@@ -67,6 +67,12 @@ test("counts items written with any list marker", () => {
   assert.deepEqual(problemsWith({ "tech/p2-80-tech-slug.md": "## 80. Title\n\n- [x] One\n1. [ ] Two\n" }), []);
 });
 
+test("reports an item whose checkbox it can't read", () => {
+  for (const item of ["- [] Two", "-[ ] Two", "- [ x] Two"]) {
+    assertOnlyProblem({ "tech/p2-80-tech-slug.md": `## 80. Title\n\n- [ ] One\n${item}\n` }, /can't read/);
+  }
+});
+
 test("reports a section archived with open items", () => {
   assertOnlyProblem({ "done/p2-80-tech-slug.md": "## 80. Title\n\n- [x] One\n- [ ] Two\n" }, /archived with open items/);
 });
