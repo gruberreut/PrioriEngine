@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUuid, nonEmptyTrimmed, parseJsonObject } from "../../src/lib/validation.js";
+import { isPositiveNumber, isUuid, nonEmptyTrimmed, parseJsonObject } from "../../src/lib/validation.js";
 
 describe("parseJsonObject", () => {
   it("returns the parsed object", () => {
@@ -60,5 +60,15 @@ describe("nonEmptyTrimmed", () => {
     ["null", null],
   ])("returns null for %s", (_label, value) => {
     expect(nonEmptyTrimmed(value)).toBeNull();
+  });
+});
+
+describe("isPositiveNumber", () => {
+  it.each([1, 0.5, 60])("accepts %s", (value) => {
+    expect(isPositiveNumber(value)).toBe(true);
+  });
+
+  it.each([0, -1, NaN, Infinity, "30", null, undefined])("rejects %s", (value) => {
+    expect(isPositiveNumber(value)).toBe(false);
   });
 });

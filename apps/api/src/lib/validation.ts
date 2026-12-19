@@ -27,3 +27,8 @@ export function nonEmptyTrimmed(value: unknown): string | null {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
 }
+
+/** True for a finite number above zero. A numeric string isn't one. */
+export function isPositiveNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}

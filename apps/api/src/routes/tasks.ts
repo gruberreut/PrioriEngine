@@ -4,6 +4,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
 import { tasks as tasksTable } from "../db/schema.js";
+import { isUuid } from "../lib/validation.js";
 import { json, readBody, setCorsHeaders } from "../lib/http.js";
 import { groupTasksByParent, queryTasks } from "../db/queries.js";
 
@@ -41,6 +42,16 @@ async function hasInheritedDueDate(db: Db, userId: string, parentId: string | nu
     ancestorId = ancestor.parentId;
   }
   return false;
+}
+
+/** True if `parentId` is another task of this user's, so a new task with `taskId` can go under it. */
+async function isValidParent(db: Db, userId: string, taskId: string, parentId: unknown): Promise<boolean> {
+  if (!isUuid(parentId) || parentId === taskId) return false;
+  const [parent] = await db
+    .select({ id: tasksTable.id })
+    .from(tasksTable)
+    .where(and(eq(tasksTable.id, parentId), eq(tasksTable.userId, userId)));
+  return parent !== undefined;
 }
 
 export function createTasksHandler(db: Db, devUserId: string) {
@@ -272,7 +283,12 @@ export function createTasksHandler(db: Db, devUserId: string) {
           json(res, 400, { error: "Title is required" });
           return true;
         }
+        const id = String(body.id);
         const parentId = (body.parentId as string | undefined) ?? null;
+        if (parentId !== null && !(await isValidParent(db, devUserId, id, parentId))) {
+          json(res, 400, { error: "Parent task not found", code: "invalid_parent" });
+          return true;
+        }
         const priority = Number(body.priority);
         const dueDate = body.dueDate ? new Date(String(body.dueDate)) : null;
         // The engine never ranks a priority-1 task with no own or inherited due date.
@@ -281,7 +297,7 @@ export function createTasksHandler(db: Db, devUserId: string) {
           return true;
         }
         const [created] = await db.insert(tasksTable).values({
-          id: String(body.id),
+          id,
           userId: devUserId,
           parentId,
           contextId: (body.contextId as string | undefined) ?? null,
