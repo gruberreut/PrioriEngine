@@ -35,6 +35,8 @@ export interface TaskCreationFormProps {
   /** After the server finds a created context's name taken, maps its id to the existing context's. */
   resolveContextId?: (id: string) => string;
   defaultContextId?: string | null;
+  /** The due date (YYYY-MM-DD) a subtask gets from its ancestors when it has none of its own. */
+  inheritedDueDate?: string | null;
 }
 
 const NEW_CONTEXT_VALUE = "__new__";
@@ -61,6 +63,7 @@ export function TaskCreationForm({
   submitDisabled = false,
   resolveContextId = unchangedContextId,
   defaultContextId,
+  inheritedDueDate = null,
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
@@ -77,11 +80,15 @@ export function TaskCreationForm({
   const [duplicateNameOnAdd, setDuplicateNameOnAdd] = useState<string | null>(null);
 
   const [priority, setPriority] = useState(3);
-  const [dueDate, setDueDate] = useState<string | undefined>(undefined);
+  const [pickedDueDate, setPickedDueDate] = useState<string | undefined>(undefined);
   const [dueDateError, setDueDateError] = useState(false);
   const [duration, setDuration] = useState(20);
   const [energy, setEnergy] = useState<EnergyLevel>("medium");
   const [location, setLocation] = useState<LocationRequirement>("anywhere");
+
+  const shownDueDate = pickedDueDate ?? inheritedDueDate ?? getTomorrow();
+  // An inherited date isn't saved on the subtask, so it keeps following the project's.
+  const ownDueDate = inheritedDueDate ? pickedDueDate : shownDueDate;
 
   // Resolved on every render: the selected context may since have been merged
   // into an existing one, or dropped from the list (e.g. after the failure dialog's refresh).
@@ -132,18 +139,17 @@ export function TaskCreationForm({
   function handlePriorityChange(newPriority: number) {
     setPriority(newPriority);
     setDueDateError(false);
-    if (requiresDueDate(newPriority) && !dueDate) setDueDate(getTomorrow());
   }
 
   function handleDueDateChange(date: string) {
-    setDueDate(date);
+    setPickedDueDate(date);
     setDueDateError(false);
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const titleMissing = !title.trim();
-    const dueDateMissing = requiresDueDate(priority) && !dueDate;
+    const dueDateMissing = requiresDueDate(priority) && !ownDueDate && !inheritedDueDate;
     setTitleError(titleMissing);
     setDueDateError(dueDateMissing);
     if (titleMissing || dueDateMissing) return;
@@ -151,7 +157,7 @@ export function TaskCreationForm({
       title: title.trim(),
       contextId: selectedContextId ?? null,
       priority,
-      dueDate: requiresDueDate(priority) && dueDate ? dueDate : null,
+      dueDate: requiresDueDate(priority) && ownDueDate ? ownDueDate : null,
       duration,
       energyRequired: energy,
       location,
@@ -223,7 +229,7 @@ export function TaskCreationForm({
         label="Priority"
         value={priority}
         onChange={handlePriorityChange}
-        dueDate={dueDate}
+        dueDate={shownDueDate}
         onDueDateChange={handleDueDateChange}
         dueDateError={dueDateError ? "Due date is required" : undefined}
       />
