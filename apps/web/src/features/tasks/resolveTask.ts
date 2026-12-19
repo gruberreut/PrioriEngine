@@ -24,6 +24,11 @@ function inheritedValue<K extends keyof Task>(
   return undefined;
 }
 
+/** The due date the task is ranked with: its own, or else the nearest ancestor's. */
+export function getOwnOrInheritedDueDate(task: Task, ancestors: Task[]): string | null {
+  return inheritedValue(task, ancestors, "dueDate") ?? null;
+}
+
 export function getAncestors(task: Task, allTasks: Task[]): Task[] {
   const ancestors: Task[] = [];
   let current: Task | undefined = task;

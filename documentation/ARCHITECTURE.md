@@ -340,6 +340,8 @@ Decided 2026-12-07, while fixing bug § 10.8 (`tasks/done/10.8-bug-subtask-inher
 - **A whole project is time-bound.** The project has priority 1 and a due date; its subtasks share that deadline by default, and any subtask can set its own, earlier one.
 - **One step of a project is time-bound.** The project has priority 2 or more, and a time-sensitive subtask has priority 1 with its own due date. A subtask may be more urgent than its project.
 
+`POST /api/tasks` enforces the rule when a task is created: priority 1 with no due date of its own or an ancestor's is a 400 with code `due_date_required` (bug § 10.13). For priority 1 the task form starts from the inherited date, or tomorrow if there is none. An inherited date left unchanged isn't saved on the subtask, so it keeps following the project's.
+
 Not yet enforced: a subtask's own due date being no later than its project's (§ 80). How a project's priority relates to its subtasks', including whether subtasks of a priority-1 project default to priority 1, is open in § 49.
 
 Rejected: requiring every priority-1 task to store its own due date. It would force each subtask of a deadline-bound project to repeat the project's date, and the copies would go stale when the project's date changes.

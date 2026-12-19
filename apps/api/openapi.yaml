@@ -128,7 +128,9 @@ paths:
     post:
       tags: [tasks]
       summary: Create a task
-      description: The `id` is client-generated.
+      description: >
+        The `id` is client-generated. A priority-1 task needs a due date: its
+        own, or one on any of its ancestors, which it inherits.
       requestBody:
         required: true
         content:
@@ -153,11 +155,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/Task'
         '400':
-          description: Title is missing, empty, or whitespace-only
+          description: >
+            Invalid body; title missing, empty, or whitespace-only; or priority 1
+            with no due date of its own or an ancestor's (code `due_date_required`)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                titleRequired:
+                  summary: Title missing
+                  value:
+                    error: Title is required
+                dueDateRequired:
+                  summary: Priority 1 without an own or inherited due date
+                  value:
+                    error: Priority 1 requires a due date
+                    code: due_date_required
 
   /api/tasks/{id}:
     put:
@@ -617,6 +631,7 @@ components:
           format: date-time
           nullable: true
           default: null
+          description: Required for priority 1, unless an ancestor has one.
         duration:
           type: integer
           description: Minutes

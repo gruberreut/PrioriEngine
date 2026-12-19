@@ -8,6 +8,7 @@ import { DurationPicker } from "../DurationPicker/DurationPicker";
 import { PriorityPicker } from "../PriorityPicker/PriorityPicker";
 import type { ContextItem, CreateContextResult } from "../../../types/context";
 import { isContextNameTaken } from "../../../domain/contexts";
+import { requiresDueDate } from "../../../domain/tasks";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskCreationForm.module.css";
 import type { EnergyLevel, LocationRequirement } from "../../../types/task";
@@ -34,11 +35,22 @@ export interface TaskCreationFormProps {
   /** After the server finds a created context's name taken, maps its id to the existing context's. */
   resolveContextId?: (id: string) => string;
   defaultContextId?: string | null;
+  /** The due date (YYYY-MM-DD) a subtask gets from its ancestors when it has none of its own. */
+  inheritedDueDate?: string | null;
 }
 
 const NEW_CONTEXT_VALUE = "__new__";
 
 const unchangedContextId = (id: string) => id;
+
+/** Tomorrow in the user's time zone, as a date input's value (YYYY-MM-DD). */
+function getTomorrow(): string {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+  return `${tomorrow.getFullYear()}-${month}-${day}`;
+}
 
 export function TaskCreationForm({
   contexts,
@@ -51,6 +63,7 @@ export function TaskCreationForm({
   submitDisabled = false,
   resolveContextId = unchangedContextId,
   defaultContextId,
+  inheritedDueDate = null,
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
@@ -67,10 +80,15 @@ export function TaskCreationForm({
   const [duplicateNameOnAdd, setDuplicateNameOnAdd] = useState<string | null>(null);
 
   const [priority, setPriority] = useState(3);
-  const [dueDate, setDueDate] = useState<string | undefined>(undefined);
+  const [pickedDueDate, setPickedDueDate] = useState<string | undefined>(undefined);
+  const [dueDateError, setDueDateError] = useState(false);
   const [duration, setDuration] = useState(20);
   const [energy, setEnergy] = useState<EnergyLevel>("medium");
   const [location, setLocation] = useState<LocationRequirement>("anywhere");
+
+  const shownDueDate = pickedDueDate ?? inheritedDueDate ?? getTomorrow();
+  // An inherited date isn't saved on the subtask, so it keeps following the project's.
+  const ownDueDate = inheritedDueDate ? pickedDueDate : shownDueDate;
 
   // Resolved on every render: the selected context may since have been merged
   // into an existing one, or dropped from the list (e.g. after the failure dialog's refresh).
@@ -118,17 +136,28 @@ export function TaskCreationForm({
     }
   }
 
+  function handlePriorityChange(newPriority: number) {
+    setPriority(newPriority);
+    setDueDateError(false);
+  }
+
+  function handleDueDateChange(date: string) {
+    setPickedDueDate(date);
+    setDueDateError(false);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) {
-      setTitleError(true);
-      return;
-    }
+    const titleMissing = !title.trim();
+    const dueDateMissing = requiresDueDate(priority) && !ownDueDate && !inheritedDueDate;
+    setTitleError(titleMissing);
+    setDueDateError(dueDateMissing);
+    if (titleMissing || dueDateMissing) return;
     onSubmit({
       title: title.trim(),
       contextId: selectedContextId ?? null,
       priority,
-      dueDate: dueDate ?? null,
+      dueDate: requiresDueDate(priority) && ownDueDate ? ownDueDate : null,
       duration,
       energyRequired: energy,
       location,
@@ -199,9 +228,10 @@ export function TaskCreationForm({
       <PriorityPicker
         label="Priority"
         value={priority}
-        onChange={setPriority}
-        dueDate={dueDate}
-        onDueDateChange={setDueDate}
+        onChange={handlePriorityChange}
+        dueDate={shownDueDate}
+        onDueDateChange={handleDueDateChange}
+        dueDateError={dueDateError ? "Due date is required" : undefined}
       />
 
       <DurationPicker

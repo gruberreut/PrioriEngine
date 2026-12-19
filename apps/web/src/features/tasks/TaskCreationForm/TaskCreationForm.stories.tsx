@@ -1,4 +1,4 @@
-import { fn } from "storybook/test";
+import { fn, userEvent, within } from "storybook/test";
 import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TaskCreationForm, type TaskCreationFormProps } from "./TaskCreationForm";
@@ -17,6 +17,7 @@ const defaultArgs = {
   contextNameTakenOnServer: null,
   addContextDisabled: false,
   submitDisabled: false,
+  inheritedDueDate: null,
 };
 
 // Stands in for the store: Add appends the new context to `contexts`, the way
@@ -85,6 +86,19 @@ export const AddContextDisabled: Story = {
 /** A task create is being sent: Save is disabled. */
 export const SubmitDisabled: Story = {
   args: { ...defaultArgs, contexts: existingContexts, submitDisabled: true },
+};
+
+/** An urgent subtask of a project with a deadline: shows that date, and saving leaves it inherited. */
+export const InheritedDueDate: Story = {
+  args: { ...defaultArgs, contexts: existingContexts, inheritedDueDate: "2027-03-01" },
+  // Priority is the form's own state, so the story selects Urgent the way a user does.
+  // SplitGroup shows radios when narrow and buttons when wide; the hidden set has no role.
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const urgentOption =
+      canvas.queryByRole("radio", { name: "Urgent" }) ?? canvas.getByRole("button", { name: "Urgent" });
+    await userEvent.click(urgentOption);
+  },
 };
 
 /**

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
 import { tasks as tasksTable } from "../db/schema.js";
@@ -23,6 +23,24 @@ function collectDescendantIds(
     }
   }
   return ids;
+}
+
+/** True if a subtask of `parentId` would inherit a due date from any of its ancestors. */
+async function hasInheritedDueDate(db: Db, userId: string, parentId: string | null): Promise<boolean> {
+  // Nothing in the schema prevents a parent cycle, so stop at a repeated ancestor.
+  const visitedIds = new Set<string>();
+  let ancestorId = parentId;
+  while (ancestorId && !visitedIds.has(ancestorId)) {
+    visitedIds.add(ancestorId);
+    const [ancestor] = await db
+      .select({ dueDate: tasksTable.dueDate, parentId: tasksTable.parentId })
+      .from(tasksTable)
+      .where(and(eq(tasksTable.id, ancestorId), eq(tasksTable.userId, userId)));
+    if (!ancestor) return false;
+    if (ancestor.dueDate) return true;
+    ancestorId = ancestor.parentId;
+  }
+  return false;
 }
 
 export function createTasksHandler(db: Db, devUserId: string) {
@@ -254,14 +272,22 @@ export function createTasksHandler(db: Db, devUserId: string) {
           json(res, 400, { error: "Title is required" });
           return true;
         }
+        const parentId = (body.parentId as string | undefined) ?? null;
+        const priority = Number(body.priority);
+        const dueDate = body.dueDate ? new Date(String(body.dueDate)) : null;
+        // The engine never ranks a priority-1 task with no own or inherited due date.
+        if (priority === 1 && !dueDate && !(await hasInheritedDueDate(db, devUserId, parentId))) {
+          json(res, 400, { error: "Priority 1 requires a due date", code: "due_date_required" });
+          return true;
+        }
         const [created] = await db.insert(tasksTable).values({
           id: String(body.id),
           userId: devUserId,
-          parentId: (body.parentId as string | undefined) ?? null,
+          parentId,
           contextId: (body.contextId as string | undefined) ?? null,
           title,
-          priority: Number(body.priority),
-          dueDate: body.dueDate ? new Date(String(body.dueDate)) : null,
+          priority,
+          dueDate,
           duration: Number(body.duration),
           energyRequired: String(body.energyRequired),
           location: String(body.location ?? "anywhere"),

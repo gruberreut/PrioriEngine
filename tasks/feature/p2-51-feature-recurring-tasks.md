@@ -8,6 +8,7 @@ Current state: the engine reads `recurrence` (`RawTask`, `NormalizedTask`) and r
 - [ ] Choose a storage format (e.g. an RRULE subset vs a small custom shape) and what happens on completion (next occurrence created, or the same task reset with a new due date)
 - [ ] Add the `recurrence` column and accept it in the task API and `openapi.yaml`
 - [ ] Replace the substring matching in `recurrenceWindowHours` (`ranker.ts`) with the chosen format. Today it matches "day", "week" or "month" anywhere in the text, so "Sunday" counts as daily and "biweekly" as weekly, and "daily" (no "day" in it) only gets 24 hours through the default. Found during § 10.9
+- [ ] If priority 10 keeps requiring recurrence, `POST /api/tasks` rejects it without one (400 with a `code`, as § 10.13 did for priority 1's due date). Today such a task is saved and never ranked
 - [ ] Add recurrence to the manual task form
 - [ ] Have AI task input parse recurrence instead of flagging it
 - [ ] Record the decisions in `documentation/ARCHITECTURE.md`
