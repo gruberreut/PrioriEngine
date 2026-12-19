@@ -145,7 +145,7 @@ Add the ability to search tasks. MVP scope is search by label (task title text m
 
 ## 33. Localization support (`i18n-localization`)
 
-Add support for major European languages plus Hebrew. Hebrew is RTL, which touches layout (not just string translation) — this connects directly to the **Carousel swipe direction** item under Open Issues below, which already flags that swipe direction may need to follow locale direction; resolve that item as part of this section rather than separately.
+Add support for major European languages plus Hebrew. Hebrew is RTL, which touches layout (not just string translation) — this connects directly to the carousel's swipe direction, which is currently parameterized (swipe-right reveals results) and may need to follow locale direction; that's decided as part of this section, below.
 
 No i18n library, translation source, or language list is chosen yet — per `CLAUDE.md`'s "smallest footprint" guidance, decide these before implementation starts rather than defaulting to a large framework.
 
@@ -160,7 +160,7 @@ No i18n library, translation source, or language list is chosen yet — per `CLA
 
 - [ ] Decide the RTL mechanism: `dir="rtl"` on `<html>`/root driven by active locale, plus CSS logical properties (`margin-inline-start` etc.) instead of physical `left`/`right` in component CSS going forward
 - [ ] Audit existing components/pages for hardcoded physical-direction CSS (`left`/`right`, `margin-left`/`margin-right`, transforms) that would break under RTL — the design-token layers (`tokens.css`) and any migrated TempAppName primitives (§22/§24) are the first place to check since they're the newest, most consistently-built code
-- [ ] Resolve the Carousel swipe-direction Open Issue as part of this: decide whether swipe direction flips with `dir` or stays fixed, and implement accordingly
+- [ ] Decide, after UX testing, whether the carousel's swipe direction flips with `dir` or stays fixed, and implement accordingly
 - [ ] Verify date/number formatting (`priority_updated_at`, `due_date`, durations) renders correctly for Hebrew locale via the chosen i18n library rather than hand-rolled formatting
 
 ### Implementation
@@ -322,7 +322,7 @@ Once a Settings page exists (§23) and localization is implemented (§33), give 
 
 ## 47. `TaskCard` design review (`taskcard-design-review`)
 
-`TaskCard` predates both the design-token migration and the `Card` primitive (§24) — it still reads `--color-*`/`--radius-*` Layer-2 roles directly rather than through its own Layer-3 group, and whether it should eventually move onto `Card` or stay a separate, pre-migration component was left as an open question when `Card` was built. Also folds in two display issues already filed under Open Issues, since a design review is exactly where they'd get resolved:
+`TaskCard` predates both the design-token migration and the `Card` primitive (§24) — it still reads `--color-*`/`--radius-*` Layer-2 roles directly rather than through its own Layer-3 group, and whether it should eventually move onto `Card` or stay a separate, pre-migration component was left as an open question when `Card` was built. Also folds in two display issues, since a design review is exactly where they'd get resolved:
 - The context badge is redundant when a card is already shown on a context-specific carousel slide (e.g. "Learning") — it should only appear on the "All" slide.
 - Energy is shown as plain text ("medium energy") in the meta line, unlike every other energy display in the app, which uses `EnergyIcon`.
 
@@ -509,10 +509,18 @@ The "Show score breakdown" checkbox at the bottom of `ParamsForm` (the `explain`
 
 ---
 
-## Open Issues
+## 89. Title of the new task created by a split (`split-sibling-title`) — low priority
 
-Issues that came up during implementation but were deferred to keep scope focused.
+`POST /api/tasks/:id/split` creates the blank sibling with `title: ""`.
 
-- **Split sibling title** — `POST /api/tasks/:id/split` creates the blank sibling with `title: ""`. Decide whether the API should accept an optional `siblingTitle` in the request body, or whether the client is always expected to prompt for it after navigation.
-- **Carousel swipe direction** — currently parameterized (swipe-right reveals results). Finalize after UX testing whether this should be fixed or follow locale direction.
-- **Ranking sort order** — returned tasks are not sorted in a user-intuitive order — sort results from low to high based on energy level and available time so the easiest/quickest tasks surface first. (The other half of this item, over-budget tasks still being returned, was bug § 10.9, fixed: `done/10.9-bug-ranking-duration-groups.md`. Since then, the ranking page lists the tasks it shows shortest first (client-side, `ResultsPanel`), while the engine picks them exact length first, then shorter, then longer (`documentation/ARCHITECTURE.md` § Stage 3 — Ranker). What's left of this item is the energy part.)
+- [ ] Decide whether the API accepts an optional `siblingTitle` in the request body, or the client always prompts for the title after navigation
+- [ ] Implement the decision, with tests; update `openapi.yaml` if the request changes
+
+---
+
+## 90. Take energy into account when ordering the results shown (`results-sort-by-energy`) — low priority
+
+The ranking page lists the tasks it shows shortest first (client-side, `ResultsPanel`), but ignores their energy level. The original idea was to show the easiest and quickest tasks first. The engine's choice of which tasks to show is separate (`documentation/ARCHITECTURE.md` § Stage 3 — Ranker).
+
+- [ ] Decide whether energy affects the order, and how it combines with duration (e.g. shortest first, then lowest energy)
+- [ ] Implement the decision, with tests
