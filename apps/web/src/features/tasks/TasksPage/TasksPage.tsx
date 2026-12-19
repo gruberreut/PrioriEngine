@@ -43,8 +43,13 @@ export function TasksPage({ initialState }: TasksPageProps) {
     getTasks()
       .then((tasks) => {
         if (refresh !== latestRefreshRef.current) return;
-        // The server may still have tasks whose delete is on its way.
-        setState({ status: "loaded", tasks: tasks.filter((t) => !deletedIdsRef.current.has(t.id)) });
+        // The server may still have tasks whose delete is on its way, with
+        // subtasks under them that are being kept.
+        const isDeleted = (id: string) => deletedIdsRef.current.has(id);
+        const remainingTasks = tasks
+          .filter((t) => !isDeleted(t.id))
+          .map((t) => (t.parentId && isDeleted(t.parentId) ? { ...t, parentId: null } : t));
+        setState({ status: "loaded", tasks: remainingTasks });
       })
       .catch(() => {});
   }

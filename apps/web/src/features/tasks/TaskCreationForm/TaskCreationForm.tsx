@@ -68,10 +68,7 @@ export function TaskCreationForm({
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
-  // Kept apart from the inherited one, which isn't saved on the subtask, so it
-  // keeps following the project's.
   const [pickedContextId, setPickedContextId] = useState<string | undefined>(undefined);
-  const contextId = pickedContextId ?? inheritedContextId ?? undefined;
   const [isCreatingContext, setIsCreatingContext] = useState(false);
   const [newContextName, setNewContextName] = useState("");
   const [duplicateNameOnAdd, setDuplicateNameOnAdd] = useState<string | null>(null);
@@ -87,10 +84,13 @@ export function TaskCreationForm({
   // An inherited date isn't saved on the subtask, so it keeps following the project's.
   const ownDueDate = inheritedDueDate ? pickedDueDate : shownDueDate;
 
-  // Resolved on every render: the selected context may since have been merged
-  // into an existing one, or dropped from the list (e.g. after the failure dialog's refresh).
-  const resolvedContextId = contextId === undefined ? undefined : resolveContextId(contextId);
-  const selectedContext = contexts.find((c) => c.id === resolvedContextId);
+  // Resolved on every render: a context may since have been merged into an
+  // existing one, or dropped from the list (e.g. after the failure dialog's refresh).
+  const findContext = (id: string | null | undefined) =>
+    id ? contexts.find((c) => c.id === resolveContextId(id)) : undefined;
+  // An inherited context isn't saved on the subtask, so it keeps following the project's.
+  const pickedContext = findContext(pickedContextId);
+  const selectedContext = pickedContext ?? findContext(inheritedContextId);
   const selectedContextId = selectedContext?.id;
   const takenContext = isContextNameTaken(newContextName, contexts);
   const canAddContext = !addContextDisabled && newContextName.trim() !== "" && !takenContext;
@@ -152,7 +152,7 @@ export function TaskCreationForm({
     if (titleMissing || dueDateMissing) return;
     onSubmit({
       title: title.trim(),
-      contextId: pickedContextId === undefined ? null : (selectedContextId ?? null),
+      contextId: pickedContext?.id ?? null,
       priority,
       dueDate: requiresDueDate(priority) && ownDueDate ? ownDueDate : null,
       duration,
