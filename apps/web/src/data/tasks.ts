@@ -28,8 +28,8 @@ export const taskKeys = {
 const TASK_NOT_FOUND = "task_not_found";
 const TASK_FRESH_MS = 60_000; // client-data-store hld.md § Cache behaviour
 
-// `task` is undefined while loading, when it isn't found, and when `id` is null.
-export function useTask(id: string | null): { task: Task | undefined; isNotFound: boolean } {
+// `task` is undefined while loading, when loading failed, when it isn't found, and when `id` is null.
+export function useTask(id: string | null): { task: Task | undefined; isNotFound: boolean; loadFailed: boolean } {
   const { data, error } = useQuery({
     queryKey: taskKeys.one(id),
     queryFn: ({ signal }) => getTask(id!, signal),
@@ -42,7 +42,7 @@ export function useTask(id: string | null): { task: Task | undefined; isNotFound
     meta: { expectedErrors: [TASK_NOT_FOUND] },
   });
   const isNotFound = error?.code === TASK_NOT_FOUND;
-  return { task: isNotFound ? undefined : data, isNotFound };
+  return { task: isNotFound ? undefined : data, isNotFound, loadFailed: error !== null && !isNotFound && !data };
 }
 
 export function useCreateTask(): {
