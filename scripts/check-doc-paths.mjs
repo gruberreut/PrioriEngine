@@ -30,6 +30,7 @@ const INTENTIONALLY_MISSING_PATHS_BY_DOC = {
     "tasks/TASKS-AI-PROCESS.md",
     "tasks/TASKS-TECH.md",
     "tasks/TASKS-FEATURES.md",
+    "INDEX.md",
   ],
   // Examples of a naming pattern
   "guidelines/COMPONENT_BEST_PRACTICES.md": ["PascalCase.tsx", "PascalCase.stories.tsx", "PascalCase/index.ts"],
