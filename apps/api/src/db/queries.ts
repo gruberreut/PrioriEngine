@@ -25,6 +25,14 @@ export function toTaskResponses(rows: TaskRow[], allUserTasks: TaskRow[]): TaskR
   }));
 }
 
+/** Every value a task can inherit, as it applies to this task. Saving them on it makes them its own. */
+export function ownOrInheritedValues(task: TaskResponse): Pick<TaskRow, "dueDate" | "contextId"> {
+  return {
+    dueDate: task.dueDate ?? task.inheritedDueDate,
+    contextId: task.contextId ?? task.inheritedContextId,
+  };
+}
+
 /** Loads what the rows' inherited values depend on, then builds their responses. */
 export async function loadTaskResponses(
   db: Pick<Db, "select">,
@@ -76,12 +84,4 @@ function findInheritedValue<Task extends { parentId: string | null }, Value>(
     ancestorId = ancestor.parentId;
   }
   return null;
-}
-
-export function findInheritedDueDate(
-  task: { parentId: string | null },
-  allUserTasks: { id: string; parentId: string | null; dueDate: Date | null }[]
-): Date | null {
-  const tasksById = new Map(allUserTasks.map((t) => [t.id, t]));
-  return findInheritedValue(task, tasksById, (ancestor) => ancestor.dueDate);
 }

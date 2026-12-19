@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
 import { tasks as tasksTable } from "../db/schema.js";
 import { isUuid } from "../lib/validation.js";
 import { json, readBody, setCorsHeaders } from "../lib/http.js";
-import { findInheritedDueDate, groupTasksByParent, loadTaskResponses, queryTasks } from "../db/queries.js";
+import { groupTasksByParent, loadTaskResponses, ownOrInheritedValues, queryTasks, toTaskResponses } from "../db/queries.js";
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -192,12 +192,8 @@ export function createTasksHandler(db: Db, devUserId: string) {
               await tx.delete(tasksTable).where(inArray(tasksTable.id, idsToDelete));
               return true;
             }
-            const dueDateToKeep = target.dueDate ?? findInheritedDueDate(target, rows);
-            if (dueDateToKeep) {
-              await tx
-                .update(tasksTable)
-                .set({ dueDate: dueDateToKeep })
-                .where(and(eq(tasksTable.parentId, taskId), isNull(tasksTable.dueDate)));
+            for (const child of toTaskResponses(directChildren, rows)) {
+              await tx.update(tasksTable).set(ownOrInheritedValues(child)).where(eq(tasksTable.id, child.id));
             }
             await tx
               .update(tasksTable)
