@@ -20,19 +20,22 @@ const PRIORITY_LABELS: Record<number, string> = {
 
 function CreatedTaskRow({
   task,
+  contextId,
   contexts,
   resolveContextId,
   selected,
   onClick,
 }: {
   task: CreateTaskPayload;
+  /** The task's own context, or the one it inherits. */
+  contextId: string | null;
   contexts: ContextItem[];
   resolveContextId: (id: string) => string;
   selected: boolean;
   onClick: () => void;
 }) {
-  const contextId = task.contextId ? resolveContextId(task.contextId) : null;
-  const contextName = contexts.find((c) => c.id === contextId)?.name;
+  const shownContextId = contextId ? resolveContextId(contextId) : null;
+  const contextName = contexts.find((c) => c.id === shownContextId)?.name;
   const priorityLabel = PRIORITY_LABELS[task.priority] ?? `P${task.priority}`;
   const meta = `${priorityLabel} · ${task.duration} min · ${task.energyRequired}${contextName ? ` · ${contextName}` : ""}`;
 
@@ -42,7 +45,7 @@ function CreatedTaskRow({
 export function TaskCreationPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const urlParentId = searchParams.get("parentId");
+  const urlParentId = searchParams.get("parentId") || null;
   const { task: urlParent, isNotFound: urlParentNotFound } = useTask(urlParentId);
   const { contexts, isLoaded: contextsLoaded } = useContexts();
   const { createContext, isSending: sendingContext, nameTakenOnServer, reset: clearNameTakenOnServer } = useCreateContext();
@@ -71,19 +74,28 @@ export function TaskCreationPage() {
   const parentTitle = selectedParent?.title ?? (urlParentSelected ? urlParent?.title : undefined);
   // Until the parent loads, the form can't show the due date an urgent subtask inherits.
   const parentLoading = urlParentSelected && !urlParent && !urlParentNotFound;
-  const parentContextId = selectedParent?.contextId ?? (urlParentSelected && urlParent ? ownOrInheritedContextId(urlParent) : null);
 
-  // The chosen parent's own due date, or the nearest one above it: through the
-  // tasks created here, up to the parent the page was opened with.
-  function findDueDateToInherit(parentId: string | null | undefined): string | null {
+  // The value a subtask of `parentId` inherits: the nearest one, going up through
+  // the tasks created here to the parent the page was opened with.
+  function findInheritedValue(
+    parentId: string | null | undefined,
+    getOwnValue: (createdTask: CreateTaskPayload) => string | null | undefined,
+    urlParentValue: string | null,
+  ): string | null {
     if (!parentId) return null;
-    if (parentId === urlParent?.id) {
-      // Due dates are stored as midnight UTC of the chosen day, so the ISO date part is that day.
-      return ownOrInheritedDueDate(urlParent)?.slice(0, 10) ?? null;
-    }
+    if (parentId === urlParentId) return urlParentValue;
     const parent = createdTasks.find((t) => t.id === parentId);
-    return parent?.dueDate ?? findDueDateToInherit(parent?.parentId);
+    if (!parent) return null;
+    return getOwnValue(parent) ?? findInheritedValue(parent.parentId, getOwnValue, urlParentValue);
   }
+
+  // Due dates are stored as midnight UTC of the chosen day, so the ISO date part is that day.
+  const urlParentDueDate = urlParent ? (ownOrInheritedDueDate(urlParent)?.slice(0, 10) ?? null) : null;
+  const urlParentContextId = urlParent ? ownOrInheritedContextId(urlParent) : null;
+  const findInheritedDueDate = (parentId: string | null | undefined) =>
+    findInheritedValue(parentId, (task) => task.dueDate, urlParentDueDate);
+  const findInheritedContextId = (parentId: string | null | undefined) =>
+    findInheritedValue(parentId, (task) => task.contextId, urlParentContextId);
 
   return (
     <div className={styles.page}>
@@ -113,8 +125,8 @@ export function TaskCreationPage() {
         addContextDisabled={!contextsLoaded || sendingContext}
         submitDisabled={sendingTask || parentLoading}
         resolveContextId={resolveContextId}
-        defaultContextId={parentContextId}
-        inheritedDueDate={findDueDateToInherit(validParentId)}
+        inheritedContextId={findInheritedContextId(validParentId)}
+        inheritedDueDate={findInheritedDueDate(validParentId)}
       />
       {createdTasks.length > 0 && (
         <div className={styles.createdList}>
@@ -125,6 +137,7 @@ export function TaskCreationPage() {
             <CreatedTaskRow
               key={task.id}
               task={task}
+              contextId={task.contextId ?? findInheritedContextId(task.parentId)}
               contexts={contexts}
               resolveContextId={resolveContextId}
               selected={task.id === selectedParentId}

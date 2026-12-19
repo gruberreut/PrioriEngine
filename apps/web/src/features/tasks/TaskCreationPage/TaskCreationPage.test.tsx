@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import { DataStoreContainer } from "../../../data/core/DataStoreContainer";
 import type { Task } from "../../../types/task";
 import { TaskDetailPage } from "../TaskDetailPage/TaskDetailPage";
@@ -75,9 +75,12 @@ function renderPagesAt(path: string) {
   render(
     <DataStoreContainer>
       <MemoryRouter initialEntries={[path]}>
+        <Link to="/elsewhere">Leave</Link>
+        <Link to={`/tasks/new?parentId=${project.id}`}>Return</Link>
         <Routes>
           <Route path="/tasks/new" element={<TaskCreationPage />} />
           <Route path="/tasks/:id" element={<TaskDetailPage />} />
+          <Route path="/elsewhere" element={null} />
         </Routes>
       </MemoryRouter>
     </DataStoreContainer>,
@@ -126,10 +129,34 @@ describe("TaskCreationPage: adding a subtask", () => {
     expect(posted).toMatchObject({ parentId: postedTasks[0]!.id, dueDate: null });
   });
 
-  it("starts from the parent's context, own or inherited", async () => {
+  it("inherits a context, also through a parent created in this session", async () => {
     await openAddSubtaskFrom(subproject);
-
     await waitFor(() => expect(screen.getByRole("button", { name: "Context" }).textContent).toBe("Home"));
+
+    const { posted } = await addUrgentTask("Measure the walls");
+    expect(posted).toMatchObject({ contextId: null });
+
+    const createdTask = await screen.findByRole("button", { name: /Measure the walls/ });
+    expect(createdTask.textContent).toContain("Home");
+    await userEvent.click(createdTask);
+    expect(screen.getByRole("button", { name: "Context" }).textContent).toBe("Home");
+  });
+
+  it("checks the parent again each time the page opens", async () => {
+    await openAddSubtaskFrom(project);
+    parentResponse = async () => jsonResponse(404, { error: "Task not found", code: "task_not_found" });
+
+    await userEvent.click(screen.getByRole("link", { name: "Leave" }));
+    await userEvent.click(screen.getByRole("link", { name: "Return" }));
+
+    expect(await screen.findByText(/no longer exists/)).toBeTruthy();
+    expect(screen.queryByText(project.title)).toBeNull();
+  });
+
+  it("treats an empty parent id as no parent", async () => {
+    renderPagesAt("/tasks/new?parentId=");
+
+    expect(saveButton()).toHaveProperty("disabled", false);
   });
 
   it("can't be saved until the parent loads, and keeps what the user chose meanwhile", async () => {

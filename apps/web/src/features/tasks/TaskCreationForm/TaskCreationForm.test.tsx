@@ -125,7 +125,7 @@ describe("TaskCreationForm", () => {
       render(
         <TaskCreationForm
           {...defaultProps}
-          defaultContextId="c-sent"
+          inheritedContextId="c-sent"
           resolveContextId={resolveContextId}
           contextNameTakenOnServer="Work"
         />,
@@ -139,7 +139,7 @@ describe("TaskCreationForm", () => {
       render(
         <TaskCreationForm
           {...defaultProps}
-          defaultContextId="c-sent"
+          inheritedContextId="c-sent"
           resolveContextId={resolveContextId}
           contextNameTakenOnServer="Work"
         />,
@@ -151,11 +151,19 @@ describe("TaskCreationForm", () => {
       expect(screen.queryByText(`"Work" already exists`)).toBeNull();
     });
 
-    it("submits the existing context's id", async () => {
+    it("submits the existing context's id for a context the user created", async () => {
       const onSubmit = vi.fn();
-      render(
-        <TaskCreationForm {...defaultProps} defaultContextId="c-sent" resolveContextId={resolveContextId} onSubmit={onSubmit} />,
-      );
+      const sent: ContextItem = { id: "c-sent", name: "Work", creationOrder: null };
+      const props = {
+        ...defaultProps,
+        onSubmit,
+        resolveContextId,
+        onCreateContext: () => ({ status: "created" as const, context: sent }),
+      };
+      const { rerender } = render(<TaskCreationForm {...props} contexts={[garden]} />);
+      await openNewContextField();
+      await userEvent.type(screen.getByRole("textbox", { name: "Context name" }), "Work{Enter}");
+      rerender(<TaskCreationForm {...props} contexts={[garden, work]} />);
 
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Write report");
       await userEvent.click(screen.getByRole("button", { name: "Save task" }));
@@ -167,13 +175,54 @@ describe("TaskCreationForm", () => {
   describe("a selected context that's no longer in the list", () => {
     it("is shown and submitted as no context", async () => {
       const onSubmit = vi.fn();
-      render(<TaskCreationForm {...defaultProps} defaultContextId="c-dropped" onSubmit={onSubmit} />);
+      render(<TaskCreationForm {...defaultProps} inheritedContextId="c-dropped" onSubmit={onSubmit} />);
 
       expect(contextTrigger().textContent).toBe("No context");
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Write report");
       await userEvent.click(screen.getByRole("button", { name: "Save task" }));
 
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: null }));
+    });
+  });
+
+  describe("an inherited context", () => {
+    async function saveWith(chooseContext: () => Promise<void>) {
+      const onSubmit = vi.fn();
+      render(<TaskCreationForm {...defaultProps} inheritedContextId={garden.id} onSubmit={onSubmit} />);
+      await chooseContext();
+      const shownContext = contextTrigger().textContent;
+      await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Buy seeds");
+      await userEvent.click(screen.getByRole("button", { name: "Save task" }));
+      return { shownContext, submitted: onSubmit.mock.calls[0]![0] };
+    }
+
+    async function choose(name: string) {
+      await userEvent.click(contextTrigger());
+      await userEvent.click(screen.getByRole("option", { name }));
+    }
+
+    it("is shown, and submitted as none so it stays inherited", async () => {
+      const { shownContext, submitted } = await saveWith(async () => {});
+
+      expect(shownContext).toBe("Garden");
+      expect(submitted).toMatchObject({ contextId: null });
+    });
+
+    it("is replaced by the one the user picks", async () => {
+      const { shownContext, submitted } = await saveWith(() => choose("Work"));
+
+      expect(shownContext).toBe("Work");
+      expect(submitted).toMatchObject({ contextId: work.id });
+    });
+
+    it("comes back when the user clears their pick", async () => {
+      const { shownContext, submitted } = await saveWith(async () => {
+        await choose("Work");
+        await choose("No context");
+      });
+
+      expect(shownContext).toBe("Garden");
+      expect(submitted).toMatchObject({ contextId: null });
     });
   });
 

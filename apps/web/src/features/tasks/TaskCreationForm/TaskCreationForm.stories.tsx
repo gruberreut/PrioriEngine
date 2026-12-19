@@ -120,7 +120,7 @@ export const ContextNameTakenOnServer: Story = {
   args: {
     ...defaultArgs,
     contexts: existingContexts,
-    defaultContextId: "ctx-sent",
+    inheritedContextId: "ctx-sent",
     resolveContextId: (id: string) => (id === "ctx-sent" ? "ctx-1" : id),
     contextNameTakenOnServer: "Learning",
   },

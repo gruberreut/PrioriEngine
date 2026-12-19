@@ -35,6 +35,10 @@ export function useTask(id: string | null): { task: Task | undefined; isNotFound
     queryFn: ({ signal }) => getTask(id!, signal),
     enabled: id !== null,
     staleTime: TASK_FRESH_MS,
+    // Dropped once unread, so a page that opens later never shows a task that
+    // was changed or deleted since. Until § 30, those calls bypass the store
+    // and can't invalidate it.
+    gcTime: 0,
     meta: { expectedErrors: [TASK_NOT_FOUND] },
   });
   const isNotFound = error?.code === TASK_NOT_FOUND;
