@@ -236,6 +236,18 @@ describe("POST /api/rank", () => {
       expect(res.body()).toMatchObject({ code: "invalid_rank_param", field: invalidField });
     });
 
+    it.each([
+      ["availableTime", "30", "availableTime must be a number above 0."],
+      ["limit", "3", "limit must be a whole number above 0."],
+    ])("explains that %s can't be a string containing a number", async (name, numericString, requirement) => {
+      const user = await seedUser();
+      const res = await rank(createRankHandler(db, user.id), { ...validParams, [name]: numericString });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({
+        error: `${requirement} Only numeric values are accepted; strings containing numbers are rejected.`,
+      });
+    });
+
     it("applies the defaults to omitted parameters", async () => {
       const user = await seedUser();
       await seedTask(user.id, { title: "Half an hour", duration: 30 });

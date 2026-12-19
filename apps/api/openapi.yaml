@@ -87,13 +87,14 @@ paths:
         '400':
           description: >
             The body isn't a JSON object, or a parameter is invalid (code
-            `invalid_rank_param`, with its name in `field`)
+            `invalid_rank_param`, with its name in `field`). Numeric parameters
+            only accept numbers: a string containing one (`"30"`) is rejected.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                error: Invalid availableTime
+                error: availableTime must be a number above 0. Only numeric values are accepted; strings containing numbers are rejected.
                 code: invalid_rank_param
                 field: availableTime
         '500':
