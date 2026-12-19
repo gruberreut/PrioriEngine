@@ -75,4 +75,51 @@ describe("TasksPage", () => {
     await vi.waitFor(() => expect(screen.queryByText("Home")).toBeNull());
     expect(screen.getByText("Due 1 Mar 2027")).toBeTruthy();
   });
+
+  describe("the refresh after keeping subtasks", () => {
+    const leaf: Task = { ...project, id: "t-leaf", title: "Water the plants", hasChildren: false };
+
+    async function deleteProjectKeepingSubtasks() {
+      await userEvent.click((await screen.findAllByRole("button", { name: "Delete" }))[0]!);
+      await userEvent.click(screen.getByRole("button", { name: "Keep subtasks" }));
+    }
+
+    it("doesn't bring back a task whose own delete is still being sent", async () => {
+      let tasksRequests = 0;
+      vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+        if (init?.method === "DELETE") {
+          return path.endsWith(leaf.id) ? new Promise<Response>(() => {}) : new Response(null, { status: 204 });
+        }
+        if (path === "/api/tasks") tasksRequests++;
+        const tasks = tasksRequests > 1 ? [{ ...subtask, parentId: null }, leaf] : [project, subtask, leaf];
+        return new Response(JSON.stringify(path === "/api/tasks" ? tasks : []), { status: 200 });
+      });
+      render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
+      await screen.findByText(leaf.title);
+
+      await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[1]!);
+      await deleteProjectKeepingSubtasks();
+
+      await vi.waitFor(() => expect(tasksRequests).toBe(2));
+      await screen.findByText(subtask.title);
+      expect(screen.queryByText(leaf.title)).toBeNull();
+    });
+
+    it("keeps the list on screen when it fails", async () => {
+      let tasksRequests = 0;
+      vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+        if (init?.method === "DELETE") return new Response(null, { status: 204 });
+        if (path === "/api/tasks" && ++tasksRequests > 1) throw new TypeError("Failed to fetch");
+        return new Response(JSON.stringify(path === "/api/tasks" ? [project, subtask] : []), { status: 200 });
+      });
+      render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
+      await screen.findByText(project.title);
+
+      await deleteProjectKeepingSubtasks();
+
+      await vi.waitFor(() => expect(tasksRequests).toBe(2));
+      expect(await screen.findByText(subtask.title)).toBeTruthy();
+      expect(screen.queryByText(/Could not load tasks/)).toBeNull();
+    });
+  });
 });

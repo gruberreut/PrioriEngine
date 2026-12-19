@@ -34,7 +34,8 @@ export interface TaskCreationFormProps {
   submitDisabled?: boolean;
   /** After the server finds a created context's name taken, maps its id to the existing context's. */
   resolveContextId?: (id: string) => string;
-  defaultContextId?: string | null;
+  /** The context a subtask gets from its ancestors when it has none of its own. */
+  inheritedContextId?: string | null;
   /** The due date (YYYY-MM-DD) a subtask gets from its ancestors when it has none of its own. */
   inheritedDueDate?: string | null;
 }
@@ -62,15 +63,15 @@ export function TaskCreationForm({
   addContextDisabled = false,
   submitDisabled = false,
   resolveContextId = unchangedContextId,
-  defaultContextId,
+  inheritedContextId = null,
   inheritedDueDate = null,
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
-  // Kept apart from the default, so a default that changes or arrives late
-  // never replaces the user's choice.
+  // Kept apart from the inherited one, which isn't saved on the subtask, so it
+  // keeps following the project's.
   const [pickedContextId, setPickedContextId] = useState<string | undefined>(undefined);
-  const contextId = pickedContextId ?? defaultContextId ?? undefined;
+  const contextId = pickedContextId ?? inheritedContextId ?? undefined;
   const [isCreatingContext, setIsCreatingContext] = useState(false);
   const [newContextName, setNewContextName] = useState("");
   const [duplicateNameOnAdd, setDuplicateNameOnAdd] = useState<string | null>(null);
@@ -151,7 +152,7 @@ export function TaskCreationForm({
     if (titleMissing || dueDateMissing) return;
     onSubmit({
       title: title.trim(),
-      contextId: selectedContextId ?? null,
+      contextId: pickedContextId === undefined ? null : (selectedContextId ?? null),
       priority,
       dueDate: requiresDueDate(priority) && ownDueDate ? ownDueDate : null,
       duration,

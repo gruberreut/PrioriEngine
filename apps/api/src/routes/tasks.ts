@@ -135,22 +135,25 @@ export function createTasksHandler(db: Db, devUserId: string) {
     if (method === "POST" && snoozeMatch) {
       const taskId = snoozeMatch[1];
       try {
-        const [updated] = await db
-          .update(tasksTable)
-          .set({
-            // Snoozing an in-progress task un-blocks ranking by returning
-            // it to the normal candidate pool; any other status is left
-            // untouched (a pending task snoozed directly stays pending).
-            status: sql`CASE WHEN ${tasksTable.status} = 'in_progress' THEN 'pending' ELSE ${tasksTable.status} END`,
-            lastSuggestedAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .where(eq(tasksTable.id, taskId))
-          .returning();
-        if (!updated) {
+        // One transaction, so a failed read never reports a saved change as failed.
+        const snoozedTask = await db.transaction(async (tx) => {
+          const [updated] = await tx
+            .update(tasksTable)
+            .set({
+              // Snoozing an in-progress task un-blocks ranking by returning
+              // it to the normal candidate pool; any other status is left
+              // untouched (a pending task snoozed directly stays pending).
+              status: sql`CASE WHEN ${tasksTable.status} = 'in_progress' THEN 'pending' ELSE ${tasksTable.status} END`,
+              lastSuggestedAt: new Date(),
+              updatedAt: new Date(),
+            })
+            .where(eq(tasksTable.id, taskId))
+            .returning();
+          return updated && (await loadTaskResponses(tx, updated.userId, [updated]))[0];
+        });
+        if (!snoozedTask) {
           json(res, 404, { error: "Task not found" });
         } else {
-          const [snoozedTask] = await loadTaskResponses(db, updated.userId, [updated]);
           json(res, 200, snoozedTask);
         }
       } catch {
@@ -330,19 +333,22 @@ export function createTasksHandler(db: Db, devUserId: string) {
           json(res, 400, { error: "Priority 1 requires a due date", code: "due_date_required" });
           return true;
         }
-        const [created] = await db.insert(tasksTable).values({
-          id,
-          userId: devUserId,
-          parentId,
-          contextId: (body.contextId as string | undefined) ?? null,
-          title,
-          priority,
-          dueDate,
-          duration: Number(body.duration),
-          energyRequired: String(body.energyRequired),
-          location: String(body.location ?? "anywhere"),
-        }).returning();
-        const [createdTask] = await loadTaskResponses(db, devUserId, [created!]);
+        // One transaction, so a failed read never reports a saved task as failed.
+        const createdTask = await db.transaction(async (tx) => {
+          const [created] = await tx.insert(tasksTable).values({
+            id,
+            userId: devUserId,
+            parentId,
+            contextId: (body.contextId as string | undefined) ?? null,
+            title,
+            priority,
+            dueDate,
+            duration: Number(body.duration),
+            energyRequired: String(body.energyRequired),
+            location: String(body.location ?? "anywhere"),
+          }).returning();
+          return (await loadTaskResponses(tx, devUserId, [created!]))[0];
+        });
         json(res, 201, createdTask);
       } catch {
         json(res, 400, { error: "Bad request" });

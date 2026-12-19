@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Task } from "../../../types/task";
 import { getTasks, deleteTask } from "../../../services/taskService";
 import { getDescendants } from "../getDescendants";
@@ -27,11 +27,31 @@ export function TasksPage({ initialState }: TasksPageProps) {
   const [state, setState] = useState<State>(initialState ?? { status: "loading" });
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const deletedIdsRef = useRef(new Set<string>());
+  const latestRefreshRef = useRef(0);
 
   function refetch() {
     getTasks()
       .then((tasks) => setState({ status: "loaded", tasks }))
       .catch((err: unknown) => setState({ status: "error", message: err instanceof Error ? err.message : "Unknown error" }));
+  }
+
+  // Kept subtasks' own and inherited values changed on the server. The list on
+  // screen stays usable, so a failed refresh leaves it as it is.
+  function refreshAfterKeepingSubtasks() {
+    const refresh = ++latestRefreshRef.current;
+    getTasks()
+      .then((tasks) => {
+        if (refresh !== latestRefreshRef.current) return;
+        // The server may still have tasks whose delete is on its way.
+        setState({ status: "loaded", tasks: tasks.filter((t) => !deletedIdsRef.current.has(t.id)) });
+      })
+      .catch(() => {});
+  }
+
+  function handleDeleteFailed(ids: string[]) {
+    ids.forEach((id) => deletedIdsRef.current.delete(id));
+    setDeleteFailed(true);
   }
 
   useEffect(() => {
@@ -40,6 +60,7 @@ export function TasksPage({ initialState }: TasksPageProps) {
   }, [initialState]);
 
   function removeLocally(ids: string[]) {
+    ids.forEach((id) => deletedIdsRef.current.add(id));
     setState((prev) =>
       prev.status === "loaded"
         ? { ...prev, tasks: prev.tasks.filter((t) => !ids.includes(t.id)) }
@@ -61,7 +82,7 @@ export function TasksPage({ initialState }: TasksPageProps) {
       return;
     }
     removeLocally([task.id]);
-    deleteTask(task.id).catch(() => setDeleteFailed(true));
+    deleteTask(task.id).catch(() => handleDeleteFailed([task.id]));
   }
 
   function handleDeleteChildrenChoice(childAction: string) {
@@ -72,16 +93,16 @@ export function TasksPage({ initialState }: TasksPageProps) {
     const action = childAction as "delete" | "reparent";
     if (action === "delete") {
       const tasks = state.status === "loaded" ? state.tasks : [];
-      const descendantIds = getDescendants(taskId, tasks).map((t) => t.id);
-      removeLocally([taskId, ...descendantIds]);
+      const removedIds = [taskId, ...getDescendants(taskId, tasks).map((t) => t.id)];
+      removeLocally(removedIds);
+      deleteTask(taskId, action).catch(() => handleDeleteFailed(removedIds));
     } else {
       reparentLocally(taskId);
       removeLocally([taskId]);
+      deleteTask(taskId, action)
+        .then(refreshAfterKeepingSubtasks)
+        .catch(() => handleDeleteFailed([taskId]));
     }
-    deleteTask(taskId, action)
-      // The kept subtasks' own and inherited values changed on the server.
-      .then(() => { if (action === "reparent") refetch(); })
-      .catch(() => setDeleteFailed(true));
   }
 
   function handleDeleteFailedAck() {
