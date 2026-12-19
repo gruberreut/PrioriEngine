@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useArgs } from "storybook/preview-api";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { TextInput, Textarea } from "./TextInput";
@@ -16,6 +16,7 @@ const meta: Meta<typeof TextInput> = {
   component: TextInput,
   argTypes: {
     onChange: { action: "onChange" },
+    onKeyDown: { action: "onKeyDown" },
   },
 };
 
@@ -46,13 +47,20 @@ export const Focused: Story = {
   args: defaultArgs,
   render: (args) => {
     const containerRef = useRef<HTMLDivElement>(null);
-    const [value, setValue] = useState(args.value);
+    const [{ value }, updateArgs] = useArgs<{ value: string }>();
     useEffect(() => {
       containerRef.current?.querySelector("input")?.focus();
     }, []);
     return (
       <div ref={containerRef}>
-        <TextInput {...args} value={value} onChange={setValue} />
+        <TextInput
+          {...args}
+          value={value}
+          onChange={(val) => {
+            updateArgs({ value: val });
+            args.onChange?.(val);
+          }}
+        />
       </div>
     );
   },
