@@ -4,18 +4,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-/** In the order work is chosen. */
-export const ACTIVE_CATEGORIES = [
-  { directory: "bugs", nameInFile: "bug" },
-  { directory: "ai-process", nameInFile: "ai-process" },
-  { directory: "tech", nameInFile: "tech" },
-  { directory: "features", nameInFile: "feature" },
-];
+/** In the order work is chosen. Each is a directory in tasks/ and a part of its files' names. */
+export const CATEGORIES = ["bug", "ai-process", "tech", "feature"];
 const DONE_DIRECTORY = "done";
 const CLOSED_ARCHIVE = "TASKS-DONE.md";
 const TASKS_README = "README.md";
 
-const FILE_NAME = /^(?:p([123])-)?(\d+(?:\.\d+)?)-(bug|ai-process|tech|feature)-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+const FILE_NAME = new RegExp(
+  String.raw`^(?:p([123])-)?(\d+(?:\.\d+)?)-(${CATEGORIES.join("|")})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$`,
+);
 const SECTION_HEADING = /^(?:## (\d+)\.|### (10\.\d+)) +(.+)$/;
 const CHECKBOX = /^\s*(?:[-*+]|\d+[.)]) \[([ xX])\]/;
 // Also matches inside a list item, checkbox or quote, so that a line in the
@@ -74,7 +71,7 @@ export function parseTaskSections(taskFiles) {
 
     const directory = path.posix.dirname(file).split("/")[0];
     const isArchived = directory === DONE_DIRECTORY;
-    if (!isArchived && !ACTIVE_CATEGORIES.some((active) => active.directory === directory)) {
+    if (!isArchived && !CATEGORIES.includes(directory)) {
       report("isn't in one of the task directories");
       continue;
     }
@@ -85,8 +82,7 @@ export function parseTaskSections(taskFiles) {
     }
     const [, priority, number, category] = fileNameMatch;
 
-    const expectedCategory = ACTIVE_CATEGORIES.find((active) => active.directory === directory)?.nameInFile;
-    if (!isArchived && category !== expectedCategory) report(`a "${category}" file can't be in ${directory}/`);
+    if (!isArchived && category !== directory) report(`a "${category}" file can't be in ${directory}/`);
     if (number.startsWith("10.") !== (category === "bug") || (number.includes(".") && !number.startsWith("10."))) {
       report("bugs, and only bugs, are numbered 10.N");
     }

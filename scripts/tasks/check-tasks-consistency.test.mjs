@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { findTaskProblems } from "./check-tasks-consistency.mjs";
-import { readTaskFiles } from "./lib/task-sections.mjs";
+import { readTaskFiles } from "./task-sections.mjs";
 
 const CONSISTENT_FILES = {
   "TASKS-DONE.md": "# Completed Tasks\n\n## 1. Old (`old`)\n\n## 10. Known Bugs\n\n### 10.1 Old bug\n",
-  "bugs/p2-10.12-bug-missing-context.md": "### 10.12 Missing context\n\n- [ ] Fix\n",
+  "bug/p2-10.12-bug-missing-context.md": "### 10.12 Missing context\n\n- [ ] Fix\n",
   "tech/p1-76-tech-verify-app.md": "## 76. Verify the app (`verify-app`)\n\n- [x] One\n- [ ] Two\n",
-  "features/p3-15-feature-offline-sync.md": "## 15. Offline sync\n\n**Blocked by:** § 76, § 10.1\n\nNo items yet.\n",
+  "feature/p3-15-feature-offline-sync.md": "## 15. Offline sync\n\n**Blocked by:** § 76, § 10.1\n\nNo items yet.\n",
   "done/56-tech-data-store.md": "## 56. Data store\n\nType: tech\n\n**Blocked by:** § 1 (old free-form line)\n\n- [x] One\n",
   "done/p2-71-ai-process-task-dirs.md": "## 71. Task dirs\n\n- [x] One\n",
 };
@@ -31,7 +31,7 @@ test("accepts consistent files, with both name forms in done/ and a placeholder 
 test("reports a number used twice, in done/ and in the closed archive too", () => {
   assertOnlyProblem({ "tech/p2-15-tech-other.md": "## 15. Other\n\n- [ ] One\n" }, /§ 15 is used more than once/);
   assertOnlyProblem({ "tech/p2-56-tech-other.md": "## 56. Other\n\n- [ ] One\n" }, /§ 56 is used more than once/);
-  assertOnlyProblem({ "bugs/p2-10.1-bug-other.md": "### 10.1 Other\n\n- [ ] One\n" }, /§ 10\.1 is used more than once/);
+  assertOnlyProblem({ "bug/p2-10.1-bug-other.md": "### 10.1 Other\n\n- [ ] One\n" }, /§ 10\.1 is used more than once/);
 });
 
 test("reports a file name that doesn't follow the format", () => {
@@ -45,7 +45,7 @@ test("reports a file in the wrong directory", () => {
 });
 
 test("reports a bug without a 10.N number, and a 10.N number on anything else", () => {
-  assertOnlyProblem({ "bugs/p2-80-bug-slug.md": "## 80. Title\n\n- [ ] One\n" }, /numbered 10\.N/);
+  assertOnlyProblem({ "bug/p2-80-bug-slug.md": "## 80. Title\n\n- [ ] One\n" }, /numbered 10\.N/);
   assertOnlyProblem({ "tech/p2-10.80-tech-slug.md": "### 10.80 Title\n\n- [ ] One\n" }, /numbered 10\.N/);
 });
 
@@ -72,7 +72,7 @@ test("reports a section archived with open items", () => {
 });
 
 test("reports a file outside the task directories", () => {
-  assertOnlyProblem({ "feature/p2-80-feature-slug.md": "## 80. Title\n\n- [ ] One\n" }, /isn't in one of the task directories/);
+  assertOnlyProblem({ "features/p2-80-feature-slug.md": "## 80. Title\n\n- [ ] One\n" }, /isn't in one of the task directories/);
   assertOnlyProblem({ "p2-80-tech-slug.md": "## 80. Title\n\n- [ ] One\n" }, /isn't in one of the task directories/);
 });
 
