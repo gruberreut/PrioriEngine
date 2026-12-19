@@ -454,8 +454,9 @@
   --radio-border:          var(--color-border-input);
   --radio-border-checked:  var(--color-primary);
   --radio-dot-bg:          var(--color-primary);
-  --radio-label-size:      var(--font-size-label);
-  --radio-label-fg:        var(--color-text-body);
+  --radio-label-size:      var(--font-size-option);
+  --radio-label-fg:        var(--color-text-muted);
+  --radio-label-fg-checked: var(--color-primary);
   --radio-label-fg-disabled: var(--color-text-disabled);
   --radio-focus-ring:      var(--focus-ring);
 
