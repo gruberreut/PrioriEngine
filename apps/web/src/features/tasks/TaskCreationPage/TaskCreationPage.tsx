@@ -97,6 +97,15 @@ export function TaskCreationPage() {
   const findInheritedContextId = (parentId: string | null | undefined) =>
     findInheritedValue(parentId, (task) => task.contextId, urlParentContextId);
 
+  function isUnderUrlParent(parentId: string | null | undefined): boolean {
+    if (!parentId) return false;
+    return parentId === urlParentId || isUnderUrlParent(createdTasks.find((t) => t.id === parentId)?.parentId);
+  }
+
+  const inheritedDueDate = findInheritedDueDate(validParentId);
+  const isInheritedDueDateUnknown =
+    !inheritedDueDate && !urlParent && !urlParentNotFound && isUnderUrlParent(validParentId);
+
   return (
     <div className={styles.page}>
       <h1 className={styles.heading}>Add tasks</h1>
@@ -134,7 +143,8 @@ export function TaskCreationPage() {
         submitDisabled={sendingTask || parentLoading}
         resolveContextId={resolveContextId}
         inheritedContextId={findInheritedContextId(validParentId)}
-        inheritedDueDate={findInheritedDueDate(validParentId)}
+        inheritedDueDate={inheritedDueDate}
+        isInheritedDueDateUnknown={isInheritedDueDateUnknown}
       />
       {createdTasks.length > 0 && (
         <div className={styles.createdList}>

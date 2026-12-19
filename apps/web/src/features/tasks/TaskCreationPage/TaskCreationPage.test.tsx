@@ -188,6 +188,21 @@ describe("TaskCreationPage: adding a subtask", () => {
 
     await waitFor(() => expect(postedTasks).toHaveLength(1));
     expect(postedTasks[0]).toMatchObject({ title: "Measure the walls", parentId: project.id });
+
+    // An urgent one needs a date the user picks: a suggested one would replace the parent's.
+    const createdTask = await screen.findByRole("button", { name: /Measure the walls/ });
+    await userEvent.click(createdTask);
+    await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Buy a tape measure");
+    await userEvent.click(screen.getByRole("radio", { name: "Urgent" }));
+    expect((screen.getByLabelText("Due date") as HTMLInputElement).value).toBe("");
+    await userEvent.click(saveButton());
+    expect(screen.getByText("Due date is required")).toBeTruthy();
+    expect(postedTasks).toHaveLength(1);
+
+    await userEvent.type(screen.getByLabelText("Due date"), "2027-02-01");
+    await userEvent.click(saveButton());
+    await waitFor(() => expect(postedTasks).toHaveLength(2));
+    expect(postedTasks[1]).toMatchObject({ parentId: postedTasks[0]!.id, dueDate: "2027-02-01" });
   });
 
   it("says when the parent no longer exists, and saves the task on its own", async () => {
