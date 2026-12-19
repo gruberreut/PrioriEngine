@@ -34,12 +34,12 @@ The task system is a tool, not a product: as simple as possible while still lett
 - [x] `scripts/tasks/next-task-number.sh`: read the new layout, and both layouts on open PRs' branches
 - [x] The `finish-pr` and `harness-review` skills, `.github/pull_request_template.md`, and the file list and allowed old names in `scripts/check-doc-paths.mjs`
 - [x] Run the scripts' tests and the consistency check as a CI job (`task-files`)
-- [ ] Add the job to the "main: PR checks required" ruleset
+- [x] Add the job to the "main: PR checks required" ruleset
 
 - [x] § 74's standing runtime check, which was never ticked, becomes a dated task, § 91. The index and the consistency check read the "Not before" line
 
 **Step 5: record the decision**
-- [ ] `documentation/PROCESS.md` § Task tracking: the decision, the entries it supersedes, and the rejected alternatives: keep the single files; a generated index over them; committed `INDEX.md` files kept in sync by CI; priority in a header line. Include the words read to choose work, before and after
-- [ ] Archive this section
+- [x] `documentation/PROCESS.md` § Task tracking: the decision, the entries it supersedes, and the rejected alternatives: keep the single files; a generated index over them; committed `INDEX.md` files kept in sync by CI; priority in a header line. Include the words read to choose work, before and after
+- [x] Archive this section
 
 **Verified by:** the parity script reports identical content; `doc-paths` and the consistency job are green; a throwaway commit with a duplicate section number turns the job red; the index script's output for the live repo matches what the user would pick by hand; and the PR description has the before and after word counts.
