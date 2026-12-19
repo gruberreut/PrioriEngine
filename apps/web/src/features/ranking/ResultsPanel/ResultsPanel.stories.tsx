@@ -13,9 +13,9 @@ const baseFields = {
   inheritedDueDate: null,
 };
 
-const task1 = { id: "t1", title: "Repot the tomato seedlings", duration: 30, energyRequired: "medium" as const, ...baseFields, contextId: "garden" };
-const task2 = { id: "t2", title: "Write weekly review", duration: 20, energyRequired: "low" as const, ...baseFields, contextId: "admin" };
-const task3 = { id: "t3", title: "Fix flaky CI test", duration: 15, energyRequired: "high" as const, ...baseFields, contextId: "dev" };
+const task1 = { id: "t1", title: "Repot the tomato seedlings", duration: 30, energyRequired: "medium" as const, ...baseFields, contextId: "context-id-garden" };
+const task2 = { id: "t2", title: "Write weekly review", duration: 20, energyRequired: "low" as const, ...baseFields, contextId: "context-id-admin" };
+const task3 = { id: "t3", title: "Fix flaky CI test", duration: 15, energyRequired: "high" as const, ...baseFields, contextId: "context-id-dev" };
 
 const breakdown = {
   priorityScore: 0.80,
@@ -29,9 +29,9 @@ const breakdown = {
 };
 
 const contexts = [
-  { id: "garden", name: "Garden", creationOrder: 0 },
-  { id: "admin", name: "Admin", creationOrder: 1 },
-  { id: "dev", name: "Dev", creationOrder: 2 },
+  { id: "context-id-garden", name: "Garden", creationOrder: 0 },
+  { id: "context-id-admin", name: "Admin", creationOrder: 1 },
+  { id: "context-id-dev", name: "Dev", creationOrder: 2 },
 ];
 
 const defaultArgs = {

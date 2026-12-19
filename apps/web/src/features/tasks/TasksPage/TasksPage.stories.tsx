@@ -14,7 +14,7 @@ function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
     priorityUpdatedAt: "2026-01-01T00:00:00Z",
     dueDate: null,
     lastSuggestedAt: null,
-    contextId: "admin",
+    contextId: "context-id-admin",
     inheritedContextId: null,
     inheritedDueDate: null,
     ...overrides,
@@ -30,13 +30,13 @@ const copy = makeTask({ id: "copy", title: "Write landing page copy", parentId: 
 const logo = makeTask({ id: "logo", title: "Design logo", parentId: "proj", duration: 60, status: "completed" });
 const readme = makeTask({ id: "readme", title: "Write README", parentId: "proj", duration: 20 });
 
-const solo = makeTask({ id: "solo", title: "Read 10 pages of current book", duration: 15, energyRequired: "low", contextId: "learning" });
+const solo = makeTask({ id: "solo", title: "Read 10 pages of current book", duration: 15, energyRequired: "low", contextId: "context-id-learning" });
 
 const allTasks: Task[] = [home, faucet, seedlings, project, copy, logo, readme, solo];
 
 const contexts = [
-  { id: "admin", name: "Admin", creationOrder: 0 },
-  { id: "learning", name: "Learning", creationOrder: 1 },
+  { id: "context-id-admin", name: "Admin", creationOrder: 0 },
+  { id: "context-id-learning", name: "Learning", creationOrder: 1 },
 ];
 
 const meta: Meta<typeof TasksPage> = {

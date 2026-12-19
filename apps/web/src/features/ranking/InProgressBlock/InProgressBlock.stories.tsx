@@ -12,14 +12,14 @@ const task = {
   priorityUpdatedAt: "2026-06-01T00:00:00.000Z",
   dueDate: null,
   lastSuggestedAt: null,
-  contextId: "garden",
+  contextId: "context-id-garden",
   inheritedContextId: null,
   inheritedDueDate: null,
 };
 
 const defaultArgs = {
   task,
-  contexts: [{ id: "garden", name: "Garden", creationOrder: 0 }],
+  contexts: [{ id: "context-id-garden", name: "Garden", creationOrder: 0 }],
 };
 
 const meta: Meta<typeof InProgressBlock> = {

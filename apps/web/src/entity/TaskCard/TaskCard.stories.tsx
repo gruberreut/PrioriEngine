@@ -8,8 +8,8 @@ import { Trash } from "../../assets/icons/Trash";
 import { TaskCard, type TaskAction } from "./TaskCard";
 
 const contexts = [
-  { id: "physical", name: "Physical", creationOrder: 0 },
-  { id: "garden", name: "Garden", creationOrder: 1 },
+  { id: "context-id-physical", name: "Physical", creationOrder: 0 },
+  { id: "context-id-garden", name: "Garden", creationOrder: 1 },
 ];
 
 const task = {
@@ -23,7 +23,7 @@ const task = {
   priorityUpdatedAt: "2026-06-01T00:00:00.000Z",
   dueDate: null,
   lastSuggestedAt: null,
-  contextId: "physical",
+  contextId: "context-id-physical",
   inheritedContextId: null,
   inheritedDueDate: null,
 };
@@ -154,7 +154,7 @@ export const InheritedDueDateAndContext: StoryObj<typeof TaskCard> = {
     task: {
       ...task,
       contextId: null,
-      inheritedContextId: "garden",
+      inheritedContextId: "context-id-garden",
       inheritedDueDate: "2027-03-01T00:00:00.000Z",
       ancestors: [{ id: "home", title: "Home projects" }],
     },

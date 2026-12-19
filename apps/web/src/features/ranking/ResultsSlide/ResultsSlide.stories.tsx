@@ -24,7 +24,7 @@ const mockResult: RankResultMode = {
         location: "home",
         status: "pending",
         ...baseFields,
-        contextId: "physical",
+        contextId: "context-id-physical",
       },
     },
     {
@@ -36,7 +36,7 @@ const mockResult: RankResultMode = {
         location: "anywhere",
         status: "pending",
         ...baseFields,
-        contextId: "learning",
+        contextId: "context-id-learning",
       },
     },
   ],
@@ -48,8 +48,8 @@ const defaultArgs = {
   state: "loaded" as const,
   result: mockResult,
   contexts: [
-    { id: "physical", name: "Physical", creationOrder: 0 },
-    { id: "learning", name: "Learning", creationOrder: 1 },
+    { id: "context-id-physical", name: "Physical", creationOrder: 0 },
+    { id: "context-id-learning", name: "Learning", creationOrder: 1 },
   ],
   backgroundColor: "var(--color-slide-0)",
 };

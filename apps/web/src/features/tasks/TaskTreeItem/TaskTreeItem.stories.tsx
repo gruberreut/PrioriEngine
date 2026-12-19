@@ -12,7 +12,7 @@ function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
     priorityUpdatedAt: "2026-01-01T00:00:00Z",
     dueDate: null,
     lastSuggestedAt: null,
-    contextId: "admin",
+    contextId: "context-id-admin",
     inheritedContextId: null,
     inheritedDueDate: null,
     ...overrides,
@@ -44,7 +44,7 @@ const projectTasks = [project, p1, p2, p3, p4, p5];
 
 const defaultArgs = {
   task: leaf,
-  contexts: [{ id: "admin", name: "Admin", creationOrder: 0 }],
+  contexts: [{ id: "context-id-admin", name: "Admin", creationOrder: 0 }],
   depth: 0,
   allTasks: [leaf],
   defaultExpanded: false,
