@@ -16,15 +16,22 @@ const FILE_NAME = new RegExp(
 const SECTION_HEADING = /^(?:## (\d+)\.|### (10\.\d+)) +(.+)$/;
 const CHECKBOX = /^\s*(?:[-*+]|\d+[.)]) \[([ xX])\]/;
 const LOOKS_LIKE_CHECKBOX = /^\s*(?:[-*+]|\d+[.)])\s*\[\s*[xX]?\s*\](?!\()/;
-// Also matches inside a list item, checkbox or quote, so that a line in the
+// These also match inside a list item, checkbox or quote, so that a line in the
 // wrong form is reported instead of skipped.
 const LOOKS_LIKE_BLOCKED_BY = /^\s*(?:(?:[-*+>]|\d+[.)]|\[[ xX]\])\s*)*[*_]*blocked by\b/i;
+const LOOKS_LIKE_NOT_BEFORE = /^\s*(?:(?:[-*+>]|\d+[.)]|\[[ xX]\])\s*)*[*_]*not before\b/i;
 const BLOCKED_BY = /^\*\*Blocked by:\*\* § \d+(?:\.\d+)?(?:, § \d+(?:\.\d+)?)*$/;
+const NOT_BEFORE = /^\*\*Not before:\*\* (\d{4}-\d{2}-\d{2})$/;
 
 const headingNumber = (line) => {
   const match = line.match(SECTION_HEADING);
   return match && (match[1] ?? match[2]);
 };
+
+function isCalendarDate(text) {
+  const date = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
 
 /** @returns every file under tasksDir but its README, as { file, text }, `file` being relative to tasksDir */
 export function readTaskFiles(tasksDir) {
@@ -104,6 +111,13 @@ export function parseTaskSections(taskFiles) {
       else report(`can't read "${line}"; write "**Blocked by:** § N, § M" and put explanations on the next line`);
     }
 
+    let notBefore;
+    for (const line of isArchived ? [] : lines.filter((candidate) => LOOKS_LIKE_NOT_BEFORE.test(candidate))) {
+      const date = line.trimEnd().match(NOT_BEFORE)?.[1];
+      if (date && isCalendarDate(date) && !notBefore) notBefore = date;
+      else report(`can't read "${line}"; write one "**Not before:** YYYY-MM-DD" and put explanations on the next line`);
+    }
+
     for (const line of lines.filter((candidate) => LOOKS_LIKE_CHECKBOX.test(candidate) && !CHECKBOX.test(candidate))) {
       report(`can't read "${line}"; write an item as "- [ ]" or "- [x]"`);
     }
@@ -118,6 +132,7 @@ export function parseTaskSections(taskFiles) {
       openItemCount: checkboxes.filter((mark) => mark === " ").length,
       itemCount: checkboxes.length,
       blockedBy,
+      notBefore,
     });
   }
 
