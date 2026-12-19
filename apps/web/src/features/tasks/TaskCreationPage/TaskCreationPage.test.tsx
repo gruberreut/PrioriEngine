@@ -69,6 +69,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 function renderPagesAt(path: string) {
@@ -104,6 +105,34 @@ async function addUrgentTask(title: string) {
   await waitFor(() => expect(postedTasks.at(-1)).toMatchObject({ title }));
   return { shownDueDate, posted: postedTasks.at(-1)! };
 }
+
+describe("TaskCreationPage: the due date proposed for an urgent task", () => {
+  // Just after midnight and just before it: one of them is on another UTC day
+  // in any time zone that isn't UTC.
+  it.each([
+    ["just after midnight", new Date(2027, 0, 14, 0, 30)],
+    ["just before midnight", new Date(2027, 0, 14, 23, 30)],
+  ])("is tomorrow in local time (%s)", async (_, now) => {
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    renderPagesAt("/tasks/new");
+
+    const { shownDueDate, posted } = await addUrgentTask("File the tax return");
+
+    expect(shownDueDate).toBe("2027-01-15");
+    expect(posted).toMatchObject({ priority: 1, dueDate: "2027-01-15" });
+  });
+
+  it("is still tomorrow when the page was opened before midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2027, 0, 14, 23, 30) });
+    renderPagesAt("/tasks/new");
+    await screen.findByRole("textbox", { name: "Title" });
+
+    vi.setSystemTime(new Date(2027, 0, 15, 0, 30));
+    const { shownDueDate } = await addUrgentTask("File the tax return");
+
+    expect(shownDueDate).toBe("2027-01-16");
+  });
+});
 
 describe("TaskCreationPage: adding a subtask", () => {
   it.each([
@@ -189,7 +218,7 @@ describe("TaskCreationPage: adding a subtask", () => {
     await waitFor(() => expect(postedTasks).toHaveLength(1));
     expect(postedTasks[0]).toMatchObject({ title: "Measure the walls", parentId: project.id });
 
-    // An urgent one needs a date the user picks: a suggested one would replace the parent's.
+    // An urgent one needs a date the user picks: a proposed one would replace the parent's.
     const createdTask = await screen.findByRole("button", { name: /Measure the walls/ });
     await userEvent.click(createdTask);
     await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Buy a tape measure");

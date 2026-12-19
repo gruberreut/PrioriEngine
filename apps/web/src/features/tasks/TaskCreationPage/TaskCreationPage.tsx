@@ -42,6 +42,15 @@ function CreatedTaskRow({
   return <ListRow title={task.title} meta={meta} selected={selected} onClick={onClick} />;
 }
 
+/** Tomorrow in the user's time zone, as a date input's value (YYYY-MM-DD). */
+function getTomorrow(): string {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+  return `${tomorrow.getFullYear()}-${month}-${day}`;
+}
+
 export function TaskCreationPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -144,7 +153,7 @@ export function TaskCreationPage() {
         resolveContextId={resolveContextId}
         inheritedContextId={findInheritedContextId(validParentId)}
         inheritedDueDate={inheritedDueDate}
-        isInheritedDueDateUnknown={isInheritedDueDateUnknown}
+        getProposedDueDate={() => (isInheritedDueDateUnknown ? null : getTomorrow())}
       />
       {createdTasks.length > 0 && (
         <div className={styles.createdList}>

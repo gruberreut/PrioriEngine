@@ -18,6 +18,7 @@ const defaultArgs = {
   addContextDisabled: false,
   submitDisabled: false,
   inheritedDueDate: null,
+  getProposedDueDate: () => "2027-01-15",
 };
 
 // Stands in for the store: Add appends the new context to `contexts`, the way
@@ -99,17 +100,25 @@ export const SubmitDisabled: Story = {
   args: { ...defaultArgs, contexts: existingContexts, submitDisabled: true },
 };
 
+// Priority is the form's own state, so the stories select Urgent the way a user does.
+// SplitGroup shows radios when narrow and buttons when wide; the hidden set has no role.
+const chooseUrgent: Story["play"] = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const urgentOption =
+    canvas.queryByRole("radio", { name: "Urgent" }) ?? canvas.getByRole("button", { name: "Urgent" });
+  await userEvent.click(urgentOption);
+};
+
 /** An urgent subtask of a project with a deadline: shows that date, and saving leaves it inherited. */
 export const InheritedDueDate: Story = {
   args: { ...defaultArgs, contexts: existingContexts, inheritedDueDate: "2027-03-01" },
-  // Priority is the form's own state, so the story selects Urgent the way a user does.
-  // SplitGroup shows radios when narrow and buttons when wide; the hidden set has no role.
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const urgentOption =
-      canvas.queryByRole("radio", { name: "Urgent" }) ?? canvas.getByRole("button", { name: "Urgent" });
-    await userEvent.click(urgentOption);
-  },
+  play: chooseUrgent,
+};
+
+/** An urgent subtask whose parent couldn't be loaded: the date starts empty, and the user has to pick one. */
+export const NoProposedDueDate: Story = {
+  args: { ...defaultArgs, contexts: existingContexts, getProposedDueDate: () => null },
+  play: chooseUrgent,
 };
 
 /**

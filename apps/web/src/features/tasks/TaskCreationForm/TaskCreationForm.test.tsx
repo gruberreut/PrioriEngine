@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TaskCreationForm, type TaskCreationFormProps } from "./TaskCreationForm";
@@ -13,6 +13,7 @@ const defaultProps: TaskCreationFormProps = {
   onSubmit: () => {},
   onCancel: () => {},
   onCreateContext: () => ({ status: "not_created", reason: "list_not_loaded" }),
+  getProposedDueDate: () => "2027-01-15",
 };
 
 beforeAll(() => {
@@ -240,10 +241,6 @@ describe("TaskCreationForm", () => {
   });
 
   describe("the due date of an urgent task", () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
     async function renderWithTitle(onSubmit: TaskCreationFormProps["onSubmit"], inheritedDueDate?: string) {
       render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} inheritedDueDate={inheritedDueDate} />);
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "File the tax return");
@@ -257,13 +254,7 @@ describe("TaskCreationForm", () => {
     const choosePriority = (name: string) => userEvent.click(screen.getByRole("radio", { name }));
     const save = () => userEvent.click(screen.getByRole("button", { name: "Save task" }));
 
-    // Just after midnight and just before it: one of them is on another UTC day
-    // in any time zone that isn't UTC.
-    it.each([
-      ["just after midnight", new Date(2027, 0, 14, 0, 30)],
-      ["just before midnight", new Date(2027, 0, 14, 23, 30)],
-    ])("submits the date shown, tomorrow in local time, when it's left unchanged (%s)", async (_, now) => {
-      vi.useFakeTimers({ toFake: ["Date"], now });
+    it("submits the proposed date when it's left unchanged", async () => {
       const onSubmit = vi.fn();
       await renderWithTitle(onSubmit);
 
@@ -272,6 +263,19 @@ describe("TaskCreationForm", () => {
       await save();
 
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ priority: 1, dueDate: "2027-01-15" }));
+    });
+
+    it("starts empty and requires a date when none is proposed", async () => {
+      const onSubmit = vi.fn();
+      render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} getProposedDueDate={() => null} />);
+      await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "File the tax return");
+
+      await choosePriority("Urgent");
+      expect(screen.getByLabelText("Due date")).toHaveProperty("value", "");
+      await save();
+
+      expect(screen.getByText("Due date is required")).toBeTruthy();
+      expect(onSubmit).not.toHaveBeenCalled();
     });
 
     it("submits the date the user picks", async () => {
