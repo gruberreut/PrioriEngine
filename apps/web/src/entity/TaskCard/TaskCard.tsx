@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import type { ComponentType } from "react";
 import type { ContextItem } from "../../types/context";
 import type { Task } from "../../types/task";
 import { ownOrInheritedContextId, ownOrInheritedDueDate } from "../../domain/tasks";
 import { ScoreBreakdown, type ScoreBreakdownData } from "../../features/ranking/ScoreBreakdown/ScoreBreakdown";
 import { LocationIcon } from "../../features/ranking/LocationIcon/LocationIcon";
-import { Icon } from "../../components/Icon/Icon";
+import { Icon, type IconAssetProps } from "../../components/Icon/Icon";
 import { SpinnerArc } from "../../assets/icons/SpinnerArc";
 import { Calendar } from "../../assets/icons/Calendar";
 import { CheckCircle } from "../../assets/icons/CheckCircle";
@@ -14,9 +14,10 @@ import styles from "./TaskCard.module.css";
 
 export interface TaskAction {
   id: string;
-  icon: ReactNode;
-  label?: string;
+  iconAsset: ComponentType<IconAssetProps>;
+  label: string;
   color?: string;
+  disabled?: boolean;
 }
 
 export interface TaskCardProps {
@@ -90,10 +91,11 @@ export function TaskCard({ task, contexts = [], breakdown, explain = false, flav
           {actions.map((action) => (
             <ActionButton
               key={action.id}
-              icon={action.icon}
+              iconAsset={action.iconAsset}
               label={action.label}
               color={action.color}
               showLabel={showActionLabels}
+              disabled={action.disabled}
               onClick={() => onAction?.(action.id)}
             />
           ))}

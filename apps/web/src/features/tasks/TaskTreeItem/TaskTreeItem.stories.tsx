@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Task } from "../../../types/task";
+import { withNarrowScreen } from "../../../../.storybook/withNarrowScreen";
 import { TaskTreeItem } from "./TaskTreeItem";
 
 function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
@@ -111,4 +112,9 @@ export const DeepNesting: StoryObj<typeof TaskTreeItem> = {
     allTasks: [root, mid, deep],
     defaultExpanded: true,
   },
+};
+
+export const ParentExpandedOnNarrowScreen: StoryObj<typeof TaskTreeItem> = {
+  args: ParentExpanded.args,
+  decorators: [withNarrowScreen],
 };

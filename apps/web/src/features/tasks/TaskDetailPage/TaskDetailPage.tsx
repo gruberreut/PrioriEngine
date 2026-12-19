@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import type { Task } from "../../../types/task";
-import { TaskCard } from "../../../entity/TaskCard/TaskCard";
-import { Icon } from "../../../components/Icon/Icon";
-import { Play } from "../../../assets/icons/Play";
+import { TaskCard, type TaskAction } from "../../../entity/TaskCard/TaskCard";
+import { TASK_ACTIONS } from "../../../entity/TaskCard/taskActions";
 import { getTasks, updateTask, splitTask } from "../../../services/taskService";
 import { useContexts } from "../../../data/contexts";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
@@ -84,31 +83,11 @@ export function TaskDetailPage({ taskId: propTaskId, initialState }: TaskDetailP
     }
   }
 
-  const actions = [
-    {
-      id: "add-another",
-      icon: "+",
-      label: "Add another",
-      color: undefined,
-    },
-    {
-      id: "add-subtask",
-      icon: "↳",
-      label: "Add subtask",
-      color: undefined,
-    },
-    {
-      id: "split",
-      icon: "✂",
-      label: "Split",
-      color: undefined,
-    },
-    {
-      id: "start",
-      icon: <Icon asset={Play} label="Start" size={20} />,
-      label: "Start",
-      color: anyInProgress || task.status === "in_progress" ? "var(--color-border)" : undefined,
-    },
+  const actions: TaskAction[] = [
+    TASK_ACTIONS.addAnother,
+    TASK_ACTIONS.addSubtask,
+    TASK_ACTIONS.split,
+    { ...TASK_ACTIONS.start, disabled: anyInProgress || task.status === "in_progress" },
   ];
 
   function handleAction(actionId: string) {
@@ -119,9 +98,7 @@ export function TaskDetailPage({ taskId: propTaskId, initialState }: TaskDetailP
     } else if (actionId === "split") {
       void handleSplit();
     } else if (actionId === "start") {
-      if (!anyInProgress && task.status !== "in_progress") {
-        void handleStart();
-      }
+      void handleStart();
     }
   }
 

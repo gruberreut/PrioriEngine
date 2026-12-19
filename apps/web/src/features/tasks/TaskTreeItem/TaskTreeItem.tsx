@@ -3,9 +3,9 @@ import type { ContextItem } from "../../../types/context";
 import type { Task } from "../../../types/task";
 import { getDescendants } from "../getDescendants";
 import { TaskCard, type TaskAction } from "../../../entity/TaskCard/TaskCard";
+import { TASK_ACTIONS } from "../../../entity/TaskCard/taskActions";
 import { ActionButton } from "../../../components/ActionButton/ActionButton";
 import { Icon } from "../../../components/Icon/Icon";
-import { Trash } from "../../../assets/icons/Trash";
 import { CheckCircle } from "../../../assets/icons/CheckCircle";
 import styles from "./TaskTreeItem.module.css";
 
@@ -18,9 +18,7 @@ export interface TaskTreeItemProps {
   onDelete?: (task: Task) => void;
 }
 
-const LEAF_ACTIONS: TaskAction[] = [
-  { id: "delete", icon: <Icon asset={Trash} label="Delete" size={20} />, label: "Delete", color: "#fee2e2" },
-];
+const LEAF_ACTIONS: TaskAction[] = [TASK_ACTIONS.delete];
 
 export function TaskTreeItem({ task, contexts, depth, allTasks, defaultExpanded = false, onDelete }: TaskTreeItemProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -70,8 +68,9 @@ export function TaskTreeItem({ task, contexts, depth, allTasks, defaultExpanded 
           <span className={styles.progress}>{completedMinutes} / {totalMinutes} min</span>
           {!completed && (
             <ActionButton
-              icon={<Icon asset={Trash} label="Delete" size={20} />}
-              color="#fee2e2"
+              iconAsset={TASK_ACTIONS.delete.iconAsset}
+              label={TASK_ACTIONS.delete.label}
+              color={TASK_ACTIONS.delete.color}
               onClick={() => onDelete?.(task)}
             />
           )}

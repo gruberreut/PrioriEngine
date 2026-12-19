@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { withNarrowPaddedScreen } from "../../../../.storybook/withNarrowScreen";
 import { ResultsPanel } from "./ResultsPanel";
 
 const baseFields = {
@@ -78,4 +79,9 @@ export const EmptyWithContext: StoryObj<typeof ResultsPanel> = {
 
 export const EmptyNoContext: StoryObj<typeof ResultsPanel> = {
   args: { ...defaultArgs, result: { mode: "recommendations", tasks: [] } },
+};
+
+export const NarrowScreen: StoryObj<typeof ResultsPanel> = {
+  args: defaultArgs,
+  decorators: [withNarrowPaddedScreen],
 };
