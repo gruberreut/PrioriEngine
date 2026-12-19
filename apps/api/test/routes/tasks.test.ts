@@ -129,6 +129,68 @@ describe("POST /api/tasks", () => {
     expect(res.statusCode).toBe(400);
     expect((res.body() as { error: string }).error).toBe("Title is required");
   });
+
+  describe("priority 1 needs a due date", () => {
+    const urgentTask = { title: "File the tax return", priority: 1, duration: 20, energyRequired: "low" };
+
+    async function createUrgentTask(userId: string, fields: Record<string, unknown> = {}) {
+      const id = randomUUID();
+      const handler = createTasksHandler(db, userId);
+      const res = await handle(handler, "POST", "/api/tasks", JSON.stringify({ id, ...urgentTask, ...fields }));
+      const storedRows = await db.select().from(tasksTable).where(eq(tasksTable.id, id));
+      return { res, storedRows };
+    }
+
+    it("rejects a task with no due date and no parent, and stores nothing", async () => {
+      const user = await seedUser();
+      const { res, storedRows } = await createUrgentTask(user.id, { dueDate: null });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "due_date_required" });
+      expect(storedRows).toHaveLength(0);
+    });
+
+    it("accepts a task with its own due date", async () => {
+      const user = await seedUser();
+      const { res, storedRows } = await createUrgentTask(user.id, { dueDate: "2027-01-15" });
+      expect(res.statusCode).toBe(201);
+      expect(storedRows[0]!.dueDate).toEqual(new Date("2027-01-15"));
+    });
+
+    it("accepts a subtask whose parent has a due date, leaving its own unset", async () => {
+      const user = await seedUser();
+      const parent = await seedTask(user.id, { dueDate: new Date("2027-01-15") });
+      const { res, storedRows } = await createUrgentTask(user.id, { parentId: parent.id });
+      expect(res.statusCode).toBe(201);
+      expect(storedRows[0]!.dueDate).toBeNull();
+    });
+
+    it("accepts a subtask when only a higher ancestor has a due date", async () => {
+      const user = await seedUser();
+      const project = await seedTask(user.id, { dueDate: new Date("2027-01-15") });
+      const subproject = await seedTask(user.id, { parentId: project.id });
+      const { res } = await createUrgentTask(user.id, { parentId: subproject.id });
+      expect(res.statusCode).toBe(201);
+    });
+
+    it("rejects a subtask when no ancestor has a due date", async () => {
+      const user = await seedUser();
+      const project = await seedTask(user.id);
+      const subproject = await seedTask(user.id, { parentId: project.id });
+      const { res, storedRows } = await createUrgentTask(user.id, { parentId: subproject.id });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "due_date_required" });
+      expect(storedRows).toHaveLength(0);
+    });
+
+    it("doesn't count a due date on another user's task", async () => {
+      const user = await seedUser();
+      const otherUser = await seedUser();
+      const otherUsersTask = await seedTask(otherUser.id, { dueDate: new Date("2027-01-15") });
+      const { res } = await createUrgentTask(user.id, { parentId: otherUsersTask.id });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "due_date_required" });
+    });
+  });
 });
 
 describe("POST /api/tasks/:id/split", () => {

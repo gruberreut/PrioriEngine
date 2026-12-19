@@ -51,7 +51,12 @@ export const Default: Story = {
 };
 
 export const UrgentSelected: Story = {
-  args: { ...defaultArgs, value: 1 },
+  args: { ...defaultArgs, value: 1, dueDate: "2027-01-15" },
+  render,
+};
+
+export const UrgentWithDueDateError: Story = {
+  args: { ...defaultArgs, value: 1, dueDate: "", dueDateError: "Due date is required" },
   render,
 };
 

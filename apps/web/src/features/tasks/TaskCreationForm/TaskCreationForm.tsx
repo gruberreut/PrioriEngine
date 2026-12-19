@@ -8,6 +8,7 @@ import { DurationPicker } from "../DurationPicker/DurationPicker";
 import { PriorityPicker } from "../PriorityPicker/PriorityPicker";
 import type { ContextItem, CreateContextResult } from "../../../types/context";
 import { isContextNameTaken } from "../../../domain/contexts";
+import { requiresDueDate } from "../../../domain/tasks";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskCreationForm.module.css";
 import type { EnergyLevel, LocationRequirement } from "../../../types/task";
@@ -40,6 +41,15 @@ const NEW_CONTEXT_VALUE = "__new__";
 
 const unchangedContextId = (id: string) => id;
 
+/** Tomorrow in the user's time zone, as a date input's value (YYYY-MM-DD). */
+function getTomorrow(): string {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+  return `${tomorrow.getFullYear()}-${month}-${day}`;
+}
+
 export function TaskCreationForm({
   contexts,
   onSubmit,
@@ -68,6 +78,7 @@ export function TaskCreationForm({
 
   const [priority, setPriority] = useState(3);
   const [dueDate, setDueDate] = useState<string | undefined>(undefined);
+  const [dueDateError, setDueDateError] = useState(false);
   const [duration, setDuration] = useState(20);
   const [energy, setEnergy] = useState<EnergyLevel>("medium");
   const [location, setLocation] = useState<LocationRequirement>("anywhere");
@@ -118,17 +129,29 @@ export function TaskCreationForm({
     }
   }
 
+  function handlePriorityChange(newPriority: number) {
+    setPriority(newPriority);
+    setDueDateError(false);
+    if (requiresDueDate(newPriority) && !dueDate) setDueDate(getTomorrow());
+  }
+
+  function handleDueDateChange(date: string) {
+    setDueDate(date);
+    setDueDateError(false);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) {
-      setTitleError(true);
-      return;
-    }
+    const titleMissing = !title.trim();
+    const dueDateMissing = requiresDueDate(priority) && !dueDate;
+    setTitleError(titleMissing);
+    setDueDateError(dueDateMissing);
+    if (titleMissing || dueDateMissing) return;
     onSubmit({
       title: title.trim(),
       contextId: selectedContextId ?? null,
       priority,
-      dueDate: dueDate ?? null,
+      dueDate: requiresDueDate(priority) && dueDate ? dueDate : null,
       duration,
       energyRequired: energy,
       location,
@@ -199,9 +222,10 @@ export function TaskCreationForm({
       <PriorityPicker
         label="Priority"
         value={priority}
-        onChange={setPriority}
+        onChange={handlePriorityChange}
         dueDate={dueDate}
-        onDueDateChange={setDueDate}
+        onDueDateChange={handleDueDateChange}
+        dueDateError={dueDateError ? "Due date is required" : undefined}
       />
 
       <DurationPicker
