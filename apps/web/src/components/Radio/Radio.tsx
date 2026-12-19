@@ -34,7 +34,13 @@ export function Radio({ checked, onChange, label, icon, disabled = false, name }
       {label !== undefined && (
         <label
           htmlFor={id}
-          className={[styles.label, disabled ? styles.labelDisabled : ""].filter(Boolean).join(" ")}
+          className={[
+            styles.label,
+            checked ? styles.labelChecked : "",
+            disabled ? styles.labelDisabled : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         >
           {label}
         </label>
