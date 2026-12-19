@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Task } from "../../../types/task";
+import { contextKeys } from "../../../data/contexts";
+import { withDataStore } from "../../../../.storybook/withDataStore";
 import { TasksPage } from "./TasksPage";
 
 function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
@@ -8,11 +10,13 @@ function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
     energyRequired: "medium",
     location: "anywhere",
     status: "pending",
-    contexts: ["admin"],
     priority: 5,
     priorityUpdatedAt: "2026-01-01T00:00:00Z",
     dueDate: null,
     lastSuggestedAt: null,
+    contextId: "admin",
+    inheritedContextId: null,
+    inheritedDueDate: null,
     ...overrides,
   };
 }
@@ -26,13 +30,20 @@ const copy = makeTask({ id: "copy", title: "Write landing page copy", parentId: 
 const logo = makeTask({ id: "logo", title: "Design logo", parentId: "proj", duration: 60, status: "completed" });
 const readme = makeTask({ id: "readme", title: "Write README", parentId: "proj", duration: 20 });
 
-const solo = makeTask({ id: "solo", title: "Read 10 pages of current book", duration: 15, energyRequired: "low", contexts: ["learning"] });
+const solo = makeTask({ id: "solo", title: "Read 10 pages of current book", duration: 15, energyRequired: "low", contextId: "learning" });
 
 const allTasks: Task[] = [home, faucet, seedlings, project, copy, logo, readme, solo];
+
+const contexts = [
+  { id: "admin", name: "Admin", creationOrder: 0 },
+  { id: "learning", name: "Learning", creationOrder: 1 },
+];
 
 const meta: Meta<typeof TasksPage> = {
   title: "Features/Tasks/TasksPage",
   component: TasksPage,
+  parameters: { dataStore: { seed: [[contextKeys.all, contexts]] } },
+  decorators: [withDataStore],
 };
 
 export default meta;

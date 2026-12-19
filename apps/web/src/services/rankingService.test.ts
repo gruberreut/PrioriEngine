@@ -118,11 +118,13 @@ describe("recommendations mode", () => {
       energyRequired: "low",
       location: "anywhere",
       status: "pending",
-      contexts: ["learning"],
       priority: 3,
       priorityUpdatedAt: "2024-01-01T00:00:00Z",
       dueDate: null,
       lastSuggestedAt: null,
+      contextId: null,
+      inheritedContextId: null,
+      inheritedDueDate: null,
     };
     const breakdown = { priority: 0.8, urgency: 0.5, energy: 1, duration: 0.9, flow: 0, recency: 0 };
 
@@ -141,10 +143,12 @@ describe("recommendations mode", () => {
       energyRequired: "low",
       location: "anywhere",
       status: "pending",
-      contexts: ["learning"],
       priority: 3,
       dueDate: null,
       lastSuggestedAt: null,
+      contextId: null,
+      inheritedContextId: null,
+      inheritedDueDate: null,
     });
     expect(result.tasks[0].breakdown).toEqual(breakdown);
   });
@@ -182,11 +186,13 @@ describe("in_progress_block mode", () => {
       energyRequired: "high",
       location: "home",
       status: "in_progress",
-      contexts: [],
       priority: 1,
       priorityUpdatedAt: "2024-06-01T00:00:00Z",
       dueDate: "2024-06-10",
       lastSuggestedAt: null,
+      contextId: null,
+      inheritedContextId: null,
+      inheritedDueDate: null,
     };
 
     mockFetch({ mode: "in_progress_block", top: [], inProgressTask: apiTask });
@@ -204,6 +210,21 @@ describe("in_progress_block mode", () => {
 // ---------------------------------------------------------------------------
 
 describe("toTask field mapping", () => {
+  it("keeps own and inherited values apart", async () => {
+    const values = {
+      dueDate: null,
+      inheritedDueDate: "2027-03-01T00:00:00.000Z",
+      contextId: "c-errands",
+      inheritedContextId: "c-garden",
+    };
+    mockFetch({ mode: "recommendations", top: [{ task: { id: "t1", ...values }, breakdown: {} }] });
+
+    const result = await rank(baseParams, undefined);
+
+    if (result.mode !== "recommendations") throw new Error("wrong mode");
+    expect(result.tasks[0].task).toMatchObject(values);
+  });
+
   it("attaches ancestors when present in the API response", async () => {
     const ancestors = [{ id: "parent-1", title: "Parent project" }];
     const apiTask = {
@@ -213,11 +234,13 @@ describe("toTask field mapping", () => {
       energyRequired: "medium",
       location: "anywhere",
       status: "pending",
-      contexts: [],
       priority: 5,
       priorityUpdatedAt: "2024-01-01T00:00:00Z",
       dueDate: null,
       lastSuggestedAt: null,
+      contextId: null,
+      inheritedContextId: null,
+      inheritedDueDate: null,
       ancestors,
     };
 
@@ -237,11 +260,13 @@ describe("toTask field mapping", () => {
       energyRequired: "medium",
       location: "anywhere",
       status: "pending",
-      contexts: [],
       priority: 5,
       priorityUpdatedAt: "2024-01-01T00:00:00Z",
       dueDate: null,
       lastSuggestedAt: null,
+      contextId: null,
+      inheritedContextId: null,
+      inheritedDueDate: null,
     };
 
     mockFetch({ mode: "recommendations", top: [{ task: apiTask, breakdown: {} }] });
@@ -260,11 +285,13 @@ describe("toTask field mapping", () => {
       energyRequired: "high",
       location: "home",
       status: "in_progress",
-      contexts: [],
       priority: 1,
       priorityUpdatedAt: "2024-06-01T00:00:00Z",
       dueDate: null,
       lastSuggestedAt: null,
+      contextId: null,
+      inheritedContextId: null,
+      inheritedDueDate: null,
       hasChildren: true,
     };
 
@@ -284,11 +311,13 @@ describe("toTask field mapping", () => {
       energyRequired: "medium",
       location: "anywhere",
       status: "pending",
-      contexts: [],
       priority: 5,
       priorityUpdatedAt: "2024-01-01T00:00:00Z",
       dueDate: null,
       lastSuggestedAt: null,
+      contextId: null,
+      inheritedContextId: null,
+      inheritedDueDate: null,
     };
 
     mockFetch({ mode: "recommendations", top: [{ task: apiTask, breakdown: {} }] });
@@ -297,28 +326,5 @@ describe("toTask field mapping", () => {
 
     if (result.mode !== "recommendations") throw new Error("wrong mode");
     expect(result.tasks[0].task.hasChildren).toBeUndefined();
-  });
-
-  it("defaults contexts to empty array when absent from API response", async () => {
-    const apiTask = {
-      id: "t4",
-      title: "No context task",
-      duration: 30,
-      energyRequired: "medium",
-      location: "anywhere",
-      status: "pending",
-      priority: 5,
-      priorityUpdatedAt: "2024-01-01T00:00:00Z",
-      dueDate: null,
-      lastSuggestedAt: null,
-      // contexts intentionally omitted
-    };
-
-    mockFetch({ mode: "recommendations", top: [{ task: apiTask, breakdown: {} }] });
-
-    const result = await rank(baseParams, undefined);
-
-    if (result.mode !== "recommendations") throw new Error("wrong mode");
-    expect(result.tasks[0].task.contexts).toEqual([]);
   });
 });

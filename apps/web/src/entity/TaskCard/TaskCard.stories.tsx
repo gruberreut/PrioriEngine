@@ -7,18 +7,25 @@ import { CheckCircle } from "../../assets/icons/CheckCircle";
 import { Trash } from "../../assets/icons/Trash";
 import { TaskCard, type TaskAction } from "./TaskCard";
 
+const contexts = [
+  { id: "physical", name: "Physical", creationOrder: 0 },
+  { id: "garden", name: "Garden", creationOrder: 1 },
+];
+
 const task = {
   id: "task-1",
   title: "Repot the tomato seedlings",
   duration: 30,
   energyRequired: "medium" as const,
   location: "home" as const,
-  contexts: ["physical"],
   status: "pending" as const,
   priority: 3,
   priorityUpdatedAt: "2026-06-01T00:00:00.000Z",
   dueDate: null,
   lastSuggestedAt: null,
+  contextId: "physical",
+  inheritedContextId: null,
+  inheritedDueDate: null,
 };
 
 const breakdown = {
@@ -48,6 +55,7 @@ const sampleActions: TaskAction[] = [
 
 const defaultArgs = {
   task,
+  contexts,
   breakdown,
   explain: false,
   flavor: "outlined" as const,
@@ -124,6 +132,26 @@ export const LocationInPerson: StoryObj<typeof TaskCard> = {
 
 export const LocationAnywhere: StoryObj<typeof TaskCard> = {
   args: { ...defaultArgs, task: { ...task, location: "anywhere", title: "Read a page in French" } },
+};
+
+// Due date and context
+
+export const WithDueDate: StoryObj<typeof TaskCard> = {
+  args: { ...defaultArgs, task: { ...task, dueDate: "2027-03-01T00:00:00.000Z" } },
+};
+
+/** Neither is set on the task, so the nearest ancestor's are shown. */
+export const InheritedDueDateAndContext: StoryObj<typeof TaskCard> = {
+  args: {
+    ...defaultArgs,
+    task: {
+      ...task,
+      contextId: null,
+      inheritedContextId: "garden",
+      inheritedDueDate: "2027-03-01T00:00:00.000Z",
+      ancestors: [{ id: "home", title: "Home projects" }],
+    },
+  },
 };
 
 // Ancestors

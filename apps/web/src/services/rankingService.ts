@@ -23,10 +23,12 @@ function toTask(t: Record<string, unknown>): Task {
     energyRequired: t.energyRequired as Task["energyRequired"],
     location: t.location as Task["location"],
     status: t.status as Task["status"],
-    contexts: (t.contexts as string[]) ?? [],
     priority: t.priority as number,
     priorityUpdatedAt: t.priorityUpdatedAt as string,
     dueDate: (t.dueDate as string) ?? null,
+    inheritedDueDate: (t.inheritedDueDate as string) ?? null,
+    contextId: (t.contextId as string) ?? null,
+    inheritedContextId: (t.inheritedContextId as string) ?? null,
     lastSuggestedAt: (t.lastSuggestedAt as string) ?? null,
   };
   if (Array.isArray(t.ancestors)) {

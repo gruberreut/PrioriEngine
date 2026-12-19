@@ -67,14 +67,10 @@ export function TaskCreationForm({
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
-  const [contextId, setContextId] = useState<string | undefined>(defaultContextId ?? undefined);
-  // Re-select when the caller's default changes, adjusting state during render
-  // rather than in an effect (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
-  const [prevDefaultContextId, setPrevDefaultContextId] = useState(defaultContextId);
-  if (defaultContextId !== prevDefaultContextId) {
-    setPrevDefaultContextId(defaultContextId);
-    setContextId(defaultContextId ?? undefined);
-  }
+  // Kept apart from the default, so a default that changes or arrives late
+  // never replaces the user's choice.
+  const [pickedContextId, setPickedContextId] = useState<string | undefined>(undefined);
+  const contextId = pickedContextId ?? defaultContextId ?? undefined;
   const [isCreatingContext, setIsCreatingContext] = useState(false);
   const [newContextName, setNewContextName] = useState("");
   const [duplicateNameOnAdd, setDuplicateNameOnAdd] = useState<string | null>(null);
@@ -103,7 +99,7 @@ export function TaskCreationForm({
     if (value === NEW_CONTEXT_VALUE) {
       setIsCreatingContext(true);
     } else {
-      setContextId(value);
+      setPickedContextId(value);
     }
   }
 
@@ -122,11 +118,11 @@ export function TaskCreationForm({
     const result = onCreateContext(newContextName);
     switch (result.status) {
       case "created":
-        setContextId(result.context.id);
+        setPickedContextId(result.context.id);
         closeNewContextField();
         break;
       case "duplicate":
-        setContextId(result.existing.id);
+        setPickedContextId(result.existing.id);
         setDuplicateNameOnAdd(result.existing.name);
         closeNewContextField();
         break;

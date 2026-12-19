@@ -7,6 +7,9 @@ const baseFields = {
   priorityUpdatedAt: "2026-06-01T00:00:00.000Z",
   dueDate: null,
   lastSuggestedAt: null,
+  contextId: null,
+  inheritedContextId: null,
+  inheritedDueDate: null,
 };
 
 const mockResult: RankResultMode = {
@@ -19,9 +22,9 @@ const mockResult: RankResultMode = {
         duration: 15,
         energyRequired: "low",
         location: "home",
-        contexts: ["physical"],
         status: "pending",
         ...baseFields,
+        contextId: "physical",
       },
     },
     {
@@ -31,9 +34,9 @@ const mockResult: RankResultMode = {
         duration: 30,
         energyRequired: "medium",
         location: "anywhere",
-        contexts: ["learning"],
         status: "pending",
         ...baseFields,
+        contextId: "learning",
       },
     },
   ],
@@ -44,6 +47,10 @@ const defaultArgs = {
   label: "All",
   state: "loaded" as const,
   result: mockResult,
+  contexts: [
+    { id: "physical", name: "Physical", creationOrder: 0 },
+    { id: "learning", name: "Learning", creationOrder: 1 },
+  ],
   backgroundColor: "var(--color-slide-0)",
 };
 

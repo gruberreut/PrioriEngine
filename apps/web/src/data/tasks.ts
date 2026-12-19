@@ -1,17 +1,19 @@
 import { useCallback } from "react";
-import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createTask as postTask } from "../services/taskCreationService";
+import { getTask } from "../services/taskService";
 import type { CreateTaskPayload, Task } from "../types/task";
 import type { ApiError } from "../services/apiFetch";
 import { resolveContextId } from "./contexts";
 import { createScope } from "./core/scopes";
 
 // Tasks in the client data store (documentation/techDesign/client-data-store/lld.md § 9).
-// Create only for now: the tasks cache and the other mutations come with
-// task § 30, so pages that list tasks still fetch on their own.
+// Create and reading one task for now: the tasks list and the other mutations
+// come with task § 30, so pages that list tasks still fetch on their own.
 //
 // Invalidation table
-//   create: no tasks cache yet, so it changes nothing in the store.
+//   create: changes no cached task. It gives its parent hasChildren, which
+//           no reader of a single task uses.
 //
 // Task creates are kept in the mutation cache for the whole session (gcTime:
 // Infinity), so useTasksCreatedSince can list them. Fine while the user is the
@@ -20,7 +22,24 @@ import { createScope } from "./core/scopes";
 
 export const taskKeys = {
   create: ["tasks", "create"] as const, // the mutation key
+  one: (id: string | null) => ["tasks", "one", id] as const,
 };
+
+const TASK_NOT_FOUND = "task_not_found";
+const TASK_FRESH_MS = 60_000; // client-data-store hld.md § Cache behaviour
+
+// `task` is undefined while loading, when it isn't found, and when `id` is null.
+export function useTask(id: string | null): { task: Task | undefined; isNotFound: boolean } {
+  const { data, error } = useQuery({
+    queryKey: taskKeys.one(id),
+    queryFn: ({ signal }) => getTask(id!, signal),
+    enabled: id !== null,
+    staleTime: TASK_FRESH_MS,
+    meta: { expectedErrors: [TASK_NOT_FOUND] },
+  });
+  const isNotFound = error?.code === TASK_NOT_FOUND;
+  return { task: isNotFound ? undefined : data, isNotFound };
+}
 
 export function useCreateTask(): {
   createTask(input: Omit<CreateTaskPayload, "id">): CreateTaskPayload; // the task as sent, with its final client id

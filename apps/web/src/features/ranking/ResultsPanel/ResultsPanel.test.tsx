@@ -12,11 +12,13 @@ function taskOfLength(id: string, title: string, duration: number): Task {
     energyRequired: "medium",
     location: "anywhere",
     status: "pending",
-    contexts: [],
     priority: 5,
     priorityUpdatedAt: "2026-06-01T00:00:00.000Z",
     dueDate: null,
     lastSuggestedAt: null,
+    contextId: null,
+    inheritedContextId: null,
+    inheritedDueDate: null,
   };
 }
 

@@ -5,6 +5,10 @@ export function getTasks(signal?: AbortSignal): Promise<Task[]> {
   return apiFetch<Task[]>("/api/tasks", { signal });
 }
 
+export function getTask(id: string, signal?: AbortSignal): Promise<Task> {
+  return apiFetch<Task>(`/api/tasks/${id}`, { signal });
+}
+
 export function getTasksByStatus(status: Task["status"], signal?: AbortSignal): Promise<Task[]> {
   return apiFetch<Task[]>(`/api/tasks?status=${status}`, { signal });
 }

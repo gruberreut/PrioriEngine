@@ -4,10 +4,10 @@ import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
 import { contexts as contextsTable } from "../db/schema.js";
 import { rankFromPayload } from "@priori/engine";
-import type { RawTask, RuntimeParams } from "@priori/engine";
+import type { NormalizedTask, RawTask, RuntimeParams } from "@priori/engine";
 import { json, readBody } from "../lib/http.js";
 import { isPositiveNumber, parseJsonObject } from "../lib/validation.js";
-import { groupTasksByParent, queryTasks } from "../db/queries.js";
+import { groupTasksByParent, queryTasks, type TaskResponse } from "../db/queries.js";
 
 type Db = NodePgDatabase<typeof schema>;
 type TaskRow = typeof schema.tasks.$inferSelect;
@@ -33,6 +33,13 @@ function toEngineTask(row: TaskRow, contextNameById: Map<string, string>): RawTa
     lastSuggestedAt: row.lastSuggestedAt?.toISOString() ?? null,
     createdAt: row.createdAt.toISOString(),
   };
+}
+
+// The engine fills an inherited value into the task's own field. Responses keep
+// the two apart, as every other task response does (toTaskResponses).
+function withOwnAndInheritedValues(rankedTask: NormalizedTask, taskById: Map<string, TaskResponse>) {
+  const { dueDate, inheritedDueDate, contextId, inheritedContextId, hasChildren } = taskById.get(rankedTask.id)!;
+  return { ...rankedTask, dueDate, inheritedDueDate, contextId, inheritedContextId, hasChildren };
 }
 
 type RequestedRankParams = Omit<RuntimeParams, "currentTime">;
@@ -122,15 +129,14 @@ export function createRankHandler(db: Db, userId: string) {
         };
 
         const result = rankFromPayload(rawTasks, params);
-        if (result.mode === "in_progress_block" && result.inProgressTask) {
-          const row = taskRows.find((t) => t.id === result.inProgressTask!.id);
-          json(res, 200, {
-            ...result,
-            inProgressTask: { ...result.inProgressTask, hasChildren: row?.hasChildren ?? false },
-          });
-        } else {
-          json(res, 200, result);
-        }
+        const taskById = new Map(taskRows.map((row) => [row.id, row]));
+        json(res, 200, {
+          ...result,
+          top: result.top.map((ranked) => ({ ...ranked, task: withOwnAndInheritedValues(ranked.task, taskById) })),
+          ...(result.inProgressTask && {
+            inProgressTask: withOwnAndInheritedValues(result.inProgressTask, taskById),
+          }),
+        });
       } catch {
         json(res, 500, { error: "Database error" });
       }

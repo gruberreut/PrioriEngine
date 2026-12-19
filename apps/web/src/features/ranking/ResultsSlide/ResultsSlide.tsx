@@ -2,6 +2,7 @@ import { ResultsPanel, type RankResultMode } from "../ResultsPanel/ResultsPanel"
 import { Card } from "../../../components/Card/Card";
 import { Skeleton } from "../../../components/Skeleton/Skeleton";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
+import type { ContextItem } from "../../../types/context";
 import type { Task } from "../../../types/task";
 import styles from "./ResultsSlide.module.css";
 
@@ -11,12 +12,13 @@ export interface ResultsSlideProps {
   label: string;
   state: SlideState;
   result?: RankResultMode;
+  contexts?: ContextItem[];
   backgroundColor?: string;
   onStartTask?: (taskId: string) => void;
   onInProgressAction?: (actionId: string, task: Task) => void;
 }
 
-export function ResultsSlide({ label, state, result, backgroundColor, onStartTask, onInProgressAction }: ResultsSlideProps) {
+export function ResultsSlide({ label, state, result, contexts, backgroundColor, onStartTask, onInProgressAction }: ResultsSlideProps) {
   return (
     <div className={styles.slide} style={backgroundColor ? { backgroundColor } : undefined}>
       <h2 className={styles.heading}>{label}</h2>
@@ -32,7 +34,7 @@ export function ResultsSlide({ label, state, result, backgroundColor, onStartTas
           </div>
         )}
         {state === "error" && <InlineMessage status="error">Failed to load results</InlineMessage>}
-        {state === "loaded" && <ResultsPanel result={result} onStartTask={onStartTask} onInProgressAction={onInProgressAction} />}
+        {state === "loaded" && <ResultsPanel result={result} contexts={contexts} onStartTask={onStartTask} onInProgressAction={onInProgressAction} />}
       </div>
     </div>
   );

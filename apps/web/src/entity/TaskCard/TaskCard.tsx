@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import type { ContextItem } from "../../types/context";
 import type { Task } from "../../types/task";
+import { ownOrInheritedContextId, ownOrInheritedDueDate } from "../../domain/tasks";
 import { ScoreBreakdown, type ScoreBreakdownData } from "../../features/ranking/ScoreBreakdown/ScoreBreakdown";
 import { LocationIcon } from "../../features/ranking/LocationIcon/LocationIcon";
 import { Icon } from "../../components/Icon/Icon";
@@ -18,6 +20,8 @@ export interface TaskAction {
 
 export interface TaskCardProps {
   task: Task;
+  /** The user's contexts, to show the name of the task's own. */
+  contexts?: ContextItem[];
   breakdown?: ScoreBreakdownData;
   explain?: boolean;
   flavor?: "flat" | "outlined";
@@ -28,9 +32,20 @@ export interface TaskCardProps {
   onAction?: (actionId: string) => void;
 }
 
-export function TaskCard({ task, breakdown, explain = false, flavor = "outlined", selected = false, actions, showActionLabels = false, onSelect, onAction }: TaskCardProps) {
+// Due dates are stored as midnight UTC of the chosen day, so they're shown in UTC.
+const dueDateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function TaskCard({ task, contexts = [], breakdown, explain = false, flavor = "outlined", selected = false, actions, showActionLabels = false, onSelect, onAction }: TaskCardProps) {
   const inProgress = task.status === "in_progress";
   const completed = task.status === "completed";
+  const contextId = ownOrInheritedContextId(task);
+  const contextName = contexts.find((c) => c.id === contextId)?.name;
+  const dueDate = ownOrInheritedDueDate(task);
   return (
     <div
       className={`${styles.container} ${flavor === "outlined" ? styles.outlined : styles.flat} ${selected ? styles.selected : ""} ${inProgress || completed ? styles.withStatusIcon : ""} ${completed ? styles.completed : ""}`}
@@ -49,7 +64,8 @@ export function TaskCard({ task, breakdown, explain = false, flavor = "outlined"
         <div className={styles.meta}>
           <span>{task.duration} min</span>
           <span className={styles.context}>{task.energyRequired} energy</span>
-          {task.contexts.length > 0 && <span>{task.contexts.join(", ")}</span>}
+          {contextName && <span>{contextName}</span>}
+          {dueDate && <span>Due {dueDateFormat.format(new Date(dueDate))}</span>}
           {task.location && (
             <span className={styles.locationMeta}>
               <LocationIcon location={task.location} size={18} />

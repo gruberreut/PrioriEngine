@@ -43,7 +43,7 @@ ESLint enforces which folder may import which (`eslint.config.js` § Layer rules
 
 ## Server data
 
-Server data (contexts now; tasks and ranking results later) goes through the client data store: the TanStack Query cache, `src/data/core/` for the shared wiring, and one `src/data/<entity>.ts` module per entity. `src/data/core/` is built (`apiFetch` lives in `services/`, the `QueryClient` and `DataStoreContainer` in `data/core/`), and so are `data/contexts.ts` and task create in `data/tasks.ts`. The rest of tasks, and ranking results, come with § 30. Hard rules:
+Server data (contexts now; tasks and ranking results later) goes through the client data store: the TanStack Query cache, `src/data/core/` for the shared wiring, and one `src/data/<entity>.ts` module per entity. `src/data/core/` is built (`apiFetch` lives in `services/`, the `QueryClient` and `DataStoreContainer` in `data/core/`), and so are `data/contexts.ts` and task create and reading one task (`useTask`) in `data/tasks.ts`. The rest of tasks, and ranking results, come with § 30. Hard rules:
 
 - Only Page/Container components call `data/` hooks. Presentational components get props and `on*` callbacks, and never import from `data/`.
 - Only `data/` calls `services/`. Only `data/`, the app root, the Storybook decorator and tests import `@tanstack/react-query`.

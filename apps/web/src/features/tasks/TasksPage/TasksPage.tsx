@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { Task } from "../../../types/task";
 import { getTasks, deleteTask } from "../../../services/taskService";
-import { getDescendants } from "../resolveTask";
+import { getDescendants } from "../getDescendants";
+import { useContexts } from "../../../data/contexts";
 import { TaskTreeItem } from "../TaskTreeItem/TaskTreeItem";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import { ConfirmDialog } from "../../../components/ConfirmDialog/ConfirmDialog";
@@ -22,6 +23,7 @@ const DELETE_CHILDREN_OPTIONS = [
 ];
 
 export function TasksPage({ initialState }: TasksPageProps) {
+  const { contexts } = useContexts();
   const [state, setState] = useState<State>(initialState ?? { status: "loading" });
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -76,7 +78,10 @@ export function TasksPage({ initialState }: TasksPageProps) {
       reparentLocally(taskId);
       removeLocally([taskId]);
     }
-    deleteTask(taskId, action).catch(() => setDeleteFailed(true));
+    deleteTask(taskId, action)
+      // The kept subtasks' own and inherited values changed on the server.
+      .then(() => { if (action === "reparent") refetch(); })
+      .catch(() => setDeleteFailed(true));
   }
 
   function handleDeleteFailedAck() {
@@ -108,7 +113,7 @@ export function TasksPage({ initialState }: TasksPageProps) {
         <TaskTreeItem
           key={task.id}
           task={task}
-          ancestors={[]}
+          contexts={contexts}
           depth={0}
           allTasks={state.tasks}
           onDelete={handleDelete}

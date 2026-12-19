@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { createTasksHandler } from "../../src/routes/tasks.js";
 import { tasks as tasksTable } from "../../src/db/schema.js";
-import { clearAll, db, seedTask, seedUser } from "../helpers/db.js";
+import { clearAll, db, seedContext, seedTask, seedUser } from "../helpers/db.js";
 import { mockReq, mockRes } from "../helpers/http.js";
 
 beforeEach(async () => {
@@ -70,6 +70,114 @@ describe("GET /api/tasks", () => {
     const res = await handle(handler, "GET", "/api/tasks", "", "/api/tasks?status=bogus");
 
     expect(res.statusCode).toBe(400);
+  });
+});
+
+describe("inherited values in task responses", () => {
+  const projectDueDate = new Date("2027-03-01");
+
+  // project (due date, context) > subproject (neither) > step (neither)
+  async function seedProject() {
+    const user = await seedUser();
+    const garden = await seedContext(user.id, "Garden");
+    const project = await seedTask(user.id, { title: "Project", dueDate: projectDueDate, contextId: garden.id });
+    const subproject = await seedTask(user.id, { title: "Subproject", parentId: project.id });
+    const step = await seedTask(user.id, { title: "Step", parentId: subproject.id, status: "in_progress" });
+    return { user, garden, project, subproject, step, handler: createTasksHandler(db, user.id) };
+  }
+
+  it("come from the nearest ancestor that has one, apart from the task's own", async () => {
+    const { garden, project, step, handler } = await seedProject();
+
+    const res = await handle(handler, "GET", "/api/tasks");
+
+    const tasksById = new Map((res.body() as { id: string }[]).map((t) => [t.id, t]));
+    expect(tasksById.get(step.id)).toMatchObject({
+      dueDate: null,
+      inheritedDueDate: projectDueDate.toISOString(),
+      contextId: null,
+      inheritedContextId: garden.id,
+    });
+    expect(tasksById.get(project.id)).toMatchObject({
+      dueDate: projectDueDate.toISOString(),
+      inheritedDueDate: null,
+      contextId: garden.id,
+      inheritedContextId: null,
+    });
+  });
+
+  it("are sent even when the task has its own", async () => {
+    const { user, project, handler } = await seedProject();
+    const ownDueDate = new Date("2027-02-01");
+    const child = await seedTask(user.id, { parentId: project.id, dueDate: ownDueDate });
+
+    const res = await handle(handler, "GET", `/api/tasks/${child.id}`);
+
+    expect(res.body()).toMatchObject({
+      dueDate: ownDueDate.toISOString(),
+      inheritedDueDate: projectDueDate.toISOString(),
+    });
+  });
+
+  it("are sent when the status filter leaves the ancestors out", async () => {
+    const { garden, step, handler } = await seedProject();
+
+    const res = await handle(handler, "GET", "/api/tasks", "", "/api/tasks?status=in_progress");
+
+    expect(res.body()).toMatchObject([
+      { id: step.id, inheritedDueDate: projectDueDate.toISOString(), inheritedContextId: garden.id, hasChildren: false },
+    ]);
+  });
+
+  it("count children the status filter leaves out", async () => {
+    const { user, handler } = await seedProject();
+    const parent = await seedTask(user.id, { status: "completed" });
+    await seedTask(user.id, { parentId: parent.id, status: "pending" });
+
+    const res = await handle(handler, "GET", "/api/tasks", "", "/api/tasks?status=completed");
+
+    expect(res.body()).toMatchObject([{ id: parent.id, hasChildren: true }]);
+  });
+
+  it("are in the responses that create or change a task", async () => {
+    const { project, step, handler } = await seedProject();
+    const inherited = { inheritedDueDate: projectDueDate.toISOString() };
+
+    const createBody = { id: randomUUID(), parentId: project.id, title: "New", priority: 3, duration: 20, energyRequired: "low" };
+    const created = await handle(handler, "POST", "/api/tasks", JSON.stringify(createBody));
+    expect(created.body()).toMatchObject({ ...inherited, hasChildren: false });
+
+    const snoozed = await handle(handler, "POST", `/api/tasks/${step.id}/snooze`);
+    expect(snoozed.body()).toMatchObject(inherited);
+
+    const updated = await handle(handler, "PUT", `/api/tasks/${step.id}`, JSON.stringify({ status: "completed" }));
+    expect(updated.body()).toMatchObject({ task: inherited, autoCompletedAncestors: [{ ...inherited, hasChildren: true }] });
+
+    const split = await handle(handler, "POST", `/api/tasks/${step.id}/split`, JSON.stringify({ title: "Group" }));
+    expect(split.body()).toMatchObject({ parent: { ...inherited, hasChildren: true }, original: inherited, sibling: inherited });
+  });
+});
+
+describe("GET /api/tasks/:id", () => {
+  it("returns the task", async () => {
+    const user = await seedUser();
+    const task = await seedTask(user.id, { title: "Project" });
+
+    const res = await handle(createTasksHandler(db, user.id), "GET", `/api/tasks/${task.id}`);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body()).toMatchObject({ id: task.id, title: "Project", hasChildren: false });
+  });
+
+  it("returns 404 for an unknown id, a value that isn't a UUID, and another user's task", async () => {
+    const user = await seedUser();
+    const otherUsersTask = await seedTask((await seedUser()).id);
+
+    for (const id of [randomUUID(), "not-a-uuid", otherUsersTask.id]) {
+      const res = await handle(createTasksHandler(db, user.id), "GET", `/api/tasks/${id}`);
+      expect(res.statusCode).toBe(404);
+      expect(res.body()).toMatchObject({ code: "task_not_found" });
+    }
   });
 });
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ContextItem } from "../../../types/context";
 import type { Task } from "../../../types/task";
 import { TaskCard, type TaskAction } from "../../../entity/TaskCard/TaskCard";
 import { InProgressBlock } from "../InProgressBlock/InProgressBlock";
@@ -29,20 +30,21 @@ function sortShortestFirst(rankedTasks: RankedTask[]): RankedTask[] {
 
 export interface ResultsPanelProps {
   result?: RankResultMode;
+  contexts?: ContextItem[];
   onBack?: () => void;
   onSelectTask?: (taskId: string | null) => void;
   onInProgressAction?: (actionId: string, task: Task) => void;
   onStartTask?: (taskId: string) => void;
 }
 
-export function ResultsPanel({ result, onBack, onSelectTask, onInProgressAction, onStartTask }: ResultsPanelProps) {
+export function ResultsPanel({ result, contexts, onBack, onSelectTask, onInProgressAction, onStartTask }: ResultsPanelProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (!result) return null;
 
   if (result.mode === "in_progress_block") {
     const task = result.task;
-    return <InProgressBlock task={task} onAction={(actionId) => onInProgressAction?.(actionId, task)} />;
+    return <InProgressBlock task={task} contexts={contexts} onAction={(actionId) => onInProgressAction?.(actionId, task)} />;
   }
 
   if (result.tasks.length === 0) {
@@ -61,6 +63,7 @@ export function ResultsPanel({ result, onBack, onSelectTask, onInProgressAction,
         <TaskCard
           key={task.id}
           task={task}
+          contexts={contexts}
           breakdown={breakdown}
           explain={result.explain}
           selected={selectedId === task.id}

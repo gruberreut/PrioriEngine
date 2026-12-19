@@ -194,6 +194,33 @@ paths:
                     code: due_date_required
 
   /api/tasks/{id}:
+    get:
+      tags: [tasks]
+      summary: Get one task
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: The task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: No task of this user's has this id (code `task_not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Task not found
+                code: task_not_found
+        '500':
+          description: Database error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
     put:
       tags: [tasks]
       summary: Update a task's status
@@ -506,8 +533,11 @@ components:
     Task:
       type: object
       description: >
-        A task row as stored in the database, plus the computed hasChildren
-        field.
+        A task row as stored in the database, plus three computed fields:
+        inheritedDueDate, inheritedContextId and hasChildren. Every response
+        that returns tasks has them. The inherited values are read-only and
+        sent even when the task has its own; the value to show is the task's
+        own, or else the inherited one.
       properties:
         id:
           type: string
@@ -523,6 +553,12 @@ components:
           type: string
           format: uuid
           nullable: true
+          description: The task's own context.
+        inheritedContextId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The nearest ancestor's context. null when no ancestor has one.
         title:
           type: string
         priority:
@@ -536,6 +572,12 @@ components:
           type: string
           format: date-time
           nullable: true
+          description: The task's own due date.
+        inheritedDueDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: The nearest ancestor's due date. null when no ancestor has one.
         duration:
           type: integer
           description: Minutes
@@ -563,10 +605,12 @@ components:
         userId: 5c9d3b1a-1111-2222-3333-444455556666
         parentId: null
         contextId: null
+        inheritedContextId: null
         title: Pay utility bill
         priority: 2
         priorityUpdatedAt: '2024-01-01T00:00:00.000Z'
         dueDate: null
+        inheritedDueDate: null
         duration: 15
         energyRequired: low
         location: home
@@ -764,17 +808,27 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: >
-            The task's own due date, or if it has none, the nearest
-            ancestor's. null when no task in the chain has one.
+          description: The task's own due date.
+        inheritedDueDate:
+          type: string
+          format: date-time
+          nullable: true
+          description: The nearest ancestor's due date. null when no ancestor has one.
+        contextId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The task's own context.
+        inheritedContextId:
+          type: string
+          format: uuid
+          nullable: true
+          description: The nearest ancestor's context. null when no ancestor has one.
         priority:
           type: integer
         hasChildren:
           type: boolean
-          description: >
-            Only present on inProgressTask in the in_progress_block
-            response — merged in by the rank handler from the DB rows it
-            already has in scope.
+          description: Whether any other task has this task's id as its parentId.
 
     ScoreBreakdown:
       type: object

@@ -1,16 +1,44 @@
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "./schema.js";
 import { tasks } from "./schema.js";
 
 type Db = NodePgDatabase<typeof schema>;
+type TaskRow = typeof tasks.$inferSelect;
 
-export async function queryTasks(db: Db, userId: string, options?: { status?: string }) {
-  const conditions = [eq(tasks.userId, userId)];
-  if (options?.status) conditions.push(eq(tasks.status, options.status));
-  const rows = await db.select().from(tasks).where(and(...conditions));
-  const grouped = groupTasksByParent(rows);
-  return rows.map((row) => ({ ...row, hasChildren: grouped.has(row.id) }));
+/** A task as the API returns it. The inherited values are read-only, and sent even when the task has its own. */
+export interface TaskResponse extends TaskRow {
+  inheritedDueDate: Date | null;
+  inheritedContextId: string | null;
+  hasChildren: boolean;
+}
+
+/** `allUserTasks` must include every ancestor and child of `rows`, so pass all the user's tasks. */
+export function toTaskResponses(rows: TaskRow[], allUserTasks: TaskRow[]): TaskResponse[] {
+  const tasksById = new Map(allUserTasks.map((task) => [task.id, task]));
+  const grouped = groupTasksByParent(allUserTasks);
+  return rows.map((row) => ({
+    ...row,
+    inheritedDueDate: findInheritedValue(row, tasksById, (ancestor) => ancestor.dueDate),
+    inheritedContextId: findInheritedValue(row, tasksById, (ancestor) => ancestor.contextId),
+    hasChildren: grouped.has(row.id),
+  }));
+}
+
+/** Loads what the rows' inherited values depend on, then builds their responses. */
+export async function loadTaskResponses(
+  db: Pick<Db, "select">,
+  userId: string,
+  rows: TaskRow[]
+): Promise<TaskResponse[]> {
+  const allUserTasks = await db.select().from(tasks).where(eq(tasks.userId, userId));
+  return toTaskResponses(rows, allUserTasks);
+}
+
+export async function queryTasks(db: Db, userId: string, options?: { status?: string }): Promise<TaskResponse[]> {
+  const allUserTasks = await db.select().from(tasks).where(eq(tasks.userId, userId));
+  const rows = options?.status ? allUserTasks.filter((task) => task.status === options.status) : allUserTasks;
+  return toTaskResponses(rows, allUserTasks);
 }
 
 export function groupTasksByParent<T extends { id: string; parentId: string | null }>(
@@ -30,12 +58,12 @@ export function groupTasksByParent<T extends { id: string; parentId: string | nu
   return grouped;
 }
 
-/** The nearest due date above a task: its parent's, or else the next ancestor's that has one. */
-export function findInheritedDueDate(
+/** The value of the nearest ancestor that has one: the parent's, or else the next one up. */
+function findInheritedValue<Task extends { parentId: string | null }, Value>(
   task: { parentId: string | null },
-  tasks: { id: string; parentId: string | null; dueDate: Date | null }[]
-): Date | null {
-  const tasksById = new Map(tasks.map((t) => [t.id, t]));
+  tasksById: Map<string, Task>,
+  getValue: (ancestor: Task) => Value | null
+): Value | null {
   // Nothing in the schema prevents a parent cycle, so stop at a repeated ancestor.
   const visitedIds = new Set<string>();
   let ancestorId = task.parentId;
@@ -43,8 +71,17 @@ export function findInheritedDueDate(
     visitedIds.add(ancestorId);
     const ancestor = tasksById.get(ancestorId);
     if (!ancestor) return null;
-    if (ancestor.dueDate) return ancestor.dueDate;
+    const value = getValue(ancestor);
+    if (value !== null) return value;
     ancestorId = ancestor.parentId;
   }
   return null;
+}
+
+export function findInheritedDueDate(
+  task: { parentId: string | null },
+  allUserTasks: { id: string; parentId: string | null; dueDate: Date | null }[]
+): Date | null {
+  const tasksById = new Map(allUserTasks.map((t) => [t.id, t]));
+  return findInheritedValue(task, tasksById, (ancestor) => ancestor.dueDate);
 }

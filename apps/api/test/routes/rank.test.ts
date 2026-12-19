@@ -123,7 +123,12 @@ describe("POST /api/rank", () => {
     const child = body.top[0]!.task;
     expect(child.title).toBe("Plant tomatoes");
     expect(child.contexts).toEqual(["garden"]);
-    expect(child.dueDate).toBe(parentDueDate.toISOString());
+    expect(child).toMatchObject({
+      dueDate: null,
+      inheritedDueDate: parentDueDate.toISOString(),
+      contextId: null,
+      inheritedContextId: ctx.id,
+    });
   });
 
   it("keeps a subtask's own context and due date over its parent's", async () => {
@@ -177,7 +182,7 @@ describe("POST /api/rank", () => {
     const leaf = body.top[0]!.task;
     expect(leaf.title).toBe("Buy compost");
     expect(leaf.contexts).toEqual(["errands"]);
-    expect(leaf.dueDate).toBe(rootDueDate.toISOString());
+    expect(leaf).toMatchObject({ dueDate: null, inheritedDueDate: rootDueDate.toISOString() });
   });
 
   it("ranks a priority-1 subtask with no due date of its own under its project's due date", async () => {
@@ -195,7 +200,7 @@ describe("POST /api/rank", () => {
     };
     expect(body.top).toHaveLength(1);
     expect(body.top[0]!.task.title).toBe("Collect receipts");
-    expect(body.top[0]!.task.dueDate).toBe(projectDueDate.toISOString());
+    expect(body.top[0]!.task).toMatchObject({ dueDate: null, inheritedDueDate: projectDueDate.toISOString() });
   });
 
   it("resolves context name from DB for engine context matching", async () => {

@@ -6,7 +6,7 @@ import type * as schema from "../db/schema.js";
 import { tasks as tasksTable } from "../db/schema.js";
 import { isUuid } from "../lib/validation.js";
 import { json, readBody, setCorsHeaders } from "../lib/http.js";
-import { findInheritedDueDate, groupTasksByParent, queryTasks } from "../db/queries.js";
+import { findInheritedDueDate, groupTasksByParent, loadTaskResponses, queryTasks } from "../db/queries.js";
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -112,7 +112,12 @@ export function createTasksHandler(db: Db, devUserId: string) {
             location: original.location,
           }).returning();
 
-          return { parent, original: updatedOriginal, sibling };
+          const [parentResponse, originalResponse, siblingResponse] = await loadTaskResponses(tx, devUserId, [
+            parent!,
+            updatedOriginal!,
+            sibling!,
+          ]);
+          return { parent: parentResponse, original: originalResponse, sibling: siblingResponse };
         });
         json(res, 200, result);
       } catch (err: unknown) {
@@ -145,7 +150,8 @@ export function createTasksHandler(db: Db, devUserId: string) {
         if (!updated) {
           json(res, 404, { error: "Task not found" });
         } else {
-          json(res, 200, updated);
+          const [snoozedTask] = await loadTaskResponses(db, updated.userId, [updated]);
+          json(res, 200, snoozedTask);
         }
       } catch {
         json(res, 400, { error: "Bad request" });
@@ -153,10 +159,10 @@ export function createTasksHandler(db: Db, devUserId: string) {
       return true;
     }
 
-    const updateMatch = pathname.match(/^\/api\/tasks\/([^/]+)$/);
+    const taskMatch = pathname.match(/^\/api\/tasks\/([^/]+)$/);
 
-    if (method === "DELETE" && updateMatch) {
-      const taskId = updateMatch[1];
+    if (method === "DELETE" && taskMatch) {
+      const taskId = taskMatch[1];
       try {
         const bodyText = await readBody(req);
         const body = bodyText ? (JSON.parse(bodyText) as Record<string, unknown>) : {};
@@ -213,8 +219,8 @@ export function createTasksHandler(db: Db, devUserId: string) {
       return true;
     }
 
-    if (method === "PUT" && updateMatch) {
-      const taskId = updateMatch[1];
+    if (method === "PUT" && taskMatch) {
+      const taskId = taskMatch[1];
       try {
         const body = JSON.parse(await readBody(req)) as Record<string, unknown>;
         const status = String(body.status ?? "");
@@ -254,7 +260,11 @@ export function createTasksHandler(db: Db, devUserId: string) {
             }
           }
 
-          return { task: updated, autoCompletedAncestors };
+          const [task, ...ancestorResponses] = await loadTaskResponses(tx, updated.userId, [
+            updated,
+            ...autoCompletedAncestors,
+          ]);
+          return { task, autoCompletedAncestors: ancestorResponses };
         });
 
         if (!result) {
@@ -264,6 +274,21 @@ export function createTasksHandler(db: Db, devUserId: string) {
         }
       } catch {
         json(res, 400, { error: "Bad request" });
+      }
+      return true;
+    }
+
+    if (method === "GET" && taskMatch) {
+      const taskId = taskMatch[1];
+      try {
+        const task = (await queryTasks(db, devUserId)).find((t) => t.id === taskId);
+        if (!task) {
+          json(res, 404, { error: "Task not found", code: "task_not_found" });
+        } else {
+          json(res, 200, task);
+        }
+      } catch {
+        json(res, 500, { error: "Database error" });
       }
       return true;
     }
@@ -317,7 +342,8 @@ export function createTasksHandler(db: Db, devUserId: string) {
           energyRequired: String(body.energyRequired),
           location: String(body.location ?? "anywhere"),
         }).returning();
-        json(res, 201, created);
+        const [createdTask] = await loadTaskResponses(db, devUserId, [created!]);
+        json(res, 201, createdTask);
       } catch {
         json(res, 400, { error: "Bad request" });
       }

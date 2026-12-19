@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MemoryRouter } from "react-router-dom";
 import type { Task } from "../../../types/task";
+import { contextKeys } from "../../../data/contexts";
+import { withDataStore } from "../../../../.storybook/withDataStore";
 import { TaskDetailPage } from "./TaskDetailPage";
 
 function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
@@ -9,23 +11,30 @@ function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
     energyRequired: "medium",
     location: "anywhere",
     status: "pending",
-    contexts: [],
     priority: 3,
     priorityUpdatedAt: "2026-01-01T00:00:00Z",
     dueDate: null,
     lastSuggestedAt: null,
+    contextId: null,
+    inheritedContextId: null,
+    inheritedDueDate: null,
     ...overrides,
   };
 }
 
-const task = makeTask({ id: "task-1", title: "Write release notes", duration: 30, energyRequired: "medium" });
+const task = makeTask({ id: "task-1", title: "Write release notes", duration: 30, contextId: "projects", dueDate: "2027-03-01T00:00:00.000Z", energyRequired: "medium" });
 const other = makeTask({ id: "task-2", title: "Update changelog", duration: 20 });
 const inProgressTask = makeTask({ id: "task-3", title: "Deploy to staging", status: "in_progress", duration: 60 });
+
+const contexts = [
+  { id: "projects", name: "Projects", creationOrder: 0 },
+];
 
 const meta: Meta<typeof TaskDetailPage> = {
   title: "Features/Tasks/TaskDetailPage",
   component: TaskDetailPage,
-  decorators: [(Story) => <MemoryRouter><Story /></MemoryRouter>],
+  parameters: { dataStore: { seed: [[contextKeys.all, contexts]] } },
+  decorators: [withDataStore, (Story) => <MemoryRouter><Story /></MemoryRouter>],
 };
 
 export default meta;
