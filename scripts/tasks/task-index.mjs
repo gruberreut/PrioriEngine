@@ -3,12 +3,12 @@
 // in read order and stops at the first with an open section that nothing blocks.
 // Run it before choosing work (CLAUDE.md § Task Tracking).
 //
-// Usage: node scripts/task-index.mjs [--limit <n>] [--all]
+// Usage: node scripts/tasks/task-index.mjs [--limit <n>] [--all]
 //   --limit <n>  unblocked sections to show per category (default 5)
 //   --all        every open section in every category
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { ACTIVE_CATEGORIES, isFullyTicked, parseTaskSections, readTaskFiles } from "./lib/task-sections.mjs";
+import { CATEGORIES, isFullyTicked, parseTaskSections, readTaskFiles } from "./task-sections.mjs";
 
 const DEFAULT_LIMIT = 5;
 
@@ -34,9 +34,9 @@ export function formatTaskIndex(sections, { limit = DEFAULT_LIMIT, showAll = fal
   };
 
   const output = [];
-  for (const { directory } of ACTIVE_CATEGORIES) {
+  for (const category of CATEGORIES) {
     const openSections = sections
-      .filter((section) => section.directory === directory && isOpen(section))
+      .filter((section) => section.directory === category && isOpen(section))
       .sort(compareByPriorityThenNumber);
     const unblockedSections = openSections.filter(isUnblocked);
 
@@ -44,7 +44,7 @@ export function formatTaskIndex(sections, { limit = DEFAULT_LIMIT, showAll = fal
     const shownSections = lastShown ? openSections.slice(0, openSections.indexOf(lastShown) + 1) : openSections;
     const hiddenCount = openSections.length - shownSections.length;
 
-    output.push(`${directory}: ${openSections.length} open, ${unblockedSections.length} unblocked`);
+    output.push(`${category}: ${openSections.length} open, ${unblockedSections.length} unblocked`);
     output.push(...shownSections.map(formatSection));
     if (hiddenCount) output.push(`  ${hiddenCount} more, shown with --all`);
     if (unblockedSections.length && !showAll) break;
@@ -57,7 +57,7 @@ function main() {
   const limit = Number(values.limit ?? DEFAULT_LIMIT);
   if (!Number.isInteger(limit) || limit < 1) throw new Error("--limit must be a whole number of at least 1");
 
-  const { sections, problems } = parseTaskSections(readTaskFiles(path.join(import.meta.dirname, "../tasks")));
+  const { sections, problems } = parseTaskSections(readTaskFiles(path.join(import.meta.dirname, "../../tasks")));
   if (problems.length) {
     console.error(`Can't build the task index:\n\n  ${problems.join("\n  ")}`);
     process.exitCode = 1;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseTaskSections } from "./lib/task-sections.mjs";
+import { parseTaskSections } from "./task-sections.mjs";
 import { formatTaskIndex } from "./task-index.mjs";
 
 const OPEN_ITEM = "\n- [ ] One\n";
@@ -29,7 +29,7 @@ test("shows a section's priority, title, open items, blockers and file", () => {
   assert.equal(
     formatTaskIndex(sections),
     [
-      "bugs: 0 open, 0 unblocked",
+      "bug: 0 open, 0 unblocked",
       "ai-process: 0 open, 0 unblocked",
       "tech: 2 open, 1 unblocked",
       "  p1 § 76 Verify (1/2 open)",
@@ -42,19 +42,19 @@ test("shows a section's priority, title, open items, blockers and file", () => {
 
 test("orders by priority, then by number, with 10.9 before 10.12", () => {
   const output = indexOf({
-    "bugs/p2-10.12-bug-a": OPEN_ITEM,
-    "bugs/p2-10.9-bug-b": OPEN_ITEM,
-    "bugs/p3-10.1-bug-c": OPEN_ITEM,
-    "bugs/p1-10.20-bug-d": OPEN_ITEM,
+    "bug/p2-10.12-bug-a": OPEN_ITEM,
+    "bug/p2-10.9-bug-b": OPEN_ITEM,
+    "bug/p3-10.1-bug-c": OPEN_ITEM,
+    "bug/p1-10.20-bug-d": OPEN_ITEM,
   });
   assert.deepEqual(shownNumbers(output), ["10.20", "10.9", "10.12", "10.1"]);
 });
 
 test("stops at the first category with an unblocked section, and goes past a fully blocked one", () => {
   const output = indexOf({
-    "bugs/p1-10.12-bug-a": blockedBy(50),
+    "bug/p1-10.12-bug-a": blockedBy(50),
     "tech/p2-50-tech-b": OPEN_ITEM,
-    "features/p1-60-feature-c": OPEN_ITEM,
+    "feature/p1-60-feature-c": OPEN_ITEM,
   });
   assert.deepEqual(shownNumbers(output), ["10.12", "50"]);
 });
@@ -65,7 +65,7 @@ test("the limit counts unblocked sections, so blocked ones never hide the work",
     "tech/p1-21-tech-b": blockedBy(22),
     "tech/p1-22-tech-c": OPEN_ITEM,
     "tech/p2-23-tech-d": OPEN_ITEM,
-    "features/p1-30-feature-e": OPEN_ITEM,
+    "feature/p1-30-feature-e": OPEN_ITEM,
   };
   const limited = indexOf(bodies, { limit: 1 });
   assert.deepEqual(shownNumbers(limited), ["20", "21", "22"]);
@@ -84,5 +84,5 @@ test("a finished section isn't listed and doesn't block", () => {
 });
 
 test("a placeholder with no items is open", () => {
-  assert.match(indexOf({ "features/p3-15-feature-a": "\nDeferred.\n" }), /§ 15 Title \(no items yet\)/);
+  assert.match(indexOf({ "feature/p3-15-feature-a": "\nDeferred.\n" }), /§ 15 Title \(no items yet\)/);
 });

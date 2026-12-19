@@ -6,7 +6,7 @@ const REPO_FILES = [
   "CLAUDE.md",
   "apps/api/CLAUDE.md",
   "apps/api/src/routes/tasks.ts",
-  "scripts/next-task-number.sh",
+  "scripts/tasks/next-task-number.sh",
 ];
 
 const stalePathsIn = (text, file = "CLAUDE.md") =>
@@ -34,7 +34,7 @@ test("a shortened path matches whole folder and file names only", () => {
 });
 
 test("checks paths inside commands, imports and line references", () => {
-  assert.deepEqual(stalePathsIn("`scripts/next-task-number.sh section` `@CLAUDE.md` `tasks.ts:12`"), []);
+  assert.deepEqual(stalePathsIn("`scripts/tasks/next-task-number.sh section` `@CLAUDE.md` `tasks.ts:12`"), []);
   assert.deepEqual(stalePathsIn("`scripts/gone.sh section` `@GONE.md` `gone.ts:12`"), ["scripts/gone.sh", "GONE.md", "gone.ts"]);
 });
 
@@ -56,7 +56,7 @@ test("reports a path without an extension after its top-level folder is gone", (
 });
 
 test("strips line ranges, columns and anchors before checking", () => {
-  assert.deepEqual(stalePathsIn("`scripts/next-task-number.sh:12-20` `tasks.ts:12:3` `CLAUDE.md#commands`"), []);
+  assert.deepEqual(stalePathsIn("`scripts/tasks/next-task-number.sh:12-20` `tasks.ts:12:3` `CLAUDE.md#commands`"), []);
   assert.deepEqual(stalePathsIn("`gone.ts:12-20` `gone.ts:12:3` `GONE.md#commands`"), ["gone.ts", "gone.ts", "GONE.md"]);
 });
 

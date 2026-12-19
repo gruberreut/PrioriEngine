@@ -3,9 +3,9 @@
 // names, headings and "Blocked by" lines can be read, section numbers are unique
 // across tasks/, and a section is in tasks/done/ exactly when it is finished.
 //
-// Usage: node scripts/check-tasks-consistency.mjs   (exit 1 lists the problems)
+// Usage: node scripts/tasks/check-tasks-consistency.mjs   (exit 1 lists the problems)
 import path from "node:path";
-import { isFullyTicked, parseTaskSections, readTaskFiles } from "./lib/task-sections.mjs";
+import { isFullyTicked, parseTaskSections, readTaskFiles } from "./task-sections.mjs";
 
 /** @param taskFiles [{ file, text }], as returned by readTaskFiles */
 export function findTaskProblems(taskFiles) {
@@ -28,7 +28,7 @@ export function findTaskProblems(taskFiles) {
 }
 
 function main() {
-  const taskFiles = readTaskFiles(path.join(import.meta.dirname, "../tasks"));
+  const taskFiles = readTaskFiles(path.join(import.meta.dirname, "../../tasks"));
   const problems = findTaskProblems(taskFiles);
   if (problems.length === 0) {
     console.log(`${taskFiles.length} task files are consistent.`);
