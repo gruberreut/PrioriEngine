@@ -15,7 +15,7 @@ Before writing any component, decide which type it is. Never mix them.
 | **Outputs** | `on*` event callbacks | event callbacks or direct handler calls |
 | **State** | only for internal display tracking (open/closed, hover) — and only when truly necessary | owns business/async state: fetch results, loading flags, errors |
 | **Data fetching** | never | yes — via hooks or directly |
-| **Storybook story** | yes | no — test via integration |
+| **Storybook story** | yes | optional |
 
 **Default to presentational.** Promote to Container only when a component genuinely needs to own state that has no meaning to its parent. Promote to Page when it owns a full route's state.
 
@@ -49,7 +49,6 @@ One per route. Owns the full page's async and business state.
 | Artifact | Convention |
 |----------|-----------|
 | Component file | `{Name}Page.tsx` |
-| No Storybook story | — |
 
 ### Container
 Mid-level. Owns state or fetch logic but is not a full page. Use sparingly — most components should be presentational.
@@ -57,7 +56,6 @@ Mid-level. Owns state or fetch logic but is not a full page. Use sparingly — m
 | Artifact | Convention |
 |----------|-----------|
 | Component file | `{Name}Container.tsx` |
-| No Storybook story | — |
 
 ---
 
@@ -91,14 +89,13 @@ src/
 - Stories and assets sit inside that same directory, not in a separate top-level folder.
 - Base primitives go in `src/components/`. They must be domain-agnostic.
 - Feature-specific components go under `src/features/<page-name>/`. The feature is the page, not the component.
-- If a feature component proves reusable across pages, move it to `src/components/` at that point.
+- A feature component needed by a second feature moves to `src/entity/` if it represents a domain entity (e.g. a task), or to `src/components/` if it has no domain knowledge.
 
 ---
 
 ## Storybook
 
-- Every presentational component has a story file.
-- Story title path: `"Components/{ComponentName}"`.
+- Story files, titles, callbacks and controls: `apps/web/CLAUDE.md` § Storybook. Stories of pages that read the store: `guidelines/STORE_BEST_PRACTICES.md` § 10.
 - Individual stories use PascalCase named exports: `export const WithError = ...`.
 - Stories use shared fixture data — never inline invented values.
 - Stories cover all meaningful prop states, including edge cases (empty lists, long strings, error states).
