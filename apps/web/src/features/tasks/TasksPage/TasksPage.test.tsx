@@ -43,7 +43,7 @@ beforeEach(() => {
   deleteRequests = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     if (init?.method === "DELETE") {
-      deleteRequests.push({ path, body: JSON.parse(init.body as string) });
+      deleteRequests.push({ path, body: init.body ? JSON.parse(init.body as string) : undefined });
       return new Response(null, { status: 204 });
     }
     if (path === "/api/tasks") tasksRequestCount++;
@@ -79,5 +79,18 @@ describe("TasksPage", () => {
     expect(screen.getByText(/^1 Mar/)).toBeTruthy();
     expect(deleteRequests).toEqual([{ path: `/api/tasks/${project.id}`, body: { childAction: "reparent" } }]);
     expect(tasksRequestCount).toBe(1);
+  });
+
+  it("doesn't ask about subtasks once the last one is deleted", async () => {
+    render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
+    await userEvent.click(await screen.findByText(project.title));
+    await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[1]!);
+    expect(screen.queryByText(subtask.title)).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(screen.queryByText("This task has subtasks")).toBeNull();
+    expect(screen.queryByText(project.title)).toBeNull();
+    expect(deleteRequests.map((request) => request.path)).toEqual([`/api/tasks/${subtask.id}`, `/api/tasks/${project.id}`]);
   });
 });
