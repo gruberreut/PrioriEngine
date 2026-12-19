@@ -2,7 +2,12 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  box-sizing: border-box;
   padding: var(--space-4);
+
+  /* Without a width, the auto margins size the page to its content, which can
+     be wider than a small screen. */
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
 }

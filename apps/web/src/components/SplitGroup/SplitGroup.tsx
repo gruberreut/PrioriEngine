@@ -17,6 +17,9 @@ export interface SplitGroupProps<T extends string> {
   disabled?: boolean;
 }
 
+/** Up to this many options, the pills still fit in a narrow container. */
+const MAX_OPTIONS_FOR_NARROW_PILLS = 4;
+
 export function SplitGroup<T extends string>({
   options,
   value,
@@ -25,12 +28,12 @@ export function SplitGroup<T extends string>({
   disabled = false,
 }: SplitGroupProps<T>) {
   const radioName = useId();
+  const manyOptionsClass = options.length > MAX_OPTIONS_FOR_NARROW_PILLS ? styles.manyOptions : "";
   return (
-    <>
-      {/* Narrow-width fallback: the pill row below overflows once its options
-          don't fit a single line (see SplitGroup.module.css's breakpoint
-          comment), so a vertical radio list stands in below that width. */}
-      <div className={styles.radioGroup} role="radiogroup" aria-label={label}>
+    <div className={styles.container}>
+      {/* Both are rendered, and container queries in SplitGroup.module.css show
+          the one that fits. */}
+      <div className={`${styles.radioGroup} ${manyOptionsClass}`} role="radiogroup" aria-label={label}>
         {options.map((option) => (
           <Radio
             key={option.value}
@@ -43,7 +46,7 @@ export function SplitGroup<T extends string>({
           />
         ))}
       </div>
-      <div className={styles.group} role="group" aria-label={label}>
+      <div className={`${styles.group} ${manyOptionsClass}`} role="group" aria-label={label}>
         {options.map((option) => (
           <button
             key={option.value}
@@ -60,6 +63,6 @@ export function SplitGroup<T extends string>({
           </button>
         ))}
       </div>
-    </>
+    </div>
   );
 }

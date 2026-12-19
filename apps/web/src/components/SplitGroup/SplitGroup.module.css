@@ -1,12 +1,14 @@
 /* Tokens: --split-* (see styles/tokens.css) */
 
-/* The pill row is the intended design and takes over at the 320px breakpoint
-   below (a plain literal - custom properties aren't supported in media query
-   conditions). Below it, a vertical Radio list (Radio's own --radio-* tokens)
-   stands in - calibrated to where the widest consumer (PriorityPicker's 5
-   options) stops fitting on one line. Devices are assumed fixed-width, so
-   this is a viewport breakpoint rather than a content-measuring
-   (ResizeObserver) switch. */
+/* The pill row is the intended design. A vertical Radio list (Radio's own
+   --radio-* tokens) stands in where the pills don't fit the width SplitGroup
+   is given, which is less than the viewport inside a padded page. The widths
+   are measured, with some room to spare: PriorityPicker's 5 options need
+   309px, and the widest picker with up to 4 options (LocationPicker) 188px. */
+.container {
+  container-type: inline-size;
+}
+
 .radioGroup {
   display: flex;
   flex-direction: column;
@@ -17,12 +19,22 @@
   display: none;
 }
 
-@media (width >= 320px) {
-  .radioGroup {
+@container (width >= 200px) {
+  .radioGroup:not(.manyOptions) {
     display: none;
   }
 
-  .group {
+  .group:not(.manyOptions) {
+    display: flex;
+  }
+}
+
+@container (width >= 320px) {
+  .radioGroup.manyOptions {
+    display: none;
+  }
+
+  .group.manyOptions {
     display: flex;
   }
 }
@@ -37,7 +49,7 @@
   gap: var(--space-1);
   flex: 1;
   min-height: var(--split-height);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--split-seam);
   background: var(--split-bg);
   color: var(--split-fg);
@@ -45,6 +57,12 @@
   cursor: pointer;
   transition: background var(--motion-fast) var(--motion-ease),
               color var(--motion-fast) var(--motion-ease);
+}
+
+@container (width >= 360px) {
+  .segment {
+    padding: var(--space-2) var(--space-3);
+  }
 }
 
 .segment + .segment {
