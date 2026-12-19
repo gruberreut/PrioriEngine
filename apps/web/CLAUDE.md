@@ -74,6 +74,8 @@ import userEvent from "@testing-library/user-event";
 
 Every component has a story file next to it; only Pages and Containers may go without one. `src/storybookRules.test.ts` checks this, the story titles, the callbacks and the `useState` rule below.
 
+**Look at each changed story before asking for a review:** in light mode, in dark mode and at 320px wide. Check that it shows what it's meant to demonstrate, and that new visuals match the existing ones.
+
 ### Story hierarchy
 
 - **`Atomic/<ComponentName>`** — generic UI primitives in `src/components/` (e.g. Select, Checkbox, Carousel)
