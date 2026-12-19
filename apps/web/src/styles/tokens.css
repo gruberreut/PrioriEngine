@@ -28,6 +28,7 @@
      clears 3:1 against canvas, surface, and all eight dark slide tints. */
   --tendril-d-hairline:    #786E5D;
   --tendril-d-hairline-2:  #3E3833;
+  --tendril-d-disabled:    #322D28;   /* not a hairline: a disabled switch must differ from one that's off */
   --tendril-d-ink:         #EDE7DE;
   --tendril-d-ink-body:    #C9C1B7;
   --tendril-d-ink-muted:   #948A7E;
@@ -230,7 +231,7 @@
 
   --color-bg-page:          var(--tendril-d-canvas);
   --color-bg-surface:       var(--tendril-d-surface);
-  --color-bg-disabled:      var(--tendril-d-hairline-2);
+  --color-bg-disabled:      var(--tendril-d-disabled);
 
   --color-primary:          var(--tendril-d-accent);
   --color-primary-hover:    var(--tendril-d-accent-over);
@@ -285,7 +286,7 @@
 
     --color-bg-page:          var(--tendril-d-canvas);
     --color-bg-surface:       var(--tendril-d-surface);
-    --color-bg-disabled:      var(--tendril-d-hairline-2);
+    --color-bg-disabled:      var(--tendril-d-disabled);
 
     --color-primary:          var(--tendril-d-accent);
     --color-primary-hover:    var(--tendril-d-accent-over);
