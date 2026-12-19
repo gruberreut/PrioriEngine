@@ -1,6 +1,6 @@
 ## 84. Keep `openapi.yaml` in sync with the API automatically (`openapi-sync-check`)
 
-`apps/api/CLAUDE.md` § API Documentation tells the agent to update `apps/api/openapi.yaml` in the same commit as any endpoint change. That's a guide, and nothing enforces it. This section adds a sensor, so a mismatch fails deterministically instead of depending on the agent remembering. It takes over § 16's "Spec/route sync check" and "Publish docs outside the running server" items, whose triggers are set aside: the user decided to do them now.
+`apps/api/CLAUDE.md` § API Documentation tells the agent to update `apps/api/openapi.yaml` in the same commit as any endpoint change. That's a guide, and nothing enforces it. This section adds a sensor, so a mismatch fails deterministically instead of depending on the agent remembering. It takes over § 16's "Spec/route sync check" item. Publishing the docs is § 92.
 
 **Blocked by:** § 76, § 30, § 38
 
@@ -12,6 +12,6 @@
 - [ ] Run it in CI (`.github/workflows/pr-checks.yml`), in the `api` job or its own job. A new job must be added to the "main: PR checks required" ruleset, or a red check won't block the merge
 - [ ] Optional: run it in a commit or push hook for fast feedback to the agent, only if it runs in a few seconds
 - [ ] Once it's enforced, shorten "Keep the spec in sync" in `apps/api/CLAUDE.md` § API Documentation to a pointer at the check
-- [ ] After the sync check is in place: publish Swagger UI for `apps/api/openapi.yaml` to GitHub Pages on every push to `main`, next to the published Storybook, by extending `.github/workflows/storybook-pages.yml`, and link it from the README. It publishes only a spec that has passed the sync check (run the check in the workflow before deploying). A Pages site deploys one artifact, so both builds go into it (e.g. Storybook at the root as today, Swagger UI under `/api/`), and the workflow's `paths` filter gains `apps/api/openapi.yaml`. The Pages build needs a relative spec URL: `routes/docs.ts`'s initializer loads `/openapi.yaml` from the domain root, which 404s on a project Pages site (`/PrioriEngine/`). Update the workflow's name and header comment, citing § 84 too. Publishing the spec doesn't conflict with § 16's "Gate or remove `/docs` and `/openapi.yaml`": the spec is already public in this repo, so that item covers only access to the deployed API's endpoints
+- [ ] Run the check in the workflow that publishes the API docs (§ 92) before it deploys, so only a spec that passed is published
 
 **Verified by:** CI turns red on a throwaway branch that adds an undocumented route, and on one that documents a route the server doesn't handle.

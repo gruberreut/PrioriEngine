@@ -4,7 +4,7 @@
 
 Each item waits for its own trigger below; per `CLAUDE.md`'s "smallest footprint" guidance, don't do any of them preemptively. The gate and CORS items' trigger is now met by the planned deployment, and § 37 and § 38 track them.
 
-The spec/route sync check and publishing the docs outside the running server moved to § 84, which the user decided to do without waiting for their triggers.
+The spec/route sync check moved to § 84, and publishing the docs outside the running server to § 92.
 
 - [ ] **Gate or remove `/docs` and `/openapi.yaml`** — currently unauthenticated, which is fine while everything is localhost-only.
   **Trigger:** `apps/api` is deployed anywhere reachable outside localhost.
