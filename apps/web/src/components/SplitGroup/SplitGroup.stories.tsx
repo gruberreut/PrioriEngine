@@ -1,5 +1,5 @@
 import { useArgs } from "storybook/preview-api";
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { SplitGroup } from "./SplitGroup";
 import { Icon } from "../Icon/Icon";
 import { FlameLow } from "../../assets/icons/FlameLow";
@@ -23,12 +23,36 @@ const twoWayOptions = [
   { label: "Dark", value: "dark" },
 ];
 
+const fiveWayOptions = [
+  { label: "Mon", value: "mon" },
+  { label: "Tue", value: "tue" },
+  { label: "Wed", value: "wed" },
+  { label: "Thu", value: "thu" },
+  { label: "Fri", value: "fri" },
+];
+
+const fiveWayArgs = { options: fiveWayOptions, value: "wed", label: "Day", disabled: false };
+
 const defaultArgs = {
   options: threeWayOptions,
   value: "week",
   label: "Due",
   disabled: false,
 };
+
+/** Outlines and labels the container, because its width decides between pills and radios. */
+function inOutlinedContainer(width: number): Decorator {
+  return (Story) => (
+    <div style={{ width }}>
+      <div style={{ marginBottom: "var(--space-2)", fontSize: "var(--font-size-meta)", color: "var(--color-text-muted)" }}>
+        Container: {width}px wide
+      </div>
+      <div style={{ outline: "1px dashed var(--color-text-muted)", outlineOffset: 4 }}>
+        <Story />
+      </div>
+    </div>
+  );
+}
 
 const meta: Meta<typeof SplitGroup> = {
   title: "Atomic/SplitGroup",
@@ -74,4 +98,36 @@ export const Disabled: Story = {
 export const WithIcons: Story = {
   args: { ...defaultArgs, options: withIconsOptions, value: "medium", label: "Energy" },
   render,
+};
+
+/** From 320px up, five options are shown as pills. */
+export const FiveOptionsIn360px: Story = {
+  name: "Five options in 360px: pills",
+  args: fiveWayArgs,
+  render,
+  decorators: [inOutlinedContainer(360)],
+};
+
+/** Below 320px, five options are shown as a radio list. */
+export const FiveOptionsIn300px: Story = {
+  name: "Five options in 300px: radio list",
+  args: fiveWayArgs,
+  render,
+  decorators: [inOutlinedContainer(300)],
+};
+
+/** Up to four options stay pills down to 200px. */
+export const ThreeOptionsIn300px: Story = {
+  name: "Three options in 300px: pills",
+  args: defaultArgs,
+  render,
+  decorators: [inOutlinedContainer(300)],
+};
+
+/** Below 200px, up to four options are shown as a radio list too. */
+export const ThreeOptionsIn180px: Story = {
+  name: "Three options in 180px: radio list",
+  args: defaultArgs,
+  render,
+  decorators: [inOutlinedContainer(180)],
 };
