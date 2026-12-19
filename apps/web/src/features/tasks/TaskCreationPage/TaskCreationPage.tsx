@@ -46,7 +46,7 @@ export function TaskCreationPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const urlParentId = searchParams.get("parentId") || null;
-  const { task: urlParent, isNotFound: urlParentNotFound } = useTask(urlParentId);
+  const { task: urlParent, isNotFound: urlParentNotFound, loadFailed: urlParentLoadFailed } = useTask(urlParentId);
   const { contexts, isLoaded: contextsLoaded } = useContexts();
   const { createContext, isSending: sendingContext, nameTakenOnServer, reset: clearNameTakenOnServer } = useCreateContext();
   const { createTask, isSending: sendingTask } = useCreateTask();
@@ -73,7 +73,7 @@ export function TaskCreationPage() {
   const validParentId = selectedParent || (urlParentSelected && !urlParentNotFound) ? selectedParentId : null;
   const parentTitle = selectedParent?.title ?? (urlParentSelected ? urlParent?.title : undefined);
   // Until the parent loads, the form can't show the due date an urgent subtask inherits.
-  const parentLoading = urlParentSelected && !urlParent && !urlParentNotFound;
+  const parentLoading = urlParentSelected && !urlParent && !urlParentNotFound && !urlParentLoadFailed;
 
   // The value a subtask of `parentId` inherits: the nearest one, going up through
   // the tasks created here to the parent the page was opened with.
@@ -111,6 +111,14 @@ export function TaskCreationPage() {
         <div className={styles.notice}>
           <InlineMessage status="error">
             The task you were adding to no longer exists. This one will be saved on its own.
+          </InlineMessage>
+        </div>
+      )}
+      {urlParentSelected && urlParentLoadFailed && (
+        <div className={styles.notice}>
+          <InlineMessage status="error">
+            The task you're adding to couldn't be loaded, so the context and due date it passes on aren't shown.
+            You can still save this one as its subtask.
           </InlineMessage>
         </div>
       )}

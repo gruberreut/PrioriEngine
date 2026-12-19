@@ -175,6 +175,21 @@ describe("TaskCreationPage: adding a subtask", () => {
     expect(saveButton()).toHaveProperty("disabled", false);
   });
 
+  it("can still save a subtask when the parent fails to load, and says what isn't shown", async () => {
+    parentResponse = async () => jsonResponse(500, { error: "Database error" });
+    renderPagesAt(`/tasks/new?parentId=${project.id}`);
+
+    // The request is retried once, after a second.
+    expect(await screen.findByText(/couldn't be loaded/, undefined, { timeout: 3000 })).toBeTruthy();
+    await userEvent.click(await screen.findByRole("button", { name: "OK" }));
+    await screen.findByText(/couldn't be loaded/, undefined, { timeout: 3000 });
+    await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Measure the walls");
+    await userEvent.click(saveButton());
+
+    await waitFor(() => expect(postedTasks).toHaveLength(1));
+    expect(postedTasks[0]).toMatchObject({ title: "Measure the walls", parentId: project.id });
+  });
+
   it("says when the parent no longer exists, and saves the task on its own", async () => {
     parentResponse = async () => jsonResponse(404, { error: "Task not found", code: "task_not_found" });
     renderPagesAt("/tasks/new?parentId=t-deleted");
