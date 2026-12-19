@@ -15,23 +15,27 @@ const CHECKED_DOCS = [
   /^guidelines\/.*\.md$/,
   /^tasks\/README\.md$/,
   /^\.claude\/skills\/.*\.md$/,
+  /^\.github\/pull_request_template\.md$/,
 ];
 
-// Names the docs mention on purpose although no such file is in the repo.
-const INTENTIONALLY_MISSING_PATHS = new Set([
-  // Old or rejected layouts, named in documentation/PROCESS.md's reasoning
-  "TASKS.md",
-  "tasks/bugs.md",
-  "design.md",
-  // The agent's memory index, kept outside the repo
-  "MEMORY.md",
+// Names a doc mentions on purpose although no such file is in the repo. Listed
+// per doc, so the same name still counts as stale anywhere else.
+const INTENTIONALLY_MISSING_PATHS_BY_DOC = {
+  // Old and rejected layouts, named in the reasoning
+  "documentation/PROCESS.md": ["TASKS.md", "tasks/bugs.md", "design.md"],
   // Examples of a naming pattern
-  "PascalCase.tsx",
-  "PascalCase.stories.tsx",
-  "PascalCase/index.ts",
-]);
+  "guidelines/COMPONENT_BEST_PRACTICES.md": ["PascalCase.tsx", "PascalCase.stories.tsx", "PascalCase/index.ts"],
+  // The agent's memory index, kept outside the repo
+  ".claude/skills/harness-review/SKILL.md": ["MEMORY.md"],
+  ".claude/skills/harness-review/context-size.md": ["MEMORY.md"],
+};
+
+// Listed by name so that mentions of one of these folders are still recognized
+// as paths, and reported, after the folder itself is renamed or removed.
+const KNOWN_TOP_LEVEL_DIRS = [".claude", ".github", "apps", "documentation", "guidelines", "packages", "scripts", "tasks"];
 
 const FILE_EXTENSION = /[^/]\.(md|mdx|ts|tsx|js|mjs|cjs|css|html|json|ya?ml|sh|sql)$/;
+const LINE_REFERENCE_OR_ANCHOR = /((:\d+(-\d+)?)+|#.*)$/;
 const PLACEHOLDER_OR_GLOB = /[<>{}*$~]/;
 
 function listAllPaths(repoFiles) {
@@ -46,7 +50,7 @@ function listAllPaths(repoFiles) {
 function extractPaths(line, topLevelDirs) {
   return [...line.matchAll(/`([^`]+)`/g)]
     .flatMap(([, code]) => code.split(/\s+/))
-    .map((word) => word.replace(/^["'(@]+/, "").replace(/["'),;]+$/, "").replace(/(:\d+|#.*)$/, ""))
+    .map((word) => word.replace(/^["'(@]+/, "").replace(/["'),;]+$/, "").replace(LINE_REFERENCE_OR_ANCHOR, ""))
     .filter((word) => !PLACEHOLDER_OR_GLOB.test(word) && !word.startsWith("/") && !word.includes("://"))
     .filter((word) => {
       const startsInTopLevelDir = word.includes("/") && topLevelDirs.has(word.split("/")[0]);
@@ -57,7 +61,10 @@ function extractPaths(line, topLevelDirs) {
 /** @param docs [{ file, text }], @param repoFiles every file in the repo, relative to its root */
 export function findStalePaths(docs, repoFiles) {
   const allPaths = listAllPaths(repoFiles);
-  const topLevelDirs = new Set(repoFiles.filter((file) => file.includes("/")).map((file) => file.split("/")[0]));
+  const topLevelDirs = new Set([
+    ...KNOWN_TOP_LEVEL_DIRS,
+    ...repoFiles.filter((file) => file.includes("/")).map((file) => file.split("/")[0]),
+  ]);
 
   const pathExists = (docFile, mentionedPath) => {
     const target = mentionedPath.replace(/\/$/, "");
@@ -70,15 +77,19 @@ export function findStalePaths(docs, repoFiles) {
   };
 
   return docs.flatMap(({ file, text }) => {
-    let insideFence = false;
+    const intentionallyMissing = INTENTIONALLY_MISSING_PATHS_BY_DOC[file] ?? [];
+    let openFence = null;
     return text.split("\n").flatMap((line, index) => {
-      if (line.trimStart().startsWith("```")) {
-        insideFence = !insideFence;
+      if (openFence) {
+        const closingFence = line.match(/^\s*(`{3,})\s*$/)?.[1];
+        if (closingFence && closingFence.length >= openFence.length) openFence = null;
         return [];
       }
-      if (insideFence) return [];
+      // Backticks later on the line make it an inline code span, not a fence.
+      openFence = line.match(/^\s*(`{3,})[^`]*$/)?.[1] ?? null;
+      if (openFence) return [];
       return extractPaths(line, topLevelDirs)
-        .filter((mentioned) => !INTENTIONALLY_MISSING_PATHS.has(mentioned) && !pathExists(file, mentioned))
+        .filter((mentioned) => !intentionallyMissing.includes(mentioned) && !pathExists(file, mentioned))
         .map((mentioned) => ({ file, line: index + 1, path: mentioned }));
     });
   });
@@ -101,7 +112,7 @@ function main() {
   }
   console.error("These agent docs mention paths that don't exist:\n");
   for (const stale of stalePaths) console.error(`  ${stale.file}:${stale.line}  ${stale.path}`);
-  console.error("\nFix the path, or add it to INTENTIONALLY_MISSING_PATHS in scripts/check-doc-paths.mjs if it's deliberate.");
+  console.error("\nFix the path, or add it to INTENTIONALLY_MISSING_PATHS_BY_DOC in scripts/check-doc-paths.mjs if it's deliberate.");
   process.exitCode = 1;
 }
 
