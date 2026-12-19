@@ -79,3 +79,10 @@ export const Disabled: Story = {
   args: { ...defaultArgs, disabled: true },
   render,
 };
+
+/** 320x568: the five pills don't fit, so a radio list stands in. */
+export const SmallPhone: Story = {
+  args: defaultArgs,
+  render,
+  globals: { viewport: { value: "mobile1" } },
+};

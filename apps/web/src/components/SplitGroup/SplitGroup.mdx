@@ -8,6 +8,8 @@ import { ComponentTokens } from '../../styles/ComponentTokens';
 
 A joined, mutually-exclusive segmented control — 2 or more options in one bordered track, seams between segments, selected segment filled with the accent tint. Distinct from `Chip`'s separate, "pick any" pills. See `documentation/DESIGN-TOKENS-BY-COMPONENT.md` § 4.4 for the design rationale.
 
+Where the pills don't fit the width `SplitGroup` is given, a vertical `Radio` list stands in: below 320px with five or more options, below 200px with fewer. This is a **container** query, not the browser viewport, so it accounts for the padding around it. `SplitGroup` fills its container, so the container needs a width of its own rather than one sized to its content.
+
 ## Tokens
 
 Every `--split-*` custom property declared in `tokens.css`, resolved live — follows the theme toolbar above.

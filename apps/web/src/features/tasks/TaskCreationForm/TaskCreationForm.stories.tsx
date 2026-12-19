@@ -78,6 +78,17 @@ export const WithExistingContexts: Story = {
   args: { ...defaultArgs, contexts: existingContexts },
 };
 
+/** 320x568: nothing overflows sideways, also with the new context field open. Priority shows radios. */
+export const SmallPhone: Story = {
+  args: { ...defaultArgs, contexts: existingContexts },
+  globals: { viewport: { value: "mobile1" } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Context" }));
+    await userEvent.click(await canvas.findByRole("option", { name: "New context…" }));
+  },
+};
+
 /** The context list hasn't loaded, or a context create is being sent: Add is disabled. */
 export const AddContextDisabled: Story = {
   args: { ...defaultArgs, contexts: existingContexts, addContextDisabled: true },
