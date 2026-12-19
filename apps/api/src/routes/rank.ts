@@ -56,6 +56,17 @@ function findInvalidRankParam(body: Record<string, unknown>): string | undefined
   );
 }
 
+const NUMERIC_PARAM_REQUIREMENTS: Record<string, string> = {
+  availableTime: "a number above 0",
+  limit: "a whole number above 0",
+};
+
+function invalidRankParamMessage(name: string): string {
+  const requirement = NUMERIC_PARAM_REQUIREMENTS[name];
+  if (!requirement) return `Invalid ${name}`;
+  return `${name} must be ${requirement}. Only numeric values are accepted; strings containing numbers are rejected.`;
+}
+
 export function createRankHandler(db: Db, userId: string) {
   return async (
     req: IncomingMessage,
@@ -72,7 +83,7 @@ export function createRankHandler(db: Db, userId: string) {
         }
         const invalidField = findInvalidRankParam(body);
         if (invalidField) {
-          json(res, 400, { error: `Invalid ${invalidField}`, code: "invalid_rank_param", field: invalidField });
+          json(res, 400, { error: invalidRankParamMessage(invalidField), code: "invalid_rank_param", field: invalidField });
           return true;
         }
         const requestedParams = body as Partial<RequestedRankParams>;
