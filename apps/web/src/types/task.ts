@@ -9,13 +9,16 @@ export interface Task {
   energyRequired: EnergyLevel;
   location: LocationRequirement;
   status: "pending" | "in_progress" | "completed";
-  contexts: string[];
   priority: number;
   priorityUpdatedAt: string;
+  // The task's own due date and context, the only ones ever saved, next to the
+  // nearest ancestor's, which are read-only.
   dueDate: string | null;
+  inheritedDueDate: string | null;
+  contextId: string | null;
+  inheritedContextId: string | null;
   lastSuggestedAt: string | null;
   parentId?: string | null;
-  contextId?: string | null;
   createdAt?: string;
   updatedAt?: string;
   ancestors?: { id: string; title: string }[];

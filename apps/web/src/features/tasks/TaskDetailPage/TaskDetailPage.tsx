@@ -5,8 +5,7 @@ import { TaskCard } from "../../../entity/TaskCard/TaskCard";
 import { Icon } from "../../../components/Icon/Icon";
 import { Play } from "../../../assets/icons/Play";
 import { getTasks, updateTask, splitTask } from "../../../services/taskService";
-import { resolveTask, getAncestors, getOwnOrInheritedDueDate } from "../resolveTask";
-import { buildSubtaskCreationUrl } from "../subtaskCreationUrl";
+import { useContexts } from "../../../data/contexts";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import styles from "./TaskDetailPage.module.css";
 
@@ -24,6 +23,7 @@ export function TaskDetailPage({ taskId: propTaskId, initialState }: TaskDetailP
   const params = useParams<{ id: string }>();
   const id = propTaskId ?? params.id ?? "";
   const navigate = useNavigate();
+  const { contexts } = useContexts();
   const [state, setState] = useState<State>(initialState ?? { status: "loading" });
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -60,8 +60,6 @@ export function TaskDetailPage({ taskId: propTaskId, initialState }: TaskDetailP
   }
 
   const { task, tasks } = state;
-  const ancestors = getAncestors(task, tasks);
-  const cardTask: Task = { ...task, ...resolveTask(task, ancestors) };
   const anyInProgress = tasks.some((t) => t.status === "in_progress");
 
   async function handleStart() {
@@ -117,9 +115,7 @@ export function TaskDetailPage({ taskId: propTaskId, initialState }: TaskDetailP
     if (actionId === "add-another") {
       navigate("/tasks/new");
     } else if (actionId === "add-subtask") {
-      // Due dates are stored as midnight UTC of the chosen day, so the ISO date part is that day.
-      const dueDate = getOwnOrInheritedDueDate(task, ancestors)?.slice(0, 10) ?? null;
-      navigate(buildSubtaskCreationUrl({ id: task.id, title: task.title, dueDate }));
+      navigate(`/tasks/new?parentId=${task.id}`);
     } else if (actionId === "split") {
       void handleSplit();
     } else if (actionId === "start") {
@@ -133,7 +129,8 @@ export function TaskDetailPage({ taskId: propTaskId, initialState }: TaskDetailP
     <div className={styles.page}>
       {actionError && <InlineMessage status="error">{actionError}</InlineMessage>}
       <TaskCard
-        task={cardTask}
+        task={task}
+        contexts={contexts}
         flavor="outlined"
         actions={actions}
         showActionLabels

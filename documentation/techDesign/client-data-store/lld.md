@@ -256,7 +256,7 @@ export function useTasksCreatedSince(since: number): CreateTaskPayload[]; // as 
 
 **`RankingPage`:** reads `useContexts()` to build its slides, instead of `getContextItems()` in an effect. Ranking results themselves stay as they are until § 30.
 
-## 10. Storybook decorator for page stories (built in § 30)
+## 10. Storybook decorator for page stories (`seed` built in § 10.12, `api` in § 30)
 
 Only stories of Page/Container components that read the store use it. Presentational stories keep passing plain props. It provides seeded data and stubbed endpoints, so the page works in Storybook with no API running, and specific states can be shown on purpose.
 

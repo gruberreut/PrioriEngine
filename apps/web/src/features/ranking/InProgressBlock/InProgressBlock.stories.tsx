@@ -7,16 +7,19 @@ const task = {
   duration: 30,
   energyRequired: "medium" as const,
   location: "home" as const,
-  contexts: ["Garden"],
   status: "pending" as const,
   priority: 3,
   priorityUpdatedAt: "2026-06-01T00:00:00.000Z",
   dueDate: null,
   lastSuggestedAt: null,
+  contextId: "garden",
+  inheritedContextId: null,
+  inheritedDueDate: null,
 };
 
 const defaultArgs = {
   task,
+  contexts: [{ id: "garden", name: "Garden", creationOrder: 0 }],
 };
 
 const meta: Meta<typeof InProgressBlock> = {

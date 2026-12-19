@@ -1,6 +1,7 @@
 import { useState } from "react";
+import type { ContextItem } from "../../../types/context";
 import type { Task } from "../../../types/task";
-import { resolveTask, getDescendants } from "../resolveTask";
+import { getDescendants } from "../getDescendants";
 import { TaskCard, type TaskAction } from "../../../entity/TaskCard/TaskCard";
 import { ActionButton } from "../../../components/ActionButton/ActionButton";
 import { Icon } from "../../../components/Icon/Icon";
@@ -10,7 +11,7 @@ import styles from "./TaskTreeItem.module.css";
 
 export interface TaskTreeItemProps {
   task: Task;
-  ancestors: Task[];
+  contexts?: ContextItem[];
   depth: number;
   allTasks: Task[];
   defaultExpanded?: boolean;
@@ -21,12 +22,10 @@ const LEAF_ACTIONS: TaskAction[] = [
   { id: "delete", icon: <Icon asset={Trash} label="Delete" size={20} />, label: "Delete", color: "#fee2e2" },
 ];
 
-export function TaskTreeItem({ task, ancestors, depth, allTasks, defaultExpanded = false, onDelete }: TaskTreeItemProps) {
+export function TaskTreeItem({ task, contexts, depth, allTasks, defaultExpanded = false, onDelete }: TaskTreeItemProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const children = allTasks.filter((t) => t.parentId === task.id);
   const isLeaf = children.length === 0;
-
-  const cardTask: Task = { ...task, ...resolveTask(task, ancestors) };
 
   if (isLeaf) {
     return (
@@ -35,7 +34,8 @@ export function TaskTreeItem({ task, ancestors, depth, allTasks, defaultExpanded
         style={{ paddingLeft: `calc(${depth} * 24px + var(--space-2))` }}
       >
         <TaskCard
-          task={cardTask}
+          task={task}
+          contexts={contexts}
           flavor="outlined"
           actions={LEAF_ACTIONS}
           onAction={(actionId) => { if (actionId === "delete") onDelete?.(task); }}
@@ -81,7 +81,7 @@ export function TaskTreeItem({ task, ancestors, depth, allTasks, defaultExpanded
         <TaskTreeItem
           key={child.id}
           task={child}
-          ancestors={[...ancestors, task]}
+          contexts={contexts}
           depth={depth + 1}
           allTasks={allTasks}
           onDelete={onDelete}

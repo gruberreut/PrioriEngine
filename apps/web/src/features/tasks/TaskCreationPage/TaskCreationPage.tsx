@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { TaskCreationForm, type TaskCreationPayload } from "../TaskCreationForm/TaskCreationForm";
 import { useContexts, useCreateContext, useResolveContextId } from "../../../data/contexts";
-import { useCreateTask, useTasksCreatedSince } from "../../../data/tasks";
+import { useCreateTask, useTask, useTasksCreatedSince } from "../../../data/tasks";
 import { ListRow } from "../../../components/ListRow/ListRow";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
-import { readSubtaskParent } from "../subtaskCreationUrl";
+import { ownOrInheritedContextId, ownOrInheritedDueDate } from "../../../domain/tasks";
 import styles from "./TaskCreationPage.module.css";
 import type { ContextItem } from "../../../types/context";
 import type { CreateTaskPayload } from "../../../types/task";
@@ -42,8 +42,8 @@ function CreatedTaskRow({
 export function TaskCreationPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const urlParent = readSubtaskParent(searchParams);
-  const urlParentId = urlParent?.id ?? null;
+  const urlParentId = searchParams.get("parentId");
+  const { task: urlParent, isNotFound: urlParentNotFound } = useTask(urlParentId);
   const { contexts, isLoaded: contextsLoaded } = useContexts();
   const { createContext, isSending: sendingContext, nameTakenOnServer, reset: clearNameTakenOnServer } = useCreateContext();
   const { createTask, isSending: sendingTask } = useCreateTask();
@@ -66,14 +66,21 @@ export function TaskCreationPage() {
 
   // A selected task whose create failed has left the list, and can't be a parent.
   const selectedParent = createdTasks.find((t) => t.id === selectedParentId);
-  const validParentId = selectedParent || selectedParentId === urlParentId ? selectedParentId : null;
-  const parentTitle = selectedParent?.title ?? (selectedParentId === urlParentId ? urlParent?.title : null);
+  const urlParentSelected = selectedParentId !== null && selectedParentId === urlParentId;
+  const validParentId = selectedParent || (urlParentSelected && !urlParentNotFound) ? selectedParentId : null;
+  const parentTitle = selectedParent?.title ?? (urlParentSelected ? urlParent?.title : undefined);
+  // Until the parent loads, the form can't show the due date an urgent subtask inherits.
+  const parentLoading = urlParentSelected && !urlParent && !urlParentNotFound;
+  const parentContextId = selectedParent?.contextId ?? (urlParentSelected && urlParent ? ownOrInheritedContextId(urlParent) : null);
 
   // The chosen parent's own due date, or the nearest one above it: through the
   // tasks created here, up to the parent the page was opened with.
   function findDueDateToInherit(parentId: string | null | undefined): string | null {
     if (!parentId) return null;
-    if (parentId === urlParent?.id) return urlParent.dueDate;
+    if (parentId === urlParent?.id) {
+      // Due dates are stored as midnight UTC of the chosen day, so the ISO date part is that day.
+      return ownOrInheritedDueDate(urlParent)?.slice(0, 10) ?? null;
+    }
     const parent = createdTasks.find((t) => t.id === parentId);
     return parent?.dueDate ?? findDueDateToInherit(parent?.parentId);
   }
@@ -88,6 +95,13 @@ export function TaskCreationPage() {
           </InlineMessage>
         </div>
       )}
+      {urlParentSelected && urlParentNotFound && (
+        <div className={styles.notice}>
+          <InlineMessage status="error">
+            The task you were adding to no longer exists. This one will be saved on its own.
+          </InlineMessage>
+        </div>
+      )}
       <TaskCreationForm
         key={formKey}
         contexts={contexts}
@@ -97,9 +111,9 @@ export function TaskCreationPage() {
         onNewContextNameChange={clearNameTakenOnServer}
         contextNameTakenOnServer={nameTakenOnServer}
         addContextDisabled={!contextsLoaded || sendingContext}
-        submitDisabled={sendingTask}
+        submitDisabled={sendingTask || parentLoading}
         resolveContextId={resolveContextId}
-        defaultContextId={selectedParent?.contextId}
+        defaultContextId={parentContextId}
         inheritedDueDate={findDueDateToInherit(validParentId)}
       />
       {createdTasks.length > 0 && (

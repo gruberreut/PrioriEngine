@@ -8,11 +8,14 @@ const baseFields = {
   priorityUpdatedAt: "2026-06-01T00:00:00.000Z",
   dueDate: null,
   lastSuggestedAt: null,
+  contextId: null,
+  inheritedContextId: null,
+  inheritedDueDate: null,
 };
 
-const task1 = { id: "t1", title: "Repot the tomato seedlings", duration: 30, energyRequired: "medium" as const, contexts: ["Garden"], ...baseFields };
-const task2 = { id: "t2", title: "Write weekly review", duration: 20, energyRequired: "low" as const, contexts: ["Admin"], ...baseFields };
-const task3 = { id: "t3", title: "Fix flaky CI test", duration: 15, energyRequired: "high" as const, contexts: ["Dev"], ...baseFields };
+const task1 = { id: "t1", title: "Repot the tomato seedlings", duration: 30, energyRequired: "medium" as const, ...baseFields, contextId: "garden" };
+const task2 = { id: "t2", title: "Write weekly review", duration: 20, energyRequired: "low" as const, ...baseFields, contextId: "admin" };
+const task3 = { id: "t3", title: "Fix flaky CI test", duration: 15, energyRequired: "high" as const, ...baseFields, contextId: "dev" };
 
 const breakdown = {
   priorityScore: 0.80,
@@ -25,7 +28,14 @@ const breakdown = {
   reasons: ["High priority", "Due soon"],
 };
 
+const contexts = [
+  { id: "garden", name: "Garden", creationOrder: 0 },
+  { id: "admin", name: "Admin", creationOrder: 1 },
+  { id: "dev", name: "Dev", creationOrder: 2 },
+];
+
 const defaultArgs = {
+  contexts,
   result: {
     mode: "recommendations" as const,
     tasks: [
@@ -55,17 +65,17 @@ export const Default: StoryObj<typeof ResultsPanel> = {
 };
 
 export const ExplainOn: StoryObj<typeof ResultsPanel> = {
-  args: { result: { ...defaultArgs.result, explain: true } },
+  args: { ...defaultArgs, result: { ...defaultArgs.result, explain: true } },
 };
 
 export const InProgressBlock: StoryObj<typeof ResultsPanel> = {
-  args: { result: { mode: "in_progress_block", task: task1 } },
+  args: { ...defaultArgs, result: { mode: "in_progress_block", task: task1 } },
 };
 
 export const EmptyWithContext: StoryObj<typeof ResultsPanel> = {
-  args: { result: { mode: "recommendations", tasks: [], context: "Garden" } },
+  args: { ...defaultArgs, result: { mode: "recommendations", tasks: [], context: "Garden" } },
 };
 
 export const EmptyNoContext: StoryObj<typeof ResultsPanel> = {
-  args: { result: { mode: "recommendations", tasks: [] } },
+  args: { ...defaultArgs, result: { mode: "recommendations", tasks: [] } },
 };

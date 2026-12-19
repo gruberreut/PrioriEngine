@@ -110,7 +110,7 @@ All of these run in the browser on the draft tree and make no AI call: no allowa
 | AI off | The manual form only, unchanged from today |
 | First use (no consent yet) | The consent notice; agreeing shows the AI text box, declining shows the manual form |
 
-`?parentId=` / `?parentTitle=` / `?parentDueDate=` keep working in all states.
+`?parentId=` keeps working in all states.
 
 ### Draft presentation: `TaskCard`, final shape pending design
 
@@ -189,7 +189,7 @@ Fields the model omits are filled by the server's inheritance and default step, 
 | `components/Switch` | **Reuse** for the Settings "Use AI" toggle |
 | `services/taskCreationService.ts` | **Extend:** `createTaskBatch(...)` (`CreateTaskPayload`'s nullable inheritable fields come from § 55) |
 | `services/contextService.ts` | **Reuse** `getContextItems` to show context names on drafts |
-| `features/tasks/resolveTask.ts` | **Reuse** to show inherited values on drafts (resolving every inheritable field is § 55) |
+| `domain/tasks.ts` | **Reuse** to show inherited values on drafts: the API sends them in their own fields (§ 10.12; energy and location come with § 55) |
 | `types/task.ts` | **Extend:** add `prioritySource` (nullable `energyRequired` and `location` come from § 55) |
 
 ### API (`apps/api`)

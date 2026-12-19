@@ -15,16 +15,32 @@ const project: Task = {
   energyRequired: "medium",
   location: "home",
   status: "pending",
-  contexts: [],
   priority: 3,
   priorityUpdatedAt: "2026-12-01T00:00:00.000Z",
   dueDate: "2027-03-01T00:00:00.000Z",
   lastSuggestedAt: null,
+  contextId: "c-home",
+  inheritedContextId: null,
+  inheritedDueDate: null,
   parentId: null,
 };
-const subproject: Task = { ...project, id: "t-subproject", title: "Order cabinets", dueDate: null, parentId: project.id };
+const subproject: Task = {
+  ...project,
+  id: "t-subproject",
+  title: "Order cabinets",
+  parentId: project.id,
+  dueDate: null,
+  inheritedDueDate: project.dueDate,
+  contextId: null,
+  inheritedContextId: project.contextId,
+};
+const contexts = [
+  { id: "c-home", name: "Home", creationOrder: 0 },
+  { id: "c-work", name: "Work", creationOrder: 1 },
+];
 
 let postedTasks: Record<string, unknown>[];
+let parentResponse: () => Promise<Response>;
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -45,7 +61,9 @@ beforeEach(() => {
       postedTasks.push(task);
       return jsonResponse(201, task);
     }
-    return jsonResponse(200, path === "/api/tasks" ? [project, subproject] : []);
+    if (path === "/api/contexts") return jsonResponse(200, contexts);
+    if (path === "/api/tasks") return jsonResponse(200, [project, subproject]);
+    return parentResponse();
   });
 });
 
@@ -53,10 +71,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function openAddSubtaskFrom(taskId: string) {
+function renderPagesAt(path: string) {
   render(
     <DataStoreContainer>
-      <MemoryRouter initialEntries={[`/tasks/${taskId}`]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/tasks/new" element={<TaskCreationPage />} />
           <Route path="/tasks/:id" element={<TaskDetailPage />} />
@@ -64,24 +82,32 @@ async function openAddSubtaskFrom(taskId: string) {
       </MemoryRouter>
     </DataStoreContainer>,
   );
+}
+
+const saveButton = () => screen.getByRole("button", { name: "Save task" });
+
+async function openAddSubtaskFrom(parent: Task) {
+  parentResponse = async () => jsonResponse(200, parent);
+  renderPagesAt(`/tasks/${parent.id}`);
   await userEvent.click(await screen.findByRole("button", { name: /Add subtask/ }));
+  await screen.findByText(parent.title);
 }
 
 async function addUrgentTask(title: string) {
   await userEvent.type(screen.getByRole("textbox", { name: "Title" }), title);
   await userEvent.click(screen.getByRole("radio", { name: "Urgent" }));
   const shownDueDate = (screen.getByLabelText("Due date") as HTMLInputElement).value;
-  await userEvent.click(screen.getByRole("button", { name: "Save task" }));
+  await userEvent.click(saveButton());
   await waitFor(() => expect(postedTasks.at(-1)).toMatchObject({ title }));
   return { shownDueDate, posted: postedTasks.at(-1)! };
 }
 
-describe("TaskCreationPage: an urgent subtask's inherited due date", () => {
+describe("TaskCreationPage: adding a subtask", () => {
   it.each([
     ["its parent", project],
     ["a higher ancestor", subproject],
-  ])("comes from %s", async (_, parent) => {
-    await openAddSubtaskFrom(parent.id);
+  ])("inherits the due date of %s", async (_, parent) => {
+    await openAddSubtaskFrom(parent);
 
     const { shownDueDate, posted } = await addUrgentTask("Measure the walls");
 
@@ -89,8 +115,8 @@ describe("TaskCreationPage: an urgent subtask's inherited due date", () => {
     expect(posted).toMatchObject({ parentId: parent.id, priority: 1, dueDate: null });
   });
 
-  it("comes through a parent created in this session", async () => {
-    await openAddSubtaskFrom(project.id);
+  it("inherits a due date through a parent created in this session", async () => {
+    await openAddSubtaskFrom(project);
     await addUrgentTask("Measure the walls");
     await userEvent.click(await screen.findByRole("button", { name: /Measure the walls/ }));
 
@@ -98,5 +124,37 @@ describe("TaskCreationPage: an urgent subtask's inherited due date", () => {
 
     expect(shownDueDate).toBe("2027-03-01");
     expect(posted).toMatchObject({ parentId: postedTasks[0]!.id, dueDate: null });
+  });
+
+  it("starts from the parent's context, own or inherited", async () => {
+    await openAddSubtaskFrom(subproject);
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Context" }).textContent).toBe("Home"));
+  });
+
+  it("can't be saved until the parent loads, and keeps what the user chose meanwhile", async () => {
+    let resolveParent!: (response: Response) => void;
+    parentResponse = () => new Promise((resolve) => { resolveParent = resolve; });
+    renderPagesAt(`/tasks/new?parentId=${project.id}`);
+
+    await userEvent.click(screen.getByRole("button", { name: "Context" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Work" }));
+    expect(saveButton()).toHaveProperty("disabled", true);
+
+    resolveParent(jsonResponse(200, project));
+    await screen.findByText(project.title);
+
+    expect(screen.getByRole("button", { name: "Context" }).textContent).toBe("Work");
+    expect(saveButton()).toHaveProperty("disabled", false);
+  });
+
+  it("says when the parent no longer exists, and saves the task on its own", async () => {
+    parentResponse = async () => jsonResponse(404, { error: "Task not found", code: "task_not_found" });
+    renderPagesAt("/tasks/new?parentId=t-deleted");
+
+    expect(await screen.findByText(/no longer exists/)).toBeTruthy();
+    const { posted } = await addUrgentTask("Measure the walls");
+
+    expect(posted).toMatchObject({ parentId: null });
   });
 });

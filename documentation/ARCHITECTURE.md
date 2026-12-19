@@ -344,6 +344,13 @@ Decided 2026-12-07, while fixing bug § 10.8 (`tasks/done/10.8-bug-subtask-inher
 
 Deleting a project and keeping its subtasks doesn't change their deadlines (decided by the user, bug § 10.17): each direct subtask without its own due date gets the one it was inheriting, stored as its own, and deeper subtasks inherit it from there. Rejected: copying it only to priority-1 subtasks, which keeps them in the ranking but silently drops the others' deadlines; and moving subtasks up to the deleted task's parent, which still loses a date set on the deleted task itself.
 
+**The API resolves inherited values, in their own fields** (decided by the user, bug § 10.12). Every response that returns tasks, ranking included, has the task's own `dueDate` and `contextId`, the only ones ever saved, next to the nearest ancestor's `inheritedDueDate` and `inheritedContextId`, which are read-only and sent even when the task has its own. The value to show is `own ?? inherited` (`apps/web/src/domain/tasks.ts`). `toTaskResponses` (`apps/api/src/db/queries.ts`) builds them.
+- **Why the API:** most pages don't load every task, so the web may not have the ancestors to inherit from.
+- **Consequence:** a change to a task's due date, context or parent changes its descendants' inherited values, so whoever makes it refetches tasks and rankings.
+- **Context names** come from the contexts store, by id, so a renamed context needs no task refetch.
+- **The Add tasks page loads its parent by id** (`GET /api/tasks/:id`, `useTask`), so the link to it carries only `parentId`.
+- **Rejected:** one `dueDate` with an "is inherited" boolean, because every save would have to remember to clear an inherited date or it would become the task's own.
+
 Not yet enforced: a subtask's own due date being no later than its project's (§ 80). How a project's priority relates to its subtasks', including whether subtasks of a priority-1 project default to priority 1, is open in § 49.
 
 Rejected: requiring every priority-1 task to store its own due date. It would force each subtask of a deadline-bound project to repeat the project's date, and the copies would go stale when the project's date changes.

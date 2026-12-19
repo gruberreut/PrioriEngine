@@ -2,6 +2,7 @@ import { Icon } from "../../../components/Icon/Icon";
 import { CheckCircle } from "../../../assets/icons/CheckCircle";
 import { Moon } from "../../../assets/icons/Moon";
 import { Trash } from "../../../assets/icons/Trash";
+import type { ContextItem } from "../../../types/context";
 import type { Task } from "../../../types/task";
 import { TaskCard, type TaskAction } from "../../../entity/TaskCard/TaskCard";
 import { Card } from "../../../components/Card/Card";
@@ -15,13 +16,14 @@ const ACTIONS: TaskAction[] = [
 
 export interface InProgressBlockProps {
   task: Task;
+  contexts?: ContextItem[];
   onAction?: (actionId: string) => void;
 }
 
-export function InProgressBlock({ task, onAction }: InProgressBlockProps) {
+export function InProgressBlock({ task, contexts, onAction }: InProgressBlockProps) {
   return (
     <Card>
-      <TaskCard task={{ ...task, status: "in_progress" }} flavor="flat" actions={ACTIONS} onAction={onAction} />
+      <TaskCard task={{ ...task, status: "in_progress" }} contexts={contexts} flavor="flat" actions={ACTIONS} onAction={onAction} />
       <div className={styles.prompt}>
         Finish this task or mark it complete to get new suggestions.
       </div>

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { Task } from "../../../types/task";
 import { InProgressBlock } from "../InProgressBlock/InProgressBlock";
 import { getTasksByStatus, updateTask, snoozeTask, deleteTask } from "../../../services/taskService";
-import { resolveTask } from "../../tasks/resolveTask";
+import { useContexts } from "../../../data/contexts";
 import { InlineMessage } from "../../../components/InlineMessage/InlineMessage";
 import { ConfirmDialog } from "../../../components/ConfirmDialog/ConfirmDialog";
 import styles from "./InProgressPage.module.css";
@@ -24,6 +24,7 @@ interface InProgressPageProps {
 
 export function InProgressPage({ initialState }: InProgressPageProps) {
   const navigate = useNavigate();
+  const { contexts } = useContexts();
   const [state, setState] = useState<State>(initialState ?? { status: "loading" });
   const [pendingDelete, setPendingDelete] = useState(false);
 
@@ -35,8 +36,7 @@ export function InProgressPage({ initialState }: InProgressPageProps) {
           navigate("/", { replace: true });
           return;
         }
-        const cardTask: Task = { ...task, ...resolveTask(task, []) };
-        setState({ status: "loaded", task: cardTask });
+        setState({ status: "loaded", task });
       })
       .catch((err: unknown) =>
         setState({ status: "error", message: err instanceof Error ? err.message : "Unknown error" })
@@ -50,8 +50,7 @@ export function InProgressPage({ initialState }: InProgressPageProps) {
         navigate("/", { replace: true });
         return;
       }
-      const cardTask: Task = { ...task, ...resolveTask(task, []) };
-      setState({ status: "loaded", task: cardTask });
+      setState({ status: "loaded", task });
     } catch (err) {
       setState({ status: "error", message: err instanceof Error ? err.message : "Unknown error" });
     }
@@ -124,7 +123,7 @@ export function InProgressPage({ initialState }: InProgressPageProps) {
 
   return (
     <div className={styles.page}>
-      <InProgressBlock task={state.task} onAction={handleAction} />
+      <InProgressBlock task={state.task} contexts={contexts} onAction={handleAction} />
       <ConfirmDialog
         open={pendingDelete}
         title="This task has subtasks"

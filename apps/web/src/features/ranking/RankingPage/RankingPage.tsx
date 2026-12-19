@@ -255,6 +255,7 @@ export function RankingPage() {
               label={slide.label}
               state={slide.state}
               result={slide.result}
+              contexts={contexts}
               backgroundColor={slide.backgroundColor}
               onStartTask={handleStartTask}
               onInProgressAction={handleInProgressAction}
