@@ -6,4 +6,4 @@ Decided (user), following § 10.18. `tasks` has foreign keys for its user and co
 - [ ] Before it's applied, check each database for tasks whose parent doesn't exist, because they make the migration fail (none in the dev database on 2026-12-19)
 - [ ] Real-DB tests: the database refuses a task with an unknown parent; deleting a project with either `childAction`, and splitting a task, still work. Fix fixtures that insert a subtask before its parent
 - [ ] A parent deleted between the API's check and the insert returns the same 400 `invalid_parent`, not a generic error
-- [ ] Update the `tasks` table description in `documentation/ARCHITECTURE.md`, which says there's no foreign key
+- [ ] Update the `tasks` table description in `documentation/ARCHITECTURE.md`, which says the foreign key isn't added yet
