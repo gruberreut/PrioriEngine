@@ -22,10 +22,10 @@ function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
   };
 }
 
-const task = makeTask({ id: "task-1", title: "Deploy to staging", duration: 60, contextId: "projects" });
+const task = makeTask({ id: "task-1", title: "Deploy to staging", duration: 60, contextId: "context-id-projects" });
 
 const contexts = [
-  { id: "projects", name: "Projects", creationOrder: 0 },
+  { id: "context-id-projects", name: "Projects", creationOrder: 0 },
 ];
 
 const meta: Meta<typeof InProgressPage> = {

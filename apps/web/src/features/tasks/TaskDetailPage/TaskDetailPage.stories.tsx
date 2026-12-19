@@ -22,12 +22,12 @@ function makeTask(overrides: Partial<Task> & Pick<Task, "id" | "title">): Task {
   };
 }
 
-const task = makeTask({ id: "task-1", title: "Write release notes", duration: 30, contextId: "projects", dueDate: "2027-03-01T00:00:00.000Z", energyRequired: "medium" });
+const task = makeTask({ id: "task-1", title: "Write release notes", duration: 30, contextId: "context-id-projects", dueDate: "2027-03-01T00:00:00.000Z", energyRequired: "medium" });
 const other = makeTask({ id: "task-2", title: "Update changelog", duration: 20 });
 const inProgressTask = makeTask({ id: "task-3", title: "Deploy to staging", status: "in_progress", duration: 60 });
 
 const contexts = [
-  { id: "projects", name: "Projects", creationOrder: 0 },
+  { id: "context-id-projects", name: "Projects", creationOrder: 0 },
 ];
 
 const meta: Meta<typeof TaskDetailPage> = {
