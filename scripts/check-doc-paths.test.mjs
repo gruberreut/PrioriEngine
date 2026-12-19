@@ -64,3 +64,7 @@ test("only a real fence hides the lines after it", () => {
   assert.deepEqual(stalePathsIn("```npm ci``` installs everything\n`gone.ts`"), ["gone.ts"]);
   assert.deepEqual(stalePathsIn("````md\n```\n`inside.ts`\n```\n````\n`gone.ts`"), ["gone.ts"]);
 });
+
+test("accepts a task category's directory when it's empty, but not a missing file in it", () => {
+  assert.deepEqual(stalePathsIn("`tasks/bug/` `tasks/bugs/` `tasks/bug/gone.md`"), ["tasks/bugs/", "tasks/bug/gone.md"]);
+});

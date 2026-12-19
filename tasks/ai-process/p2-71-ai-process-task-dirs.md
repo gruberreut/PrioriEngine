@@ -7,6 +7,7 @@ The task system is a tool, not a product: as simple as possible while still lett
 - **Layout.** One directory per category: `tasks/bug/`, `tasks/ai-process/`, `tasks/tech/`, `tasks/feature/`, `tasks/done/`. One file per top-level section, and one per `10.N` bug. A directory with no files (e.g. no open bugs) counts as empty, not as an error.
 - **File name.** `p<1|2|3>-<N>-<category>-<slug>.md`, the category being the directory's name, kept so that a file in `done/` still says what kind of work it was. Priority (p1 high, p2 normal, p3 low or deferred) lives only here; within a level, the lower number comes first. Changing it is a `git mv`.
 - **Order.** "Do X after Y" is a line in X: `**Blocked by:** § N, § M`. It holds only section or bug numbers; explanations go on the next line.
+- **Recurring checks.** Each run is a p1 task with a line `**Not before:** YYYY-MM-DD`. The index hides it until that date, then prints it first, whatever its category. Its last item creates the task for the next run.
 - **Archiving.** A `git mv` into `tasks/done/`, file name unchanged, no `Type:` line. `TASKS-DONE.md` and the files already in `tasks/done/` stay as they are: they're almost never read, and nothing is added to `TASKS-DONE.md` any more.
 - **Index.** No `INDEX.md` in git. `scripts/tasks/task-index.mjs` prints it on demand, and the agent runs it as the first step of choosing work.
 - **References.** Plain `§ N`, so a move never breaks one. To find a section's file: `git ls-files tasks | grep -E '/(p[1-3]-)?<N>-'`. A number with no file of its own is in `TASKS-DONE.md`.
@@ -28,13 +29,14 @@ The task system is a tool, not a product: as simple as possible while still lett
 - [x] Reword items this section makes out of date (§ 70, § 73, § 86, § 88), and put the next runtime check's date in § 74's title
 
 **Step 4: rules and tooling**
-- [ ] `CLAUDE.md` § Task Tracking: run the index script first; shorten the numbering and archiving procedures to a pointer. Update `tasks/README.md`. Both say `TASKS-DONE.md` is a closed archive
-- [ ] `.claude/hooks/check-tasks.sh` and `remind-tasks.sh`: an unedited rename into `tasks/done/` doesn't count as a task change; ticking the last items and archiving does
-- [ ] `scripts/tasks/next-task-number.sh`: read the new layout, and both layouts on open PRs' branches
-- [ ] The `finish-pr` and `harness-review` skills, `.github/pull_request_template.md`, and the file list and allowed old names in `scripts/check-doc-paths.mjs`
-- [ ] Run the scripts' tests and the consistency check as a CI job, and add it to the "main: PR checks required" ruleset
+- [x] `CLAUDE.md` § Task Tracking: run the index script first; shorten the numbering and archiving procedures to a pointer. Update `tasks/README.md`. Both say `TASKS-DONE.md` is a closed archive
+- [x] `.claude/hooks/check-tasks.sh` and `remind-tasks.sh`: an unedited rename into `tasks/done/` doesn't count as a task change; ticking the last items and archiving does
+- [x] `scripts/tasks/next-task-number.sh`: read the new layout, and both layouts on open PRs' branches
+- [x] The `finish-pr` and `harness-review` skills, `.github/pull_request_template.md`, and the file list and allowed old names in `scripts/check-doc-paths.mjs`
+- [x] Run the scripts' tests and the consistency check as a CI job (`task-files`)
+- [ ] Add the job to the "main: PR checks required" ruleset
 
-- [ ] Decide where § 74's standing runtime check goes. It's never ticked, so once § 74 is unblocked the index always stops at technical work and never reaches features; and its date isn't shown while a bug or AI process section is open
+- [x] § 74's standing runtime check, which was never ticked, becomes a dated task, § 91. The index and the consistency check read the "Not before" line
 
 **Step 5: record the decision**
 - [ ] `documentation/PROCESS.md` § Task tracking: the decision, the entries it supersedes, and the rejected alternatives: keep the single files; a generated index over them; committed `INDEX.md` files kept in sync by CI; priority in a header line. Include the words read to choose work, before and after

@@ -1,5 +1,5 @@
-# Runs each package's checks, and the agent docs' path check, on every PR to
-# main, one job each, so each shows on the PR as its own named check. See tasks/done/69-ai-process-pr-checks-ci.md
+# Runs each package's checks, the agent docs' path check and the task files'
+# consistency check on every PR to main, one job each, so each shows on the PR as its own named check. See tasks/done/69-ai-process-pr-checks-ci.md
 # (§ 69) and documentation/PROCESS.md § CI.
 name: PR checks
 
@@ -79,3 +79,14 @@ jobs:
           node-version-file: .nvmrc
       - run: node --test scripts/check-doc-paths.test.mjs
       - run: node scripts/check-doc-paths.mjs
+
+  # Plain Node, no dependencies to install.
+  task-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: node --test scripts/tasks/*.test.mjs
+      - run: node scripts/tasks/check-tasks-consistency.mjs
