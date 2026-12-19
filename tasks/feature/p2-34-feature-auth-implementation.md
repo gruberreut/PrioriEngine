@@ -1,0 +1,11 @@
+## 34. Authentication (`auth-implementation`)
+
+**Depends on:** the deferred "User provisioning" design (§7, archived — `documentation/techDesign/user-provisioning/lld.md`), written ahead of auth specifically so the provisioning shape would already be settled once this starts.
+
+No auth approach (self-rolled sessions vs. a third-party provider, e.g. Auth0/Clerk/Supabase Auth) has been chosen yet. Per `CLAUDE.md`'s "smallest footprint" guidance, this is a real trade-off to raise explicitly rather than default into: a third-party provider is far less code but adds an external dependency and cost; self-rolled keeps the footprint small but is more to build and secure correctly.
+
+- [ ] Decide the auth approach (provider vs. self-rolled) — raise the trade-off with the user before starting
+- [ ] Implement sign-up / sign-in / session handling per the chosen approach
+- [ ] Wire `provisionDefaultContexts` (§7, implemented in § 54) into the new-user path so every real signup gets its default contexts, same as `seed.ts`'s dev-user path
+- [ ] Replace the loading gate's placeholder auth step (§19) with the real check
+- [ ] Update `ARCHITECTURE.md` recording the auth approach chosen and why
