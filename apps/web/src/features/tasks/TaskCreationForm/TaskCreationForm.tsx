@@ -38,22 +38,16 @@ export interface TaskCreationFormProps {
   inheritedContextId?: string | null;
   /** The due date (YYYY-MM-DD) a subtask gets from its ancestors when it has none of its own. */
   inheritedDueDate?: string | null;
-  /** The ancestors' due date couldn't be read, so an urgent task needs one the user picks, not a suggested one. */
-  isInheritedDueDateUnknown?: boolean;
+  /**
+   * The due date (YYYY-MM-DD) an urgent task starts with when it inherits none. null leaves it for the user to pick.
+   * A function, so that "tomorrow" is still right on a form left open past midnight.
+   */
+  getProposedDueDate: () => string | null;
 }
 
 const NEW_CONTEXT_VALUE = "__new__";
 
 const unchangedContextId = (id: string) => id;
-
-/** Tomorrow in the user's time zone, as a date input's value (YYYY-MM-DD). */
-function getTomorrow(): string {
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
-  const day = String(tomorrow.getDate()).padStart(2, "0");
-  return `${tomorrow.getFullYear()}-${month}-${day}`;
-}
 
 export function TaskCreationForm({
   contexts,
@@ -67,7 +61,7 @@ export function TaskCreationForm({
   resolveContextId = unchangedContextId,
   inheritedContextId = null,
   inheritedDueDate = null,
-  isInheritedDueDateUnknown = false,
+  getProposedDueDate,
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
@@ -83,7 +77,7 @@ export function TaskCreationForm({
   const [energy, setEnergy] = useState<EnergyLevel>("medium");
   const [location, setLocation] = useState<LocationRequirement>("anywhere");
 
-  const shownDueDate = pickedDueDate ?? inheritedDueDate ?? (isInheritedDueDateUnknown ? "" : getTomorrow());
+  const shownDueDate = pickedDueDate ?? inheritedDueDate ?? getProposedDueDate() ?? "";
   // An inherited date isn't saved on the subtask, so it keeps following the project's.
   const ownDueDate = inheritedDueDate ? pickedDueDate : shownDueDate;
 

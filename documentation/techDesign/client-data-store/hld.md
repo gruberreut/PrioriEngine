@@ -169,9 +169,10 @@ The architecture rule prefers no new dependency unless there's a reason. The rea
 | Rename context (§ 42) | `["contexts"]` (rename in place) | Nothing. Ranked tasks carry the context's id, and the page looks the name up in the contexts store (§ 30), so nothing else holds the name |
 | Archive context (§ 42) | `["contexts"]` (remove) | Nothing. § 42 only allows archiving a context with no pending or in-progress tasks, so no ranking result contains its tasks |
 | Create task | `["tasks"]` | `["tasks"]`, `["rank"]` |
-| Start / complete / snooze / delete / split task | `["tasks"]`; the visible rank entry, per § 30's rules | `["tasks"]`, `["rank"]` |
+| Delete task | `["tasks"]` (remove it; its subtasks are removed too, or kept with what they inherited as their own); the visible rank entry, per § 30's rules | `["rank"]`. The client knows the result, so tasks aren't fetched again (decided, user) |
+| Start / complete / snooze / split task | `["tasks"]`; the visible rank entry, per § 30's rules | `["tasks"]`, `["rank"]` |
 
-Rule of thumb for the LLD: every task mutation invalidates `["tasks"]` and `["rank"]`. A context mutation updates `["contexts"]` in place and invalidates nothing.
+Rule of thumb for the LLD: every task mutation invalidates `["tasks"]` and `["rank"]`, except delete, which updates `["tasks"]` in place and invalidates only `["rank"]`. A context mutation updates `["contexts"]` in place and invalidates nothing.
 
 **This relies on other data referring to contexts by id.** Today ranked tasks carry context *names* (`task.contexts`, which `TaskCard` shows), so a rename would leave old names in cached results. § 30's `/api/rank` item changes ranked tasks to carry context ids, and the page resolves names from the contexts store before passing them to `TaskCard` as props.
 

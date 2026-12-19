@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DataStoreContainer } from "../../../data/core/DataStoreContainer";
 import type { Task } from "../../../types/task";
@@ -35,17 +35,19 @@ const subtask: Task = {
   hasChildren: false,
 };
 
-let serverTasks: Task[];
+let tasksRequestCount: number;
+let deleteRequests: { path: string; body: unknown }[];
 
 beforeEach(() => {
-  serverTasks = [project, subtask];
+  tasksRequestCount = 0;
+  deleteRequests = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     if (init?.method === "DELETE") {
-      // Keeping subtasks stores the inherited due date on them; the inherited context is lost (§ 55).
-      serverTasks = [{ ...subtask, parentId: null, dueDate: project.dueDate, inheritedDueDate: null, inheritedContextId: null }];
+      deleteRequests.push({ path, body: JSON.parse(init.body as string) });
       return new Response(null, { status: 204 });
     }
-    const body = path === "/api/contexts" ? [{ id: "c-home", name: "Home", creationOrder: 0 }] : serverTasks;
+    if (path === "/api/tasks") tasksRequestCount++;
+    const body = path === "/api/contexts" ? [{ id: "c-home", name: "Home", creationOrder: 0 }] : [project, subtask];
     return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
   });
 });
@@ -64,7 +66,7 @@ describe("TasksPage", () => {
     expect(screen.getByText(/^1 Mar/)).toBeTruthy();
   });
 
-  it("shows what the server stored on kept subtasks after their project is deleted", async () => {
+  it("keeps showing what kept subtasks inherited after their project is deleted, without reloading the tasks", async () => {
     render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
     await screen.findByText(project.title);
 
@@ -72,81 +74,10 @@ describe("TasksPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Keep subtasks" }));
 
     expect(await screen.findByText("Measure the walls")).toBeTruthy();
-    await vi.waitFor(() => expect(screen.queryByText("Home")).toBeNull());
+    expect(screen.queryByText(project.title)).toBeNull();
+    expect(screen.getByText("Home")).toBeTruthy();
     expect(screen.getByText(/^1 Mar/)).toBeTruthy();
-  });
-
-  describe("the refresh after keeping subtasks", () => {
-    const leaf: Task = { ...project, id: "t-leaf", title: "Water the plants", hasChildren: false };
-
-    async function deleteProjectKeepingSubtasks(title: string) {
-      const row = screen.getByRole("button", { name: new RegExp(title) });
-      await userEvent.click(within(row).getByRole("button", { name: "Delete" }));
-      await userEvent.click(screen.getByRole("button", { name: "Keep subtasks" }));
-    }
-
-    it("doesn't bring back a task whose own delete is still being sent", async () => {
-      let tasksRequests = 0;
-      vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
-        if (init?.method === "DELETE") {
-          return path.endsWith(leaf.id) ? new Promise<Response>(() => {}) : new Response(null, { status: 204 });
-        }
-        if (path === "/api/tasks") tasksRequests++;
-        const tasks = tasksRequests > 1 ? [{ ...subtask, parentId: null }, leaf] : [project, subtask, leaf];
-        return new Response(JSON.stringify(path === "/api/tasks" ? tasks : []), { status: 200 });
-      });
-      render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
-      await screen.findByText(leaf.title);
-
-      await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[1]!);
-      await deleteProjectKeepingSubtasks(project.title);
-
-      await vi.waitFor(() => expect(tasksRequests).toBe(2));
-      await screen.findByText(subtask.title);
-      expect(screen.queryByText(leaf.title)).toBeNull();
-    });
-
-    it("keeps showing subtasks of another project whose delete is still being sent", async () => {
-      const otherProject: Task = { ...project, id: "t-other", title: "Plan the holiday" };
-      const otherSubtask: Task = { ...subtask, id: "t-other-subtask", title: "Book flights", parentId: otherProject.id };
-      let tasksRequests = 0;
-      vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
-        if (init?.method === "DELETE") {
-          return path.endsWith(otherProject.id) ? new Promise<Response>(() => {}) : new Response(null, { status: 204 });
-        }
-        if (path === "/api/tasks") tasksRequests++;
-        const tasks = tasksRequests > 1
-          ? [{ ...subtask, parentId: null }, otherProject, otherSubtask]
-          : [otherProject, otherSubtask, project, subtask];
-        return new Response(JSON.stringify(path === "/api/tasks" ? tasks : []), { status: 200 });
-      });
-      render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
-      await screen.findByText(otherProject.title);
-
-      await deleteProjectKeepingSubtasks(otherProject.title);
-      await deleteProjectKeepingSubtasks(project.title);
-
-      await vi.waitFor(() => expect(tasksRequests).toBe(2));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      expect(screen.getByText(otherSubtask.title)).toBeTruthy();
-      expect(screen.getByText(subtask.title)).toBeTruthy();
-    });
-
-    it("keeps the list on screen when it fails", async () => {
-      let tasksRequests = 0;
-      vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
-        if (init?.method === "DELETE") return new Response(null, { status: 204 });
-        if (path === "/api/tasks" && ++tasksRequests > 1) throw new TypeError("Failed to fetch");
-        return new Response(JSON.stringify(path === "/api/tasks" ? [project, subtask] : []), { status: 200 });
-      });
-      render(<DataStoreContainer><TasksPage /></DataStoreContainer>);
-      await screen.findByText(project.title);
-
-      await deleteProjectKeepingSubtasks(project.title);
-
-      await vi.waitFor(() => expect(tasksRequests).toBe(2));
-      expect(await screen.findByText(subtask.title)).toBeTruthy();
-      expect(screen.queryByText(/Could not load tasks/)).toBeNull();
-    });
+    expect(deleteRequests).toEqual([{ path: `/api/tasks/${project.id}`, body: { childAction: "reparent" } }]);
+    expect(tasksRequestCount).toBe(1);
   });
 });
