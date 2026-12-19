@@ -1,11 +1,11 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
 import { tasks as tasksTable } from "../db/schema.js";
 import { json, readBody, setCorsHeaders } from "../lib/http.js";
-import { groupTasksByParent, queryTasks } from "../db/queries.js";
+import { findInheritedDueDate, groupTasksByParent, queryTasks } from "../db/queries.js";
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -169,6 +169,13 @@ export function createTasksHandler(db: Db, devUserId: string) {
               const idsToDelete = collectDescendantIds(taskId, grouped);
               await tx.delete(tasksTable).where(inArray(tasksTable.id, idsToDelete));
               return true;
+            }
+            const dueDateToKeep = target.dueDate ?? findInheritedDueDate(target, rows);
+            if (dueDateToKeep) {
+              await tx
+                .update(tasksTable)
+                .set({ dueDate: dueDateToKeep })
+                .where(and(eq(tasksTable.parentId, taskId), isNull(tasksTable.dueDate)));
             }
             await tx
               .update(tasksTable)

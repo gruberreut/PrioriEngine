@@ -342,6 +342,8 @@ Decided 2026-12-07, while fixing bug § 10.8 (`tasks/done/10.8-bug-subtask-inher
 
 `POST /api/tasks` enforces the rule when a task is created: priority 1 with no due date of its own or an ancestor's is a 400 with code `due_date_required` (bug § 10.13). For priority 1 the task form starts from the inherited date, or tomorrow if there is none. An inherited date left unchanged isn't saved on the subtask, so it keeps following the project's.
 
+Deleting a project and keeping its subtasks doesn't change their deadlines (decided by the user, bug § 10.17): each direct subtask without its own due date gets the one it was inheriting, stored as its own, and deeper subtasks inherit it from there. Rejected: copying it only to priority-1 subtasks, which keeps them in the ranking but silently drops the others' deadlines; and moving subtasks up to the deleted task's parent, which still loses a date set on the deleted task itself.
+
 Not yet enforced: a subtask's own due date being no later than its project's (§ 80). How a project's priority relates to its subtasks', including whether subtasks of a priority-1 project default to priority 1, is open in § 49.
 
 Rejected: requiring every priority-1 task to store its own due date. It would force each subtask of a deadline-bound project to repeat the project's date, and the copies would go stale when the project's date changes.

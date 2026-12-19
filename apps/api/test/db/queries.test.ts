@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { groupTasksByParent, queryTasks } from "../../src/db/queries.js";
+import { findInheritedDueDate, groupTasksByParent, queryTasks } from "../../src/db/queries.js";
 import { clearAll, db, seedTask, seedUser } from "../helpers/db.js";
 
 beforeEach(async () => {
@@ -70,5 +70,26 @@ describe("groupTasksByParent", () => {
 
   it("returns an empty map for an empty input", () => {
     expect(groupTasksByParent([]).size).toBe(0);
+  });
+});
+
+describe("findInheritedDueDate", () => {
+  const dueDate = new Date("2027-03-01");
+
+  it("skips ancestors without a due date", () => {
+    const project = { id: "project", parentId: null, dueDate };
+    const subproject = { id: "subproject", parentId: "project", dueDate: null };
+    expect(findInheritedDueDate({ parentId: "subproject" }, [project, subproject])).toEqual(dueDate);
+  });
+
+  it("returns null for a task with no parent, or a parent that isn't in the list", () => {
+    expect(findInheritedDueDate({ parentId: null }, [])).toBeNull();
+    expect(findInheritedDueDate({ parentId: "missing" }, [])).toBeNull();
+  });
+
+  it("returns null for a parent cycle with no due date", () => {
+    const first = { id: "first", parentId: "second", dueDate: null };
+    const second = { id: "second", parentId: "first", dueDate: null };
+    expect(findInheritedDueDate({ parentId: "first" }, [first, second])).toBeNull();
   });
 });

@@ -486,6 +486,76 @@ describe("DELETE /api/tasks/:id", () => {
     expect(grandchildRow!.parentId).toBe(child.id);
   });
 
+  describe("keeping subtasks that inherited a due date", () => {
+    const projectDueDate = new Date("2027-03-01");
+
+    async function deleteKeepingSubtasks(userId: string, taskId: string) {
+      const handler = createTasksHandler(db, userId);
+      const res = await handle(handler, "DELETE", `/api/tasks/${taskId}`, JSON.stringify({ childAction: "reparent" }));
+      expect(res.statusCode).toBe(204);
+    }
+
+    async function storedDueDate(taskId: string) {
+      const [row] = await db.select().from(tasksTable).where(eq(tasksTable.id, taskId));
+      return row!.dueDate;
+    }
+
+    it("gives them the deleted task's due date as their own", async () => {
+      const user = await seedUser();
+      const project = await seedTask(user.id, { dueDate: projectDueDate });
+      const child = await seedTask(user.id, { parentId: project.id, priority: 1 });
+
+      await deleteKeepingSubtasks(user.id, project.id);
+
+      expect(await storedDueDate(child.id)).toEqual(projectDueDate);
+    });
+
+    it("gives them a due date the deleted task itself inherited", async () => {
+      const user = await seedUser();
+      const project = await seedTask(user.id, { dueDate: projectDueDate });
+      const subproject = await seedTask(user.id, { parentId: project.id });
+      const section = await seedTask(user.id, { parentId: subproject.id });
+      const child = await seedTask(user.id, { parentId: section.id });
+
+      await deleteKeepingSubtasks(user.id, section.id);
+
+      expect(await storedDueDate(child.id)).toEqual(projectDueDate);
+    });
+
+    it("leaves a subtask's own due date alone", async () => {
+      const user = await seedUser();
+      const ownDueDate = new Date("2027-02-01");
+      const project = await seedTask(user.id, { dueDate: projectDueDate });
+      const child = await seedTask(user.id, { parentId: project.id, dueDate: ownDueDate });
+
+      await deleteKeepingSubtasks(user.id, project.id);
+
+      expect(await storedDueDate(child.id)).toEqual(ownDueDate);
+    });
+
+    it("leaves deeper subtasks to inherit it from the kept ones", async () => {
+      const user = await seedUser();
+      const project = await seedTask(user.id, { dueDate: projectDueDate });
+      const child = await seedTask(user.id, { parentId: project.id });
+      const grandchild = await seedTask(user.id, { parentId: child.id, priority: 1 });
+
+      await deleteKeepingSubtasks(user.id, project.id);
+
+      expect(await storedDueDate(child.id)).toEqual(projectDueDate);
+      expect(await storedDueDate(grandchild.id)).toBeNull();
+    });
+
+    it("sets no due date when there was none to inherit", async () => {
+      const user = await seedUser();
+      const project = await seedTask(user.id);
+      const child = await seedTask(user.id, { parentId: project.id });
+
+      await deleteKeepingSubtasks(user.id, project.id);
+
+      expect(await storedDueDate(child.id)).toBeNull();
+    });
+  });
+
   it("defaults to reparent when the task has children and no childAction is supplied", async () => {
     const user = await seedUser();
     const parent = await seedTask(user.id, { title: "Parent" });
