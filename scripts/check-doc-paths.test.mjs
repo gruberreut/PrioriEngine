@@ -46,6 +46,21 @@ test("ignores placeholders, globs, git refs, routes, packages and fenced blocks"
   assert.deepEqual(stalePathsIn("```\n`gone.ts`\n```"), []);
 });
 
-test("ignores names that are missing on purpose", () => {
-  assert.deepEqual(stalePathsIn("`MEMORY.md`"), []);
+test("ignores a name that is missing on purpose only in the doc it's listed for", () => {
+  assert.deepEqual(stalePathsIn("`TASKS.md`", "documentation/PROCESS.md"), []);
+  assert.deepEqual(stalePathsIn("`TASKS.md`", "CLAUDE.md"), ["TASKS.md"]);
+});
+
+test("reports a path without an extension after its top-level folder is gone", () => {
+  assert.deepEqual(stalePathsIn("`packages/engine`"), ["packages/engine"]);
+});
+
+test("strips line ranges, columns and anchors before checking", () => {
+  assert.deepEqual(stalePathsIn("`scripts/next-task-number.sh:12-20` `tasks.ts:12:3` `CLAUDE.md#commands`"), []);
+  assert.deepEqual(stalePathsIn("`gone.ts:12-20` `gone.ts:12:3` `GONE.md#commands`"), ["gone.ts", "gone.ts", "GONE.md"]);
+});
+
+test("only a real fence hides the lines after it", () => {
+  assert.deepEqual(stalePathsIn("```npm ci``` installs everything\n`gone.ts`"), ["gone.ts"]);
+  assert.deepEqual(stalePathsIn("````md\n```\n`inside.ts`\n```\n````\n`gone.ts`"), ["gone.ts"]);
 });
