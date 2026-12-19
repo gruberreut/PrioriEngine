@@ -174,3 +174,5 @@ Claude Code loads these automatically when working in the folder:
 - `apps/web/CLAUDE.md` — frontend layout, Storybook rules, design tokens
 - `apps/api/CLAUDE.md` — API server structure, DB access pattern, API testing strategy, API documentation
 - `packages/engine/CLAUDE.md` — engine pipeline, key types, engine testing
+
+Throwaway: `apps/api/src/routes/does-not-exist.ts`
