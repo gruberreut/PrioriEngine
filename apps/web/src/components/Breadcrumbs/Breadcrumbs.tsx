@@ -1,16 +1,24 @@
 import styles from "./Breadcrumbs.module.css";
 
-export interface BreadcrumbsProps {
-  ancestors: { id: string; title: string }[];
+export interface Breadcrumb {
+  id: string;
+  title: string;
+  /** Sets it apart from the others, such as a task's context from its projects. */
+  emphasized?: boolean;
 }
 
-export function Breadcrumbs({ ancestors }: BreadcrumbsProps) {
+export interface BreadcrumbsProps {
+  /** Outermost first. */
+  breadcrumbs: Breadcrumb[];
+}
+
+export function Breadcrumbs({ breadcrumbs }: BreadcrumbsProps) {
   return (
     <div className={styles.breadcrumbs}>
-      {ancestors.map((ancestor, index) => (
-        <span key={ancestor.id}>
+      {breadcrumbs.map(({ id, title, emphasized }, index) => (
+        <span key={id} className={styles.crumb}>
           {index > 0 && <span className={styles.separator}>›</span>}
-          <span className={styles.crumb}>{ancestor.title}</span>
+          <span className={emphasized ? styles.emphasized : undefined}>{title}</span>
         </span>
       ))}
     </div>

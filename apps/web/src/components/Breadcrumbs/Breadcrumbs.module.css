@@ -5,7 +5,7 @@
   gap: var(--space-1);
   width: 100%;
   font-size: var(--font-size-card-meta);
-  color: var(--color-text-muted);
+  color: inherit;
 }
 
 .separator {
@@ -14,8 +14,10 @@
 }
 
 .crumb {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.emphasized {
+  font-weight: 600;
 }

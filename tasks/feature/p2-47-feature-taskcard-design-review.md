@@ -5,6 +5,6 @@
 - Energy is shown as plain text ("medium energy") in the meta line, unlike every other energy display in the app, which uses `EnergyIcon`.
 
 - [ ] Decide: migrate `TaskCard` onto the `Card` primitive, or keep it separate and give it its own Layer-3 token group
-- [ ] Resolve the context-badge-on-context-slide redundancy
+- [ ] Resolve the context-badge-on-context-slide redundancy. The context is the first breadcrumb (§ 94)
 - [ ] Replace the "medium energy" text with `EnergyIcon`
 - [ ] Review in Storybook — approved
