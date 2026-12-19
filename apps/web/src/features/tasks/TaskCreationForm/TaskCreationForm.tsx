@@ -38,6 +38,8 @@ export interface TaskCreationFormProps {
   inheritedContextId?: string | null;
   /** The due date (YYYY-MM-DD) a subtask gets from its ancestors when it has none of its own. */
   inheritedDueDate?: string | null;
+  /** The ancestors' due date couldn't be read, so an urgent task needs one the user picks, not a suggested one. */
+  isInheritedDueDateUnknown?: boolean;
 }
 
 const NEW_CONTEXT_VALUE = "__new__";
@@ -65,6 +67,7 @@ export function TaskCreationForm({
   resolveContextId = unchangedContextId,
   inheritedContextId = null,
   inheritedDueDate = null,
+  isInheritedDueDateUnknown = false,
 }: TaskCreationFormProps) {
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
@@ -80,7 +83,7 @@ export function TaskCreationForm({
   const [energy, setEnergy] = useState<EnergyLevel>("medium");
   const [location, setLocation] = useState<LocationRequirement>("anywhere");
 
-  const shownDueDate = pickedDueDate ?? inheritedDueDate ?? getTomorrow();
+  const shownDueDate = pickedDueDate ?? inheritedDueDate ?? (isInheritedDueDateUnknown ? "" : getTomorrow());
   // An inherited date isn't saved on the subtask, so it keeps following the project's.
   const ownDueDate = inheritedDueDate ? pickedDueDate : shownDueDate;
 
