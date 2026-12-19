@@ -646,7 +646,7 @@ describe("DELETE /api/tasks/:id", () => {
     expect(grandchildRow!.parentId).toBe(child.id);
   });
 
-  describe("keeping subtasks that inherited a due date", () => {
+  describe("keeping subtasks that inherited values", () => {
     const projectDueDate = new Date("2027-03-01");
 
     async function deleteKeepingSubtasks(userId: string, taskId: string) {
@@ -655,9 +655,13 @@ describe("DELETE /api/tasks/:id", () => {
       expect(res.statusCode).toBe(204);
     }
 
-    async function storedDueDate(taskId: string) {
+    async function storedTask(taskId: string) {
       const [row] = await db.select().from(tasksTable).where(eq(tasksTable.id, taskId));
-      return row!.dueDate;
+      return row!;
+    }
+
+    async function storedDueDate(taskId: string) {
+      return (await storedTask(taskId)).dueDate;
     }
 
     it("gives them the deleted task's due date as their own", async () => {
@@ -713,6 +717,43 @@ describe("DELETE /api/tasks/:id", () => {
       await deleteKeepingSubtasks(user.id, project.id);
 
       expect(await storedDueDate(child.id)).toBeNull();
+    });
+
+    it("gives them the deleted task's context as their own", async () => {
+      const user = await seedUser();
+      const garden = await seedContext(user.id, "Garden");
+      const project = await seedTask(user.id, { contextId: garden.id });
+      const child = await seedTask(user.id, { parentId: project.id });
+
+      await deleteKeepingSubtasks(user.id, project.id);
+
+      expect(await storedTask(child.id)).toMatchObject({ parentId: null, contextId: garden.id });
+    });
+
+    it("finds each inherited value at its own level", async () => {
+      const user = await seedUser();
+      const garden = await seedContext(user.id, "Garden");
+      const project = await seedTask(user.id, { contextId: garden.id });
+      const section = await seedTask(user.id, { parentId: project.id, dueDate: projectDueDate });
+      const child = await seedTask(user.id, { parentId: section.id });
+
+      await deleteKeepingSubtasks(user.id, section.id);
+
+      expect(await storedTask(child.id)).toMatchObject({ contextId: garden.id, dueDate: projectDueDate });
+    });
+
+    it("leaves a subtask's own context alone, while it still gets the due date", async () => {
+      const user = await seedUser();
+      const garden = await seedContext(user.id, "Garden");
+      const kitchen = await seedContext(user.id, "Kitchen");
+      const project = await seedTask(user.id, { contextId: garden.id, dueDate: projectDueDate });
+      const child = await seedTask(user.id, { parentId: project.id, contextId: kitchen.id });
+      const sibling = await seedTask(user.id, { parentId: project.id });
+
+      await deleteKeepingSubtasks(user.id, project.id);
+
+      expect(await storedTask(child.id)).toMatchObject({ contextId: kitchen.id, dueDate: projectDueDate });
+      expect(await storedTask(sibling.id)).toMatchObject({ contextId: garden.id, dueDate: projectDueDate });
     });
   });
 

@@ -272,8 +272,8 @@ paths:
         removed. A task with direct children requires deciding what happens
         to them via `childAction` in the request body: `"reparent"` sets
         each direct child's `parentId` to `null`, then deletes the task (a
-        child with no due date of its own keeps the one it inherited, now
-        stored on it);
+        child with no due date or context of its own keeps the one it
+        inherited, now stored on it);
         `"delete"` recursively removes the task and all its descendants in
         one transaction. If the task has children and no `childAction` is
         supplied, it defaults to `"reparent"`. The request body is optional

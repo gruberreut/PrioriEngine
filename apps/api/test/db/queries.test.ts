@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { findInheritedDueDate, groupTasksByParent, queryTasks } from "../../src/db/queries.js";
+import { groupTasksByParent, queryTasks, toTaskResponses } from "../../src/db/queries.js";
 import { clearAll, db, seedTask, seedUser } from "../helpers/db.js";
 
 beforeEach(async () => {
@@ -73,23 +74,30 @@ describe("groupTasksByParent", () => {
   });
 });
 
-describe("findInheritedDueDate", () => {
+describe("toTaskResponses", () => {
   const dueDate = new Date("2027-03-01");
 
-  it("skips ancestors without a due date", () => {
-    const project = { id: "project", parentId: null, dueDate };
-    const subproject = { id: "subproject", parentId: "project", dueDate: null };
-    expect(findInheritedDueDate({ parentId: "subproject" }, [project, subproject])).toEqual(dueDate);
+  it("skips ancestors without a value", async () => {
+    const user = await seedUser();
+    const project = await seedTask(user.id, { dueDate });
+    const subproject = await seedTask(user.id, { parentId: project.id });
+    const child = await seedTask(user.id, { parentId: subproject.id });
+    expect(toTaskResponses([child], [project, subproject, child])[0]!.inheritedDueDate).toEqual(dueDate);
   });
 
-  it("returns null for a task with no parent, or a parent that isn't in the list", () => {
-    expect(findInheritedDueDate({ parentId: null }, [])).toBeNull();
-    expect(findInheritedDueDate({ parentId: "missing" }, [])).toBeNull();
+  it("inherits nothing with no parent, or a parent that isn't in the list", async () => {
+    const user = await seedUser();
+    const project = await seedTask(user.id, { dueDate });
+    const orphan = await seedTask(user.id, { parentId: randomUUID() });
+    const responses = toTaskResponses([project, orphan], [project, orphan]);
+    expect(responses.map((response) => response.inheritedDueDate)).toEqual([null, null]);
   });
 
-  it("returns null for a parent cycle with no due date", () => {
-    const first = { id: "first", parentId: "second", dueDate: null };
-    const second = { id: "second", parentId: "first", dueDate: null };
-    expect(findInheritedDueDate({ parentId: "first" }, [first, second])).toBeNull();
+  it("inherits nothing from a parent cycle with no value", async () => {
+    const user = await seedUser();
+    const firstId = randomUUID();
+    const second = await seedTask(user.id, { parentId: firstId });
+    const first = await seedTask(user.id, { id: firstId, parentId: second.id });
+    expect(toTaskResponses([first], [first, second])[0]!.inheritedDueDate).toBeNull();
   });
 });
