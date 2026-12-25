@@ -1,6 +1,6 @@
 # Execution Approval Policy
 
-- Do not execute implementation steps or make code changes unless the user explicitly approves execution.
+- Do not execute implementation steps or make code changes unless the user explicitly approves execution, except a cheap automatic check added under the `learn-from-feedback` skill.
 - Default behavior is planning/discussion only until approval is given.
 - If approval is ambiguous, ask for a clear "approve execution" confirmation.
 - This policy applies globally across the project unless the user later defines exceptions.

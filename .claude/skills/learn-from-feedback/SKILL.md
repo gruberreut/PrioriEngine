@@ -1,0 +1,51 @@
+---
+name: learn-from-feedback
+description: Turn the user's review feedback on a commit, diff or PR into a lasting principle and a guard against a repeat — an automatic check where cheap, otherwise a proposed guide. Use whenever the user's feedback asks for a change.
+---
+
+# Learn from feedback
+
+Fixing what the user pointed out isn't enough: the same mistake should not reach them again. After each piece of review feedback that asks for a change, fix it, then run these four steps. The decision and its reasons are in `documentation/PROCESS.md` § Documentation.
+
+## 1. State the principle
+
+One general sentence, not about this diff: "A boolean names the condition it checks", not "rename `ready` to `isLoaded`".
+
+## 2. Check whether something already covers it
+
+Don't read large docs whole. Use what is already in context (the root and area `CLAUDE.md` files), then grep with 2–3 phrasings of the principle over:
+
+- the checks: `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, `scripts/`, `.claude/hooks/`, `.github/workflows/`, and tests that check rules (`grep -rl "Rules" --include='*.test.*'`);
+- the guides: `guidelines/`, `.claude/skills/`, `documentation/PROCESS.md`, `documentation/ARCHITECTURE.md`.
+
+Read only the matching sections. The result is one of:
+
+- **a rule I broke** (give its file and line);
+- **a check that should have caught it** and didn't;
+- **a new gap**: nothing matches;
+- **a one-off** that needs nothing, because it can't recur in a way a rule would describe.
+
+A duplicate missed here is caught later by `/harness-review` check 4.
+
+## 3. Pick the cheapest fix
+
+In this order:
+
+1. **An automatic check**: a lint rule, test, CI script, hook or `/finish-pr` audit step. For a check that missed it, fix that check.
+2. **A guide loaded only when needed**: `guidelines/`, a skill, `documentation/PROCESS.md`.
+3. **The always-loaded files** (`CLAUDE.md`, `AGENTS.md`), only as a last resort, with an estimate of the words added. The user's project memory holds only how the user likes to work with the agent, never project rules.
+
+A check catches a mistake only after it's made. When the principle shapes a design choice (which layer owns some logic, how a component is split), where a rejection after the fact wastes the work, also propose a one-line guide (`/harness-review` § Balance).
+
+## 4. Land it, with the right approval
+
+- **Cheap automatic check**: add it to the current PR without asking, and tell the user in the same turn: the file, what it catches, and that it fails on the code before the fix and passes after. Cheap means deterministic, no new dependency, a few seconds at most, and no false alarms on the current code.
+- **Costly check** (a new dependency, a slow step, a new CI job or ruleset change, or a heuristic that may raise false alarms): propose it and wait. The user decides whether it's worth it.
+- **Any guide**: propose the text, where it goes and its word cost, and wait.
+- A fix that doesn't belong in this PR becomes an item in a task file instead, in the same PR.
+
+Committing still follows `CLAUDE.md` § Branch Workflow.
+
+## Record the outcome
+
+In the PR's "How AI was used" section, end the line for the correction (or for a slip you caught) with what it led to: `→ check: <file>`, `→ guide: <file>`, `→ task § N` or `→ one-off`. `/harness-review` check 3 uses these tags to skip what was already fixed and to spot a fix that didn't work.
