@@ -171,8 +171,10 @@ paths:
         '400':
           description: >
             Invalid body; title missing, empty, or whitespace-only; a `parentId`
-            that isn't another of the user's tasks (code `invalid_parent`); no
-            context of its own or an ancestor's (code `context_required`); or
+            that isn't another of the user's tasks (code `invalid_parent`); a
+            `contextId` that isn't one of the user's contexts (code
+            `invalid_context`); no context of its own or an ancestor's (code
+            `context_required`); or
             priority 1 with no due date of its own or an ancestor's (code
             `due_date_required`)
           content:
@@ -189,6 +191,11 @@ paths:
                   value:
                     error: Parent task not found
                     code: invalid_parent
+                invalidContext:
+                  summary: Context unknown, another user's, or not a UUID
+                  value:
+                    error: Context not found
+                    code: invalid_context
                 contextRequired:
                   summary: No own or inherited context
                   value:
@@ -696,7 +703,7 @@ components:
           format: uuid
           nullable: true
           default: null
-          description: Required, unless an ancestor has one.
+          description: One of the user's contexts. Required, unless an ancestor has one.
         title:
           type: string
         priority:
