@@ -1,6 +1,7 @@
 ## 30. Tasks and ranking results in the client store (`ranking-optimistic-updates`)
 
 **Blocked by:** § 67
+§ 67 adds tests to `RankingPage` before this section rewrites much of it.
 
 The rest of the task data, and ranking results, move into the client data store (§ 56): `data/tasks.ts` and `data/ranking.ts`, as planned in `documentation/techDesign/client-data-store/hld.md` § Later moves. Task create is already there.
 

@@ -1,6 +1,7 @@
 ## 74. Dependency updates (`dependency-updates`)
 
 **Blocked by:** § 76
+§ 76 comes first because what it finds is filed as bugs, and bugs come before technical work.
 
 Dependencies fall behind until an upgrade is a large, risky jump across several major versions. This section sets a policy that keeps every gap small, and automates what can be automated. Depends on § 69: update PRs are only safe to merge when CI checks them.
 

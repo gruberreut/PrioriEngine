@@ -1,6 +1,7 @@
 ## 70. Check that referenced paths exist (`doc-path-check`)
 
 **Blocked by:** § 72
+§ 72 moves rules between the agent docs; the last item keeps the script's file list in step with those moves.
 
 Stale agent context has already needed a fix once (commit 2811b98, "Split CLAUDE.md into root + per-area files and fix stale agent context", 2026-10-19). A script checks that every backticked file path in the agent docs resolves, so a renamed or moved file can't leave a dangling reference. It comes before § 71 and § 72 so it catches the broken references those two moves would otherwise leave.
 

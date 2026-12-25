@@ -1,7 +1,6 @@
 ## 39. Alpha access control (`alpha-access-control`)
 
 **Blocked by:** § 34
-
 This decides how auth is gated for the alpha, not whether auth exists.
 
 Once auth exists, decide whether the Alpha is open signup or invite-only. An unlisted-but-public signup page is easy to build but means anyone who finds the URL can create an account and see the same unfinished app; friends-and-family testing usually wants a tighter gate.

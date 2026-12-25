@@ -2,7 +2,8 @@
 
 `apps/api/CLAUDE.md` § API Documentation tells the agent to update `apps/api/openapi.yaml` in the same commit as any endpoint change. That's a guide, and nothing enforces it. This section adds a sensor, so a mismatch fails deterministically instead of depending on the agent remembering. It takes over § 16's "Spec/route sync check" item. Publishing the docs is § 92.
 
-**Blocked by:** § 76, § 30, § 38
+**Blocked by:** § 30
+Option b below is weighed against § 30's hand-written request validation, which comes first.
 
 - [ ] Decide the approach and record it in `documentation/ARCHITECTURE.md` § API Layer › Documentation (which today says the spec is kept in sync by hand), with the rejected alternatives:
   - **a. A sync test.** Compare the routes the server handles (method + path) with the paths and methods in `openapi.yaml`, and fail on any mismatch in either direction. The docs handler's own routes (`GET /docs`, `GET /openapi.yaml`) and the `OPTIONS` preflight in `server.ts` are excluded by name, since they aren't API endpoints. Today's router has no route list: `server.ts` tries each handler in `routes/*.ts`, and each matches paths itself. So this needs a declared route table that both dispatch and the test read, which changes how every handler is registered

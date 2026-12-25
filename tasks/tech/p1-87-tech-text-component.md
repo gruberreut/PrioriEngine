@@ -1,6 +1,7 @@
 ## 87. A `Text` component for all text styling (`text-component`)
 
 **Blocked by:** § 76
+§ 76 comes first because what it finds is filed as bugs, and bugs come before technical work.
 
 Text is styled in each component today: 8 shared size roles (`--font-size-*`) and per-component `*-size` tokens in 42 places, plain sizes in 14, and weights as plain values (30) except `--button-weight`. Readability on small screens would mean a media query in every component, and sizes in `px` ignore the text size the user sets on their phone or browser. Agreed with the user at the second harness review: one atomic `Text` component owns size, weight, line height and text color, and feature and entity components use it instead of font tokens. It's high priority so that less text styling accumulates for it to replace. § 43 (Rubik as the default font) checks line heights and truncation across every component, so it's best done after this section sets line heights per variant, to do that check once.
 
