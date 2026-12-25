@@ -3,7 +3,6 @@
 HLD: `documentation/techDesign/ai-task-input/hld.md`. **Has an HLD: its LLD must be written and approved before implementation starts.** Describe tasks in free text on `/tasks/new`, review an editable draft tree (questions inline, fixed restructure actions), and confirm to create everything in one transaction.
 
 **Blocked by:** § 34, § 52, § 55
-
 Also needs the results design for draft presentation, the first item below. Related: § 49, § 50 (interim priority handling ships here), § 51 (recurrence is flagged, not parsed).
 
 - [ ] Results design for draft presentation (extend `TaskCard` or compose it in a review page), coordinated with § 47

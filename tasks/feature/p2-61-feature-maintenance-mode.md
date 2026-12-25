@@ -1,6 +1,7 @@
 ## 61. Maintenance mode (`maintenance-mode`)
 
 **Blocked by:** § 60
+Maintenance mode reuses § 60's online and offline indication and its behaviour by state.
 
 Related to § 60 (online and offline state), but separate. While the server is in maintenance, the app behaves much as it does offline. The difference is that the state is started on purpose (by whoever runs the server) rather than imposed by the network. Builds on § 60's indication and its by-state store behaviour.
 

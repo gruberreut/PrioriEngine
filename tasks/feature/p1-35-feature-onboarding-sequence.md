@@ -1,7 +1,6 @@
 ## 35. Onboarding sequence (`onboarding-sequence`)
 
 **Blocked by:** § 34
-
 Onboarding is the first thing a newly-authenticated user sees, so it needs a real signup/session to hook into.
 
 A first-run sequence that explains what TempAppName is for and walks a new user through its initial setup/first actions. Not scoped yet — this task starts with UX definition, then a tech design pass, before any implementation begins.

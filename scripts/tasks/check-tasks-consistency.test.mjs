@@ -10,7 +10,7 @@ const CONSISTENT_FILES = {
   "TASKS-DONE.md": "# Completed Tasks\n\n## 1. Old (`old`)\n\n## 10. Known Bugs\n\n### 10.1 Old bug\n",
   "bug/p2-10.12-bug-missing-context.md": "### 10.12 Missing context\n\n- [ ] Fix\n",
   "tech/p1-76-tech-verify-app.md": "## 76. Verify the app (`verify-app`)\n\n- [x] One\n- [ ] Two\n",
-  "feature/p3-15-feature-offline-sync.md": "## 15. Offline sync\n\n**Blocked by:** § 76, § 10.1\n\nNo items yet.\n",
+  "feature/p3-15-feature-offline-sync.md": "## 15. Offline sync\n\n**Blocked by:** § 76, § 10.1\nThe app check and the old bug come first.\n\nNo items yet.\n",
   "done/56-tech-data-store.md": "## 56. Data store\n\nType: tech\n\n**Blocked by:** § 1 (old free-form line)\n\n- [x] One\n",
   "done/p2-71-ai-process-task-dirs.md": "## 71. Task dirs\n\n- [x] One\n",
 };
@@ -83,7 +83,7 @@ test("reports a file outside the task directories", () => {
 });
 
 test("reports sections that block each other, or themselves", () => {
-  const blockedBy = (number, target) => `## ${number}. Title\n\n**Blocked by:** § ${target}\n\n- [ ] One\n`;
+  const blockedBy = (number, target) => `## ${number}. Title\n\n**Blocked by:** § ${target}\nWhy it waits.\n\n- [ ] One\n`;
   assertOnlyProblem({ "tech/p2-80-tech-a.md": blockedBy(80, 80) }, /§ 80 is blocked by § 80,/);
   assertOnlyProblem(
     { "tech/p2-80-tech-a.md": blockedBy(80, 81), "tech/p2-81-tech-b.md": blockedBy(81, 82), "tech/p2-82-tech-c.md": blockedBy(82, 81) },
@@ -92,12 +92,20 @@ test("reports sections that block each other, or themselves", () => {
 });
 
 test("reports a blocker that doesn't exist", () => {
-  assertOnlyProblem({ "tech/p2-80-tech-slug.md": "## 80. Title\n\n**Blocked by:** § 76, § 99\n\n- [ ] One\n" }, /blocked by § 99/);
+  assertOnlyProblem({ "tech/p2-80-tech-slug.md": "## 80. Title\n\n**Blocked by:** § 76, § 99\nWhy it waits.\n\n- [ ] One\n" }, /blocked by § 99/);
 });
 
 test("reports a Blocked by line it can't read", () => {
   for (const line of ["**Blocked by:** § 76 (the app check)", "**Blocked by:** §76", "Blocked by: § 76", "**Blocked by:** the design", "- **Blocked by:** § 76", "- [ ] Blocked by § 76", "> **Blocked by:** § 76"]) {
     assertOnlyProblem({ "tech/p2-80-tech-slug.md": `## 80. Title\n\n${line}\n\n- [ ] One\n` }, /can't read/);
+  }
+});
+
+test("reports a Blocked by line with no explanation on the next line", () => {
+  const blocked = (afterBlockedBy) => ({ "tech/p2-80-tech-slug.md": `## 80. Title\n\n**Blocked by:** § 76\n${afterBlockedBy}` });
+  assert.deepEqual(problemsWith(blocked("The app check settles the data first.\n\n- [ ] One\n")), []);
+  for (const afterBlockedBy of ["\nWhy, after a blank line.\n", "- [ ] One\n", "**Not before:** 2027-02-01\n", ""]) {
+    assertOnlyProblem(blocked(afterBlockedBy), /has no explanation/);
   }
 });
 

@@ -1,6 +1,7 @@
 ## 31. General failed-backend-call handling (`backend-error-handling`)
 
 **Blocked by:** § 30
+A page that still calls `services/` directly isn't covered by the store's failure dialog until § 30 moves its data into the store.
 
 Prompted by `TasksPage`'s optimistic delete (§29): rather
 than build a bespoke "something went wrong, click OK to refresh" flow per
