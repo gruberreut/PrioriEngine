@@ -2,7 +2,7 @@
 
 Add support for major European languages plus Hebrew. Hebrew is RTL, which touches layout (not just string translation) — this connects directly to the carousel's swipe direction, which is currently parameterized (swipe-right reveals results) and may need to follow locale direction; that's decided as part of this section, below.
 
-No i18n library, translation source, or language list is chosen yet — per `CLAUDE.md`'s "smallest footprint" guidance, decide these before implementation starts rather than defaulting to a large framework.
+No i18n library, translation source, or language list is chosen yet — per `AGENTS.md`'s "smallest footprint" guidance, decide these before implementation starts rather than defaulting to a large framework.
 
 ### Decisions needed first
 
@@ -23,5 +23,5 @@ No i18n library, translation source, or language list is chosen yet — per `CLA
 - [ ] Extract all user-facing strings currently hardcoded in `apps/web/src` components/pages into the chosen translation-key structure
 - [ ] Add a locale-switching mechanism — decide whether this reuses the settings-screen placeholder from §23 (deferred) or needs its own entry point sooner
 - [ ] Persist the user's chosen locale (localStorage for now, consistent with how theme preference is handled today; revisit if user accounts/§7's provisioning work lands first)
-- [ ] Add Storybook coverage confirming at least one migrated component renders correctly in both LTR and RTL (per `CLAUDE.md`'s Storybook requirements, this isn't a new component but is a new cross-cutting rendering mode worth checking visually)
+- [ ] Add Storybook coverage confirming at least one migrated component renders correctly in both LTR and RTL (per `apps/web/AGENTS.md`'s Storybook requirements, this isn't a new component but is a new cross-cutting rendering mode worth checking visually)
 - [ ] Update `ARCHITECTURE.md` recording the i18n library choice, the RTL mechanism, and the rejected alternatives

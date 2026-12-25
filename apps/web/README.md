@@ -38,4 +38,4 @@ styles/       design tokens (tokens.css), token tests and the token docs pages
 - **CSS Modules, mobile-first.** One module per component, no inline styles; base rules are the mobile layout and `@media (width >= …)` layers on larger screens.
 - **Storybook-first.** Every component has stories (with all callbacks wired to the actions panel) and is reviewed in Storybook before it's used in a page.
 
-Contributor conventions in full: [`CLAUDE.md`](CLAUDE.md).
+Contributor conventions in full: [`AGENTS.md`](AGENTS.md).

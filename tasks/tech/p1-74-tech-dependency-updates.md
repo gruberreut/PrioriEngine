@@ -15,10 +15,10 @@ The policy:
 
 Who starts what: Dependabot opens the update PRs on its schedule. A green patch/minor group needs only the user's review. A failing group, a major or a security update needs the user to open a session for it. Runtimes have no automatic trigger, so each check is a dated task that creates the next one (§ 91).
 
-- [ ] Write the policy into `documentation/PROCESS.md` and a short rule into `CLAUDE.md`
+- [ ] Write the policy into `documentation/PROCESS.md` and a short rule into `AGENTS.md`
 - [ ] Add `.github/dependabot.yml` (npm and GitHub Actions, weekly, patch and minor grouped, majors separate, cooldowns), and turn on Dependabot security updates
 - [ ] Catch up: run `npm outdated`, list the gaps of a major version or more, and upgrade them one PR at a time. (`@types/node` was already aligned with `.nvmrc` at `^26` in PR #25, and should stay on the `.nvmrc` major so typechecks check against the Node that runs the code)
 - [x] Make the user's machine follow `.nvmrc`: an `engines` field with `engine-strict=true` in `.npmrc`, so `npm ci` on another Node major fails, plus switching the machine to Node 26 (`nvm use` or Homebrew). Done in PR #25: `engines` is `^26`, and the user's machine runs Node 26 from Homebrew's `node` formula (`node@26` is only an alias of it until Node 27 ships in April 2027; after that a `brew upgrade` moves `node` to 27, `engine-strict` refuses to install, and `brew install node@26` puts the machine back on 26)
-- [ ] Upgrade Postgres to 18 on the user's machine (dump and restore the dev database), in the CI service container and in `CLAUDE.md`; take 19 under the policy
+- [ ] Upgrade Postgres to 18 on the user's machine (dump and restore the dev database), in the CI service container and in `apps/api/AGENTS.md`; take 19 under the policy
 
 **Verified by:** Dependabot's first grouped PR passes CI, and `npm outdated` shows no package more than one major behind.

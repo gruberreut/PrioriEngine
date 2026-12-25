@@ -1,23 +1,31 @@
 ---
 name: finish-pr
-description: Finalize a GitHub PR for this repo — the PR number given, or else the current branch's PR. If it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging. If it is MERGED, run the post-merge cleanup from CLAUDE.md § Branch Workflow and confirm a clean main in sync with origin/main. If it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, wrap up, check, or clean up after a PR.
+description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, the divergence check, then push (with the user's approval) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
 argument-hint: "[pr-number]"
 ---
 
-# Finish a PR
+# Finish a branch
 
 Arguments: `$ARGUMENTS` (optional PR number).
 
-The branch workflow this skill serves is defined in `CLAUDE.md` § Branch Workflow; read that section now and treat it as the source of truth. **Never merge a PR**, and never push to `main`.
+This skill holds the finishing steps of `AGENTS.md` § Branch Workflow. **Never merge a PR**, and never push to `main`. Commit and push each need the user's explicit approval; opening the PR for a pushed branch doesn't (`AGENTS.md` § Execution Approval Policy).
 
 ## 1. Find the PR
 
 - If a PR number was given: `gh pr view <number> --json number,state,title,body,headRefName,url`
 - Otherwise: `gh pr view --json number,state,title,body,headRefName,url` (the PR for the current branch)
 
-If no PR is found, say so and stop.
+If a number was given and no PR is found, say so and stop. If none was given and the current branch has no PR, go to step 1a. Otherwise branch on `state`.
 
-Then branch on `state`.
+## 1a. No PR yet: finish the branch
+
+1. Update the task files for the completed work, archiving finished ones, as a commit on the branch (`AGENTS.md` § Task Tracking).
+2. Run `/code-review` on the branch. Fix its findings, or raise the ones you disagree with with the user, before pushing.
+3. `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry; flag anything unexpected).
+4. Push the branch: `git push -u origin <branch>`.
+5. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. In "How AI was used", list only interactions that changed the PR, one short line each, with the user's corrections separate from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
+
+Then audit the new PR as in step 2. The user reviews and merges it on GitHub.
 
 ## 2. OPEN — audit for merge readiness
 
@@ -29,7 +37,7 @@ Run `git fetch origin` first. If the PR's `headRefName` isn't the current branch
 
 **b. Commits vs description.** Run `git log origin/main..HEAD` (and `git diff --stat origin/main...HEAD`). Check the commits and changed files match what "What changed" describes: flag commits or files the description doesn't account for, and described changes with no matching commit. Also note if `git log HEAD..origin/main` is non-empty (the branch is behind main).
 
-**c. Task-file rule** (see `CLAUDE.md` § Task Tracking and the push hook `.claude/hooks/check-tasks.sh`). Met if either:
+**c. Task-file rule** (see `AGENTS.md` § Task Tracking and the push hook `.claude/hooks/check-tasks.sh`). Met if either:
 - the PR changes a task file (`git diff -M --name-status origin/main...HEAD -- tasks/`) in a way that reflects its work; an unedited move into `tasks/done/` (`R100`) isn't enough on its own, or
 - a commit message has a `Tasks: none — <reason>` line, and the reason is accurate (the change really has nothing to track).
 
@@ -39,11 +47,11 @@ Run `git fetch origin` first. If the PR's `headRefName` isn't the current branch
 
 ## 3. MERGED — clean up
 
-Run the post-merge step of `CLAUDE.md` § Branch Workflow ("Afterwards", step 7) for the PR's `headRefName`. Before deleting, check that the local branch's tip is the PR's last commit (`git rev-parse <headRefName>` equals `gh pr view <number> --json headRefOid --jq .headRefOid`); if it isn't, stop and ask. If it is, delete with `git branch -D`: after a rebase or squash merge, git doesn't see the branch as merged, and `-d` can refuse. If the remote branch is already gone, say so and continue.
+For the PR's `headRefName`: `git checkout main`, `git pull --ff-only`, then delete the branch locally and on the remote. Before deleting, check that the local branch's tip is the PR's last commit (`git rev-parse <headRefName>` equals `gh pr view <number> --json headRefOid --jq .headRefOid`); if it isn't, stop and ask. If it is, delete with `git branch -D`: after a rebase or squash merge, git doesn't see the branch as merged, and `-d` can refuse. If the remote branch is already gone, say so and continue.
 
 Finish by running `git status -sb` and confirm it shows `## main...origin/main` with no ahead/behind count and no changes. Report anything else as not clean.
 
-Then check whether a harness review is due, from the last row of `.claude/skills/harness-review/context-size.md`. It's due when that row's "After" is `baseline` (no review yet), when its date is a month or more ago, or when 10 or more PRs have merged after the review PR it names (`gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number --jq length`, with `<N>` from "review PR #N"; the review's own PR and the PRs merged before it don't count). If that review PR isn't merged yet, the review is still in progress: it isn't due. If the lookup fails or returns nothing (a wrong number, or the PR was closed unmerged), say so in the report instead of treating it as not due. If it's due, end the report with "Harness review due: run `/harness-review`" and the reason. If it isn't due, don't mention the harness review at all: no count, no "not due yet", no forecast.
+Then check whether a harness review is due, from the last review row of `.claude/skills/harness-review/context-size.md` (the last one whose "After" is `baseline` or `review PR #N`). It's due when that row's "After" is `baseline` (no review yet), when its date is a month or more ago, or when 10 or more PRs have merged after the review PR it names (`gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number --jq length`, with `<N>` from "review PR #N"; the review's own PR and the PRs merged before it don't count). If that review PR isn't merged yet, the review is still in progress: it isn't due. If the lookup fails or returns nothing (a wrong number, or the PR was closed unmerged), say so in the report instead of treating it as not due. If it's due, end the report with "Harness review due: run `/harness-review`" and the reason. If it isn't due, don't mention the harness review at all: no count, no "not due yet", no forecast.
 
 ## 4. CLOSED (not merged)
 

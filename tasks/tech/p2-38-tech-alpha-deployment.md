@@ -1,6 +1,6 @@
 ## 38. Deployment & production readiness (`alpha-deployment`)
 
-Nothing in the repo currently deploys anywhere — confirmed by inspection: no Dockerfile, no CI/CD config, no hosting config, and no `.env` file at any level. Per `CLAUDE.md`'s "smallest footprint" guidance, this needs explicit decisions before implementation, not a default choice.
+Nothing in the repo currently deploys anywhere — confirmed by inspection: no Dockerfile, no CI/CD config, no hosting config, and no `.env` file at any level. Per `AGENTS.md`'s "smallest footprint" guidance, this needs explicit decisions before implementation, not a default choice.
 
 **Findings from the current codebase:**
 - `apps/api/src/db/index.ts` falls back to `postgresql://localhost/priori_dev` when `DATABASE_URL` isn't set — no other env-driven config exists anywhere in the repo

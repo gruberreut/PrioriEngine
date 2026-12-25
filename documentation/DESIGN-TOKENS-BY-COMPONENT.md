@@ -29,7 +29,7 @@ In `tokens.css`, in a third block after the dark-mode blocks, one clearly-labell
 /* ---------- Layer 3: component tokens ----------
    One group per component. Every entry defaults to a Layer-2 role — a literal
    value here means this component deliberately diverges, and the comment says
-   why. Components reference ONLY these; see apps/web/CLAUDE.md § Design tokens. */
+   why. Components reference ONLY these; see apps/web/AGENTS.md § Design tokens. */
 :root {
   /* Button — components/Button */
   --button-radius:          var(--radius-md);

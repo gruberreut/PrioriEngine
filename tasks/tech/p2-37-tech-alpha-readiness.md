@@ -1,6 +1,6 @@
 ## 37. Alpha Readiness — Friends & Family Deploy (`alpha-readiness`)
 
-**Blocked by:** § 34, § 36, § 38, § 39
+**Blocked by:** § 34, § 36, § 38, § 39, § 97
 This section is a dashboard, so it closes last. Its own items can be done earlier, e.g. publishing the form for § 40.
 
 Collects everything blocking, or worth doing before, inviting friends and family to a live Alpha. This is a dashboard cross-referencing other sections, not a separate source of truth — check a line here once its target section/item is actually done there.

@@ -248,7 +248,7 @@ This feature's own migration (`npm run db:generate -w @priori/api`) adds only `t
 - **API, real DB:** `POST /api/tasks/batch` (parent-first insertion, `tempId` resolution, new contexts, rollback on any failure, rejects foreign parent ids), batch-created subtasks with empty fields inherit when ranked, the new parent-tasks query.
 - **API, AI module replaced with canned output:** `POST /api/ai/task-drafts` gating (AI off → 403, no consent → 403, length → 400, allowance → 429), invalid output → 502 with units kept, provider error → units refunded.
 - **Unit:** `draftResolution.ts` (each source rule, the inheritable vs non-inheritable fields, the question cap), `draftTree.ts` (every restructure action, cycles prevented).
-- **Web:** `TaskCreationPage` state table; Storybook stories for every new component and draft-card state, per `apps/web/CLAUDE.md`.
+- **Web:** `TaskCreationPage` state table; Storybook stories for every new component and draft-card state, per `apps/web/AGENTS.md`.
 - **Prompt evaluation set:** a single task; a brain dump of unrelated tasks; a project with subprojects; adding to an existing project; relative and ambiguous dates; an unknown context; urgent with no date; a recurring request; injection attempts ("ignore the above and…", "delete all my tasks") that must come back as task titles; non-English input.
 
 ## Prerequisites

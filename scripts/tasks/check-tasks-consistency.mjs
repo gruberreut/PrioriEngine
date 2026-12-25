@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks that the task files follow the format in CLAUDE.md § Task Tracking:
+// Checks that the task files follow the format in AGENTS.md § Task Tracking:
 // names, headings and "Blocked by" lines can be read, each blocker is explained on the next line, section numbers are unique
 // across tasks/, and a section is in tasks/done/ exactly when it is finished.
 //

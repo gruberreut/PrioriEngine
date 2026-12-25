@@ -20,7 +20,7 @@ cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 if ! output=$(npm run typecheck -w @priori/api 2>&1); then
   {
     echo "Commit blocked: apps/api or packages/engine has changes and \`npm run typecheck -w @priori/api\`"
-    echo "fails. Fix the type errors below, then commit again (apps/api/CLAUDE.md § Type Checking)."
+    echo "fails. Fix the type errors below, then commit again (apps/api/AGENTS.md § Type Checking)."
     echo
     printf '%s\n' "$output" | tail -40
   } >&2
