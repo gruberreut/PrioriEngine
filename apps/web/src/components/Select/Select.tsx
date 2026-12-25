@@ -15,6 +15,18 @@ export interface SelectProps {
   onChange: (value: string | undefined) => void;
   label: string;
   placeholder?: string;
+  /**
+   * The user must pick an option. The placeholder is then only a hint, not a choice that clears the value,
+   * and the field shows `requiredMessage` once the user closes it without a pick or the form is checked
+   * (`form.checkValidity()`).
+   */
+  required?: boolean;
+  /** Defaults to "<label> is required". */
+  requiredMessage?: string;
+  /** Called with whether a required option is picked: on mount, then whenever that changes. */
+  onValidityChange?: (isValid: boolean) => void;
+  /** An error the form or the server found, such as a value it can't use. Shown in place of `requiredMessage`. */
+  error?: string;
   disabled?: boolean;
   /** Renders skeleton rows in place of the option list. */
   loading?: boolean;
@@ -34,6 +46,10 @@ export function Select({
   onChange,
   label,
   placeholder,
+  required = false,
+  requiredMessage = `${label} is required`,
+  onValidityChange,
+  error,
   disabled = false,
   loading = false,
   emptyTitle = "Nothing to choose from",
@@ -41,19 +57,31 @@ export function Select({
 }: SelectProps) {
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const [isRequiredErrorRevealed, setIsRequiredErrorRevealed] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const labelId = `${listboxId}-label`;
+  const errorId = `${listboxId}-error`;
   const isDesktop = useIsWideContainer(containerRef);
 
-  // Placeholder, when given, is a real selectable row (clearing the value) -
-  // not just a hint shown while nothing is picked.
+  // Unless the field is required, a placeholder is also a real selectable row
+  // (clearing the value), not just a hint shown while nothing is picked.
   const rows: Row[] =
-    placeholder !== undefined ? [{ value: undefined, label: placeholder }, ...options] : options;
+    placeholder !== undefined && !required ? [{ value: undefined, label: placeholder }, ...options] : options;
 
   const selected = options.find((opt) => opt.value === value);
   const displayLabel = selected?.label ?? placeholder;
+
+  const isValid = !required || selected !== undefined;
+  const shownError = error ?? (isRequiredErrorRevealed && !isValid ? requiredMessage : undefined);
+
+  const lastReportedValidity = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (lastReportedValidity.current === isValid) return;
+    lastReportedValidity.current = isValid;
+    onValidityChange?.(isValid);
+  }, [isValid, onValidityChange]);
 
   function openMenu() {
     if (disabled) return;
@@ -67,6 +95,16 @@ export function Select({
     triggerRef.current?.focus();
   }
 
+  /** Closes the menu without a pick, which reveals a required field's error. */
+  function dismissMenu({ returnFocus }: { returnFocus: boolean }) {
+    setIsRequiredErrorRevealed(true);
+    if (returnFocus) {
+      closeMenu();
+    } else {
+      setOpen(false);
+    }
+  }
+
   function handleSelect(row: Row) {
     onChange(row.value);
     closeMenu();
@@ -78,7 +116,7 @@ export function Select({
 
     function handlePointerDown(event: PointerEvent) {
       if (!containerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
+        dismissMenu({ returnFocus: false });
       }
     }
 
@@ -86,7 +124,7 @@ export function Select({
       switch (event.key) {
         case "Escape":
           event.preventDefault();
-          closeMenu();
+          dismissMenu({ returnFocus: true });
           break;
         case "ArrowDown":
           event.preventDefault();
@@ -104,7 +142,7 @@ export function Select({
           break;
         }
         case "Tab":
-          setOpen(false);
+          dismissMenu({ returnFocus: false });
           break;
       }
     }
@@ -187,12 +225,14 @@ export function Select({
       <button
         type="button"
         ref={triggerRef}
-        className={styles.trigger}
+        className={[styles.trigger, shownError ? styles.triggerError : ""].filter(Boolean).join(" ")}
         disabled={disabled}
-        onClick={() => (open ? closeMenu() : openMenu())}
+        onClick={() => (open ? dismissMenu({ returnFocus: true }) : openMenu())}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={labelId}
+        aria-invalid={shownError ? true : undefined}
+        aria-describedby={shownError ? errorId : undefined}
         aria-controls={open ? listboxId : undefined}
         aria-activedescendant={
           open && isDesktop ? `${listboxId}-option-${highlightedIndex}` : undefined
@@ -218,11 +258,29 @@ export function Select({
           />
         </svg>
       </button>
+      {/* Lets the browser's form check (form.checkValidity()) reach this field, touched or not. */}
+      <input
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden="true"
+        required={required}
+        value={selected ? selected.value : ""}
+        onChange={() => {}}
+        onInvalid={(event) => {
+          event.preventDefault();
+          setIsRequiredErrorRevealed(true);
+        }}
+      />
+      {shownError && (
+        <span id={errorId} className={styles.error}>
+          {shownError}
+        </span>
+      )}
 
       {open && isDesktop && <div className={styles.menu}>{renderOptionList(false)}</div>}
 
       {open && !isDesktop && (
-        <Sheet open={open} onClose={closeMenu} title={label}>
+        <Sheet open={open} onClose={() => dismissMenu({ returnFocus: true })} title={label}>
           {renderOptionList(true)}
         </Sheet>
       )}
