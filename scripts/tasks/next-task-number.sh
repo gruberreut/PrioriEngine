@@ -2,7 +2,7 @@
 # Prints the next free task-file number:
 #   section  a new section (## N.)
 #   bug      a new known bug (### 10.N)
-# Numbers are shared across everything in tasks/ (CLAUDE.md § Task Tracking). It
+# Numbers are shared across everything in tasks/ (AGENTS.md § Task Tracking). It
 # reads the headings, so branches that still have the old TASKS-*.md files count
 # too. It counts the working tree and every remote branch, so a number
 # already taken on an open PR's branch isn't handed out again.

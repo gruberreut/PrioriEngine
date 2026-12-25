@@ -3,7 +3,7 @@
 // in read order and stops at the first with a section that is ready to start.
 // Sections whose "Not before" date has come are printed first, whatever their
 // category; until then they're only shown with --all.
-// Run it before choosing work (CLAUDE.md § Task Tracking).
+// Run it before choosing work (AGENTS.md § Task Tracking).
 //
 // Usage: node scripts/tasks/task-index.mjs [--limit <n>] [--all]
 //   --limit <n>  ready sections to show per category (default 5)

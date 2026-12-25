@@ -164,7 +164,7 @@ Feature endpoints are listed in each feature's HLD, and their full signatures in
 ## Testing
 
 - **API tests** replace the AI module with canned outputs (valid, invalid JSON, schema-violating, refusal, provider error), so they never call the provider.
-- Allowance gets **real-DB tests** (concurrent reservations never exceed the limit, refunds on provider error, period boundaries), since that's a high-value invariant under `apps/api/CLAUDE.md`'s testing strategy.
+- Allowance gets **real-DB tests** (concurrent reservations never exceed the limit, refunds on provider error, period boundaries), since that's a high-value invariant under `apps/api/AGENTS.md`'s testing strategy.
 - **Prompt evaluation:** each feature keeps a set of sample inputs with expected results, run against the real model on demand (not in `npm test`, since it costs money). It's used to choose the app's model, to check that a new feature works on it, and to check prompt changes.
 - **Injection cases** belong in every feature's sample set: text that tries to give the model instructions must come back as ordinary feature output (for task input: tasks with those words as titles), and never as anything else.
 

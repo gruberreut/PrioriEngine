@@ -42,7 +42,7 @@ From § 56 and the work that follows it:
 6. **Invalidation.** A mutation makes other cached data stale. Completing a task makes every ranking result stale, not only the visible slide's.
 7. **Failure path.** Until § 31 lands, keep today's per-page handling. After it, use one mechanism: an error message, then a refresh after the user confirms.
 8. **Storybook.** Page stories can provide the data without a running API.
-9. Smallest footprint that won't have to be undone later (`CLAUDE.md` § Technology and Architecture Choices).
+9. Smallest footprint that won't have to be undone later (`AGENTS.md` § Technology and Architecture Choices).
 
 ## Options
 

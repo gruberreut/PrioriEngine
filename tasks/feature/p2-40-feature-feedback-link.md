@@ -10,5 +10,5 @@ Decided: testers reach the "Priori Beta Feedback" Google Form through a button i
 - [ ] Decide the trigger's look — icon-only vs. icon+label — using the existing `Icon`/`Button` primitives (§24.1) rather than new one-off markup
 - [ ] Opens the form URL in a new tab (`target="_blank" rel="noopener noreferrer"`); decide whether the URL is hardcoded in the component or pulled from env config (relevant once §38's environment-config work exists, in case the form URL differs per environment/cohort)
 - [ ] Point it at the published form URL (post §37's "publish" item), not the current draft edit link
-- [ ] Add Storybook coverage for the new entry point per `CLAUDE.md`'s Storybook requirement
+- [ ] Add Storybook coverage for the new entry point per `apps/web/AGENTS.md`'s Storybook requirement
 - [ ] Review in Storybook — **approved**

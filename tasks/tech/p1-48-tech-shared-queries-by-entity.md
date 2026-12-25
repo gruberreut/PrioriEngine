@@ -14,7 +14,7 @@ Current contents (31 lines): `queryTasks` and `groupTasksByParent`, both task-re
 - [ ] No re-exporting `index.ts`: callers import from the entity file directly (`../db/sharedQueries/tasks.js`), so the import shows which entity is being accessed
 - [ ] Connect each entity's route file to its shared-queries file: import from it where the route uses a shared query; where it doesn't (yet), a short comment at the top of the route file pointing at `db/sharedQueries/<entity>.ts`, only once that file exists
 - [ ] Move `test/db/queries.test.ts` to `test/db/sharedQueries/tasks.test.ts`, mirroring the new structure
-- [ ] Update the Database Access Pattern section in `apps/api/CLAUDE.md`: new path, one file per entity, shared-only scope, import-or-comment link from the route file
+- [ ] Update the Database Access Pattern section in `apps/api/AGENTS.md`: new path, one file per entity, shared-only scope, import-or-comment link from the route file
 - [ ] Record the decision in `documentation/ARCHITECTURE.md` in the same commit (why per-entity, why shared-only, why no barrel `index.ts`), and update its existing `queries.ts` mentions (the directory tree, the `hasChildren` note, the shared-query rule, the `groupTasksByParent` note)
 - [ ] Update the `queries.ts` mention in `documentation/techDesign/user-provisioning/lld.md`
 - [ ] `npm test -w @priori/api` passes

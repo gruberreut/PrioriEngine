@@ -95,7 +95,7 @@ src/
 
 ## Storybook
 
-- Story files, titles, callbacks and controls: `apps/web/CLAUDE.md` § Storybook. Stories of pages that read the store: `guidelines/STORE_BEST_PRACTICES.md` § 10.
+- Story files, titles, callbacks and controls: `apps/web/AGENTS.md` § Storybook. Stories of pages that read the store: `guidelines/STORE_BEST_PRACTICES.md` § 10.
 - Individual stories use PascalCase named exports: `export const WithError = ...`.
 - Stories use shared fixture data — never inline invented values.
 - Stories cover all meaningful prop states, including edge cases (empty lists, long strings, error states).
