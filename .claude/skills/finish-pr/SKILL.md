@@ -25,7 +25,7 @@ Run `git fetch origin` first. If the PR's `headRefName` isn't the current branch
 
 **a. PR template.** Read `.github/pull_request_template.md`. For every `##` section in it, check the PR body has the same heading with real content under it. A section counts as a gap if it is missing, empty, or holds only the template's `<!-- ... -->` placeholder comment (strip HTML comments before judging). List the gaps. If there are any, offer to fill them: draft the content from the commits and diff, show the user the **complete new body**, and run `gh pr edit <number> --body-file <file>` only after they approve it. Write the file to the scratchpad directory.
 
-**a2. Feedback outcomes.** In "How AI was used", every correction and every slip ends with what it led to (`→ check:`, `→ guide:`, `→ task § N` or `→ one-off`; `.claude/skills/learn-from-feedback/SKILL.md`). List the lines without one, and offer to add them the same way as in a.
+**a2. Feedback outcomes.** In "How AI was used", every correction and every slip ends with what it led to (`→ check:`, `→ guide:`, `→ rule:`, `→ task § N` or `→ one-off`; `.claude/skills/learn-from-feedback/SKILL.md`). List the lines without one, and offer to add them the same way as in a.
 
 **b. Commits vs description.** Run `git log origin/main..HEAD` (and `git diff --stat origin/main...HEAD`). Check the commits and changed files match what "What changed" describes: flag commits or files the description doesn't account for, and described changes with no matching commit. Also note if `git log HEAD..origin/main` is non-empty (the branch is behind main).
 
