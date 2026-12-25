@@ -1,17 +1,19 @@
-## 72. `AGENTS.md` as the tool-agnostic entry file (`agents-md-entry`)
+## 72. `AGENTS.md` as the tool-agnostic entry file, within the context budget (`agents-md-entry`)
 
-**Blocked by:** § 71
+Two goals, kept separate because they're met by different moves:
 
-Today `CLAUDE.md` holds every rule and `AGENTS.md` holds only the approval policies, so tools that read only `AGENTS.md` miss task tracking, the branch workflow, HLD → LLD and the decision logs.
+- **Portability.** Today `CLAUDE.md` holds every rule and `AGENTS.md` only the approval policies, so tools that read only `AGENTS.md` miss task tracking, the branch workflow, HLD → LLD and the decision logs. Fixed by moving tool-agnostic rules into `AGENTS.md`.
+- **Context.** The always-loaded `CLAUDE.md` + `AGENTS.md` are 2,348 words (2,190 + 158, `wc -w` on 2026-12-20) against the 1,500-word budget in `.claude/skills/harness-review/context-size.md`. Moving rules into `AGENTS.md` saves nothing here: `CLAUDE.md` imports it, and an imported file loads with the file that imports it (Claude Code memory docs). Only deleting a rule, turning it into a check, or moving it somewhere loaded on demand reduces the always-loaded words.
 
-- [ ] Move every tool-agnostic rule into `AGENTS.md`, starting with a short routing table: where things live, and what to read for which kind of task
-- [ ] `CLAUDE.md` keeps `@AGENTS.md` plus Claude-only content: hooks, `/code-review`, `/finish-pr`
-- [ ] Move the engine CLI flags block from `CLAUDE.md` § Commands to `packages/engine/CLAUDE.md`
+- [ ] Map every rule in the root `CLAUDE.md` and `AGENTS.md` to one destination, deciding in this order: **delete** (no longer true, or already enforced by a hook, lint rule or CI check whose message explains it) → **automatic check** (file a section if it needs building) → **on demand** (an area `CLAUDE.md`, a skill, a linked doc) → **keep**, written concisely. Show the mapping for approval before editing
+- [ ] Known destinations: in § Task Tracking's "Every PR leaves the repo consistent" paragraph, drop "(a push hook checks)" and shorten the rest (`.claude/hooks/check-tasks.sh` only checks that some task file changed, not that the task files match the change, so the rule itself stays); the engine CLI flags block in § Commands → `packages/engine/CLAUDE.md`; the PR finishing steps → `.claude/skills/finish-pr/SKILL.md`; archiving and section numbering → a skill or linked doc, with a one-line pointer left behind; "Names in code" → keep as 3–4 bullets, examples to a new `guidelines/NAMING.md`, and the review step checks names in the diff
+- [ ] Then move every kept tool-agnostic rule into `AGENTS.md`, starting with a short routing table: where things live, and what to read for which kind of task. `CLAUDE.md` keeps `@AGENTS.md` plus Claude-only content: hooks, `/code-review`, `/finish-pr`
 - [ ] Decide how area rules reach other tools: an `AGENTS.md` per area imported by its `CLAUDE.md`, or the reverse
 - [ ] Write the always-loaded files in a concise style: instructions, one rule per bullet, no reasoning (`documentation/PROCESS.md` has it), examples only where a rule is ambiguous without one
-- [ ] Move procedures used at one particular moment (archiving, section numbering, the PR finishing steps) into skills or linked docs, leaving a one-line pointer in the always-loaded file
-- [ ] Record the concise style in `documentation/PROCESS.md` as the rule for new always-loaded content
-- [ ] Claude Code loads the same rules as before
-- [ ] Record the decision in `documentation/PROCESS.md`, marking the "`AGENTS.md` is imported into `CLAUDE.md`" entry superseded where it changes
+- [ ] Run `/doctor prompt-audit` before and after; fix the contradictions and stale instructions it finds, or file them
+- [ ] Add a row to `.claude/skills/harness-review/context-size.md` with the after numbers
+- [ ] Make the cut a standing check in `.claude/skills/harness-review/SKILL.md`: replace check 1's § 72 sentence (leave general cuts to § 72 while it is open) with a section-by-section review of `CLAUDE.md` and `AGENTS.md`. For each section, recommend one of: **delete** (no longer true, or enforced by a sensor whose message explains it); **automatic check**; **move on demand** (it applies only to one area or one moment, such as a procedure used when archiving or finishing a PR: an area `CLAUDE.md`, a skill or a linked doc); or **shorten** (reasoning that belongs in `documentation/PROCESS.md`, examples beyond the ones a rule needs to be unambiguous, more than one rule per bullet). Each recommendation gives the file, line range and estimated words saved, and the review totals the savings against the 1,500-word budget. Keep the existing "estimate a pointer honestly" rule
+- [ ] Record in `documentation/PROCESS.md`: the concise style and the delete → check → on demand → keep order as the rule for new always-loaded content; that `AGENTS.md` is for portability, not context savings; mark the "`AGENTS.md` is imported into `CLAUDE.md`" entry superseded where it changes
+- [ ] Claude Code loads the same rules as before, except the deleted ones; rules moved on demand load when their area or skill is used
 
-**Verified by:** the user reviews a mapping from every rule in the old `CLAUDE.md` to where it now lives (a new file, a skill or a linked doc), with the word counts of the always-loaded files before and after. The user also checks in `/memory` that a fresh Claude Code session loads the expected rule files.
+**Verified by:** the user reviews the rule-by-rule mapping; `CLAUDE.md` + `AGENTS.md` are at or under 1,500 words (or the user accepts the overage, with the reason recorded in `context-size.md`); `/doctor prompt-audit` reports no contradictions; `/context all` in a fresh session lists the expected memory files; and a `/harness-review` run on a throwaway branch that adds a section that applies to one area only recommends moving it, with a line range and a word estimate.
