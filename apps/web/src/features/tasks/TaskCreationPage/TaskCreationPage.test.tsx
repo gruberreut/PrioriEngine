@@ -41,6 +41,7 @@ const contexts = [
 
 let postedTasks: Record<string, unknown>[];
 let parentResponse: () => Promise<Response>;
+let contextsResponse: () => Promise<Response>;
 
 function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -48,6 +49,7 @@ function jsonResponse(status: number, body: unknown): Response {
 
 beforeEach(() => {
   postedTasks = [];
+  contextsResponse = async () => jsonResponse(200, contexts);
   vi.stubGlobal(
     "ResizeObserver",
     class {
@@ -61,7 +63,7 @@ beforeEach(() => {
       postedTasks.push(task);
       return jsonResponse(201, task);
     }
-    if (path === "/api/contexts") return jsonResponse(200, contexts);
+    if (path === "/api/contexts") return contextsResponse();
     if (path === "/api/tasks") return jsonResponse(200, [project, subproject]);
     return parentResponse();
   });
@@ -192,7 +194,8 @@ describe("TaskCreationPage: adding a subtask", () => {
   it("treats an empty parent id as no parent", async () => {
     renderPagesAt("/tasks/new?parentId=");
 
-    expect(saveButton()).toHaveProperty("disabled", false);
+    // Save waits only for the contexts, not for a parent.
+    await waitFor(() => expect(saveButton()).toHaveProperty("disabled", false));
   });
 
   it("can't be saved until the parent loads, and keeps what the user chose meanwhile", async () => {
@@ -211,6 +214,23 @@ describe("TaskCreationPage: adding a subtask", () => {
     expect(saveButton()).toHaveProperty("disabled", false);
   });
 
+  it("can't be saved until the contexts load, then saves an inherited context", async () => {
+    let resolveContexts!: (response: Response) => void;
+    contextsResponse = () => new Promise((resolve) => { resolveContexts = resolve; });
+    parentResponse = async () => jsonResponse(200, subproject);
+    renderPagesAt(`/tasks/new?parentId=${subproject.id}`);
+    await screen.findByText(subproject.title);
+    await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Measure the walls");
+    expect(saveButton()).toHaveProperty("disabled", true);
+
+    resolveContexts(jsonResponse(200, contexts));
+    await waitFor(() => expect(saveButton()).toHaveProperty("disabled", false));
+    await userEvent.click(saveButton());
+
+    await waitFor(() => expect(postedTasks).toHaveLength(1));
+    expect(postedTasks[0]).toMatchObject({ parentId: subproject.id, contextId: null });
+  });
+
   it("can still save a subtask when the parent fails to load, and says what isn't shown", async () => {
     parentResponse = async () => jsonResponse(500, { error: "Database error" });
     renderPagesAt(`/tasks/new?parentId=${project.id}`);
@@ -218,7 +238,9 @@ describe("TaskCreationPage: adding a subtask", () => {
     // The request is retried once, after a second.
     expect(await screen.findByText(/couldn't be loaded/, undefined, { timeout: 3000 })).toBeTruthy();
     await userEvent.click(await screen.findByRole("button", { name: "OK" }));
-    await screen.findByText(/couldn't be loaded/, undefined, { timeout: 3000 });
+    expect((await screen.findByText(/couldn't be loaded/, undefined, { timeout: 3000 })).textContent).toContain(
+      "Pick a context to save this one as its subtask.",
+    );
     await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Measure the walls");
     // The parent's context isn't known, so the subtask needs its own.
     await chooseContext("Home");

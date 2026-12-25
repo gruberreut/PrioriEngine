@@ -136,7 +136,7 @@ export function TaskCreationPage() {
         <div className={styles.notice}>
           <InlineMessage status="error">
             The task you're adding to couldn't be loaded, so the context and due date it passes on aren't shown.
-            You can still save this one as its subtask.
+            Pick a context to save this one as its subtask.
           </InlineMessage>
         </div>
       )}
@@ -149,7 +149,7 @@ export function TaskCreationPage() {
         onNewContextNameChange={clearNameTakenOnServer}
         contextNameTakenOnServer={nameTakenOnServer}
         addContextDisabled={!contextsLoaded || sendingContext}
-        submitDisabled={sendingTask || parentLoading}
+        submitDisabled={sendingTask || parentLoading || !contextsLoaded}
         resolveContextId={resolveContextId}
         inheritedContextId={findInheritedContextId(validParentId)}
         inheritedDueDate={inheritedDueDate}
