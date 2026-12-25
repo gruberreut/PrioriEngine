@@ -1,6 +1,6 @@
 ## 75. Web types and imports follow the layers (`web-types-layers`)
 
-Found while adding `apps/web/CLAUDE.md` § Shared types in PR #23. Two gaps remain after it.
+Found while adding `apps/web/AGENTS.md` § Shared types in PR #23. Two gaps remain after it.
 
 **Data shapes defined in UI components.** `services/rankingService.ts` imports the shapes of its requests and responses from ranking components, so `services/` depends on the UI:
 

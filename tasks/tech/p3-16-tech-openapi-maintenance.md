@@ -3,7 +3,7 @@
 **Blocked by:** § 38
 The gate and CORS items are triggered by a real deployment, which § 38 sets up.
 
-Each item waits for its own trigger below; per `CLAUDE.md`'s "smallest footprint" guidance, don't do any of them preemptively. The gate and CORS items' trigger is now met by the planned deployment, and § 37 and § 38 track them.
+Each item waits for its own trigger below; per `AGENTS.md`'s "smallest footprint" guidance, don't do any of them preemptively. The gate and CORS items' trigger is now met by the planned deployment, and § 37 and § 38 track them.
 
 The spec/route sync check moved to § 84, and publishing the docs outside the running server to § 92.
 

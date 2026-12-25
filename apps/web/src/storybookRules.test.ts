@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Checks the Storybook rules in apps/web/CLAUDE.md § Storybook that can be read
+// Checks the Storybook rules in apps/web/AGENTS.md § Storybook that can be read
 // from the files.
 
 const srcDir = fileURLToPath(new URL(".", import.meta.url));
@@ -31,7 +31,7 @@ function callbackProps(componentSource: string): string[] {
   return [...new Set([...componentSource.matchAll(/^ {2}(on[A-Z]\w*)\??:/gm)].map((match) => match[1]))];
 }
 
-describe("Storybook rules (apps/web/CLAUDE.md § Storybook)", () => {
+describe("Storybook rules (apps/web/AGENTS.md § Storybook)", () => {
   it("finds the components", () => {
     expect(componentFiles.length).toBeGreaterThan(0);
   });

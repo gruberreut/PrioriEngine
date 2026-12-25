@@ -336,7 +336,7 @@
    component's design can be adjusted without touching any other.
    Layer 3 sits outside the light/dark split: it inherits mode-awareness
    through the roles it points at. Never add a dark override here.
-   See CLAUDE.md § Design tokens and
+   See AGENTS.md § Design tokens and
    documentation/DESIGN-TOKENS-BY-COMPONENT.md. */
 :root {
 
@@ -714,7 +714,7 @@
   /* Grounded in documentation/Selected filter component design.png § 11c:
      a flush bar (no background of its own - it sits directly on the page
      background, same as the mock) with a muted caption over a vivid
-     value, the three columns split by thin vertical rules. Per CLAUDE.md
+     value, the three columns split by thin vertical rules. Per apps/web/AGENTS.md
      "Resolving a supplied design mock against existing tokens", only the
      caption's exact shade is re-derived rather than trusted (it matches
      the already-established muted-label role used by

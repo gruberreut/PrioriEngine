@@ -11,15 +11,15 @@ Every agent slip adds a guide (a written rule) or a sensor (a lint rule, test, h
 
 ## 1. Inputs
 
-Read `.claude/skills/harness-review/context-size.md` first. The window starts when the review PR named in its last row merged, so the previous review's own PRs aren't counted again (if its "After" is `baseline`, no review has run yet: use the last 30 days). Its rows show whether the initial context is shrinking.
+Read `.claude/skills/harness-review/context-size.md` first. The window starts when the review PR named in its last review row (the last one whose "After" is `baseline` or `review PR #N`) merged, so the previous review's own PRs aren't counted again (if its "After" is `baseline`, no review has run yet: use the last 30 days). Its rows show whether the initial context is shrinking.
 
 Collect:
 
 - **Always-loaded context:** the root `CLAUDE.md`, `AGENTS.md` (imported by it), and the user's project memory index `~/.claude/projects/<project>/memory/MEMORY.md`. The memory files the index points to are loaded when recalled.
-- **Area guides:** `apps/web/CLAUDE.md`, `apps/api/CLAUDE.md`, `packages/engine/CLAUDE.md` (loaded only when working in that folder).
+- **Area guides:** `apps/web/AGENTS.md`, `apps/api/AGENTS.md`, `packages/engine/AGENTS.md`, each imported by the `CLAUDE.md` next to it (loaded only when working in that folder).
 - **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `documentation/PROCESS.md`, `.github/pull_request_template.md`.
 - **Sensors:** `.claude/settings.json` and `.claude/hooks/`, `.github/workflows/`, `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, the `typecheck`/`test`/`lint` scripts in each `package.json`, `.npmrc`, and the GitHub ruleset on `main` (`gh api repos/{owner}/{repo}/rulesets`, then each ruleset by id).
-- **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last row's "review PR #N". If that PR's `mergedAt` is empty (not merged, or the number is wrong), stop and tell the user rather than guess the window.
+- **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last review row's "review PR #N". If that PR's `mergedAt` is empty (not merged, or the number is wrong), stop and tell the user rather than guess the window.
 
 **Measure the initial context** with `wc -w` on the three always-loaded files. The budget is **1,500 words** for `CLAUDE.md` and `AGENTS.md` together (set in § 83); `MEMORY.md` is reported next to it, and the three together are the initial context.
 
@@ -27,7 +27,13 @@ Collect:
 
 Run all seven. Every finding needs a file and line range; a finding without a location isn't a recommendation.
 
-1. **Size.** The starting size against the budget, and the area guides' sizes for context. While § 72 (the one-time cut of the always-loaded files) is open, leave general cuts to it and point to it; recommend only cuts that come from the other checks.
+1. **Size.** The starting size against the budget, and the area guides' sizes for context. Then review the root `CLAUDE.md` and `AGENTS.md` section by section, and recommend one of these for each section that isn't already lean:
+   - **delete**: it's no longer true, or a sensor enforces it and the sensor's message explains the fix;
+   - **automatic check**: as in check 2;
+   - **move on demand**: it applies only to one area or one moment, such as a procedure used when archiving or finishing a PR. It goes to an area `AGENTS.md`, a skill or a linked doc, with a one-line pointer if one is needed;
+   - **shorten**: it holds reasoning that belongs in `documentation/PROCESS.md`, examples beyond the ones a rule needs to be unambiguous, or more than one rule per bullet.
+
+   Each recommendation gives the file, the line range and the estimated words saved, and the review totals the savings against the 1,500-word budget.
 2. **Rules that could be automatic checks.** Go through every rule in the always-loaded files and the area guides, one by one, and sort it:
    - **Already checked** by a sensor: recommend shrinking the prose (step 3's balance rule says how far).
    - **Cheap to check:** a script, lint rule, test, hook, CI step, ruleset setting or `/finish-pr` audit could check it deterministically. Recommend the sensor, where it runs, and how short the rule becomes once it runs.
@@ -42,7 +48,7 @@ Run all seven. Every finding needs a file and line range; a finding without a lo
 
 **Estimate a pointer honestly.** A one-line pointer that names a file can cost as many words as the examples it replaces; the savings come from dropping explanation and procedure, and from memory.
 
-**Don't recommend** checks on the product name or asset names: the name isn't decided yet, so the old and placeholder names don't matter (`CLAUDE.md` § Naming).
+**Don't recommend** checks on the product name or asset names: the name isn't decided yet, so the old and placeholder names don't matter (`AGENTS.md` § Naming).
 
 ## 3. Balance: when a rule can shrink
 
@@ -70,7 +76,7 @@ Then ask the user to decide on each item, or to discuss them one at a time.
 
 ## 5. After the decisions
 
-Applying them is a normal change under `CLAUDE.md` § Branch Workflow, on its own branch (e.g. `chore/harness-review-YYYY-MM`). Its PR:
+Applying them is a normal change under `AGENTS.md` § Branch Workflow, on its own branch (e.g. `chore/harness-review-YYYY-MM`). Its PR:
 
 - applies each accepted recommendation as its own commit, and measures the initial context after each one, so every item's real effect is known (memory changes are made directly, since memory isn't in the repo, and measured the same way);
 - files a task section for each accepted large one;

@@ -1,6 +1,6 @@
 ## 84. Keep `openapi.yaml` in sync with the API automatically (`openapi-sync-check`)
 
-`apps/api/CLAUDE.md` § API Documentation tells the agent to update `apps/api/openapi.yaml` in the same commit as any endpoint change. That's a guide, and nothing enforces it. This section adds a sensor, so a mismatch fails deterministically instead of depending on the agent remembering. It takes over § 16's "Spec/route sync check" item. Publishing the docs is § 92.
+`apps/api/AGENTS.md` § API Documentation tells the agent to update `apps/api/openapi.yaml` in the same commit as any endpoint change. That's a guide, and nothing enforces it. This section adds a sensor, so a mismatch fails deterministically instead of depending on the agent remembering. It takes over § 16's "Spec/route sync check" item. Publishing the docs is § 92.
 
 **Blocked by:** § 30
 Option b below is weighed against § 30's hand-written request validation, which comes first.
@@ -12,7 +12,7 @@ Option b below is weighed against § 30's hand-written request validation, which
 - [ ] Implement the chosen approach, with a test that fails on a deliberately undocumented route and on a documented route that doesn't exist
 - [ ] Run it in CI (`.github/workflows/pr-checks.yml`), in the `api` job or its own job. A new job must be added to the "main: PR checks required" ruleset, or a red check won't block the merge
 - [ ] Optional: run it in a commit or push hook for fast feedback to the agent, only if it runs in a few seconds
-- [ ] Once it's enforced, shorten "Keep the spec in sync" in `apps/api/CLAUDE.md` § API Documentation to a pointer at the check
+- [ ] Once it's enforced, shorten "Keep the spec in sync" in `apps/api/AGENTS.md` § API Documentation to a pointer at the check
 - [ ] Run the check in the workflow that publishes the API docs (§ 92) before it deploys, so only a spec that passed is published
 
 **Verified by:** CI turns red on a throwaway branch that adds an undocumented route, and on one that documents a route the server doesn't handle.

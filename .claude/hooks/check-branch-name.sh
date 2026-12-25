@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PreToolUse hook for `git push`: block the push when the current branch isn't
-# named <type>/<short-description> (CLAUDE.md § Branch Workflow).
+# named <type>/<short-description> (AGENTS.md § Branch Workflow).
 # Exit 2 blocks the tool call; stderr is the reason.
 
 source "$(dirname "$0")/lib/runs-git.sh"
@@ -23,6 +23,6 @@ Push blocked: branch "$branch" isn't named <type>/<short-description>, where
 <type> is feat, fix, chore, docs, refactor, test or ci and the description is
 lowercase words joined by hyphens (e.g. fix/duplicate-context-option). Rename
 it with: git branch -m <type>/<short-description>
-See CLAUDE.md § Branch Workflow.
+See AGENTS.md § Branch Workflow.
 MSG
 exit 2

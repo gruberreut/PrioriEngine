@@ -13,7 +13,7 @@ One general sentence, not about this diff: "A boolean names the condition it che
 
 ## 2. Check whether something already covers it
 
-Don't read large docs whole. Use what is already in context (the root and area `CLAUDE.md` files), then grep with 2–3 phrasings of the principle over:
+Don't read large docs whole. Use what is already in context (the root and area `AGENTS.md` and `CLAUDE.md` files), then grep with 2–3 phrasings of the principle over:
 
 - the checks: `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, `scripts/` (the doc-path and task checks), `.claude/hooks/` and `.github/workflows/`;
 - the guides: `guidelines/`, `.claude/skills/`, `documentation/PROCESS.md`, `documentation/ARCHITECTURE.md`.
@@ -44,7 +44,7 @@ A check catches a mistake only after it's made. When the principle shapes a desi
 - **Any guide**: propose the text, where it goes and its word cost, and wait.
 - A fix that doesn't belong in this PR becomes an item in a task file instead, in the same PR.
 
-Committing still follows `CLAUDE.md` § Branch Workflow.
+Committing still follows `AGENTS.md` § Branch Workflow.
 
 ## Record the outcome
 
