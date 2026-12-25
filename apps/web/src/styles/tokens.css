@@ -647,6 +647,7 @@
   --select-border:        var(--color-border-input);
   --select-border-hover:  var(--color-text-disabled);
   --select-border-focus:  var(--color-primary);
+  --select-border-error:  var(--color-error);
   --select-focus-ring:    var(--focus-ring);
   --select-bg-disabled:   var(--color-bg-disabled);
   --select-fg:            var(--color-text-strong);
@@ -663,6 +664,8 @@
                                                         already made against the
                                                         same artboard set */
   --select-label-fg:      var(--color-text-strong);
+  --select-error-size:    var(--font-size-micro);   /* matches TextInput's error message */
+  --select-error-fg:      var(--color-error);
 
   --select-menu-bg:       var(--color-bg-surface);
   --select-menu-radius:   var(--radius-lg);   /* 22px */

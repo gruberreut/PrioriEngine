@@ -25,6 +25,7 @@ const defaultArgs = {
   label: "List",
   options: listOptions,
   value: "this-week" as string | undefined,
+  required: false,
   disabled: false,
   loading: false,
 };
@@ -34,6 +35,7 @@ const meta: Meta<typeof Select> = {
   component: Select,
   argTypes: {
     onChange: { action: "onChange" },
+    onValidityChange: { action: "onValidityChange" },
   },
 };
 
@@ -47,6 +49,32 @@ export const Default: Story = {
 
 export const WithPlaceholder: Story = {
   args: { ...defaultArgs, value: undefined, placeholder: "Choose a list" },
+};
+
+// The placeholder is shown but isn't offered as a choice. Close the menu without a pick
+// to see the error; picking an option clears it.
+export const Required: Story = {
+  args: { ...defaultArgs, value: undefined, placeholder: "Choose a list", required: true },
+  render: (args) => {
+    const [{ value }, updateArgs] = useArgs<{ value: string | undefined }>();
+    return (
+      <div style={{ paddingBottom: "220px" }}>
+        <Select
+          {...args}
+          value={value}
+          onChange={(val) => {
+            updateArgs({ value: val });
+            args.onChange?.(val);
+          }}
+        />
+      </div>
+    );
+  },
+};
+
+// An error the form or the server found, shown even though an option is picked.
+export const WithError: Story = {
+  args: { ...defaultArgs, error: "This list is full" },
 };
 
 export const Focused: Story = {

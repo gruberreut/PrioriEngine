@@ -47,6 +47,16 @@
   border-color: var(--select-border-hover);
 }
 
+.triggerError,
+.triggerError:hover:not(:disabled) {
+  border-color: var(--select-border-error);
+}
+
+.error {
+  font-size: var(--select-error-size);
+  color: var(--select-error-fg);
+}
+
 .value {
   flex: 1;
   overflow: hidden;
