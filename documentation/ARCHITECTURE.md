@@ -276,6 +276,11 @@ Revisit when § 15 (offline sync) adds a local database: decide between TanStack
 
 `@tanstack/react-query` is pinned to `~5.105.0`, a release that had been out three weeks when it was added, rather than the latest release.
 
+**Form validation (§ 10.23).** A required field validates itself, and the form checks its own rules on Save. A `required` `Select` shows its own error (`requiredMessage`, by default `` `${label} is required` ``) once the user closes it without a pick, or when the form runs the browser's form check. A hidden native field marked `required` lets that check reach `Select` even if the user never opened it. `Select` also reports its validity through `onValidityChange`. On Save, `TaskCreationForm` calls `form.checkValidity()`, which makes every field that validates itself show its error, then checks its own rules against what it's about to submit: a title, a due date for an urgent task, and a context, its own or inherited. It submits only when both pass. The server checks again (`POST /api/tasks` returns `context_required`), as `guidelines/STORE_BEST_PRACTICES.md` § 7 asks. The `error` prop stays for errors only the form or the server can find, and it replaces the required message. Forces: the user expects a field marked `required` to validate itself and show its error, and the browser's built-in form check reaches every required field without a shared component to register them. Rejected alternatives:
+- **The form decides every field's error** (`Select` takes only `required` and `error`) — no hidden field, but `required` alone then shows nothing, which isn't what a reader of `required` expects.
+- **A `Form` component that fields register with through React context** — it would have one user, `TaskCreationForm`. It's reconsidered with validating as the user types and disabling Save (§ 96), once a second form exists.
+- **Showing the error only when the user closes the field empty** — a field the user never touched would block Save without saying why.
+
 **Structure:**
 - `src/components/` — generic, reusable UI primitives (Checkbox, Icon, Select)
 - `src/features/loading/` — app bootstrap gate and its splash screen
