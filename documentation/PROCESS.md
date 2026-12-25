@@ -8,8 +8,9 @@ Architecture decisions go in `documentation/ARCHITECTURE.md`, not here.
 
 ## Approval and pacing
 
-**Approval before execution.** The agent plans and discusses until the user explicitly approves execution. It makes no code changes or implementation steps before that, and asks for an explicit confirmation when approval is ambiguous. Each outward-facing step (commit, push, PR creation) needs its own approval. Rule: `AGENTS.md` § Execution Approval Policy.
+**Approval before execution.** The agent plans and discusses until the user explicitly approves execution. It makes no code changes or implementation steps before that, and asks for an explicit confirmation when approval is ambiguous. Commit and push each need their own approval; opening the PR for a pushed branch doesn't (changed in § 72). Rule: `AGENTS.md` § Execution Approval Policy.
 - **Why:** the user wants to know the implementation plan and discuss its details before anything is carried out.
+- **No approval to open a PR (user, § 72):** a PR changes nothing on `main`, the user reviews and merges it, and it closes in one click, so asking before `gh pr create` only added a round trip after the push had been approved. Commit and push keep their approvals: a commit is the change the user approves, and a push publishes it.
 
 **One component at a time, with approval.** Each UI component is built and approved before the next one starts. Rule: `apps/web/AGENTS.md` § Component Implementation Policy.
 - **Why:** components are parts of a larger composition, and some are reused across it. Building them step by step keeps the work manageable and lets each piece be settled before others depend on it.
@@ -213,7 +214,7 @@ Coding conventions for components (presentational vs page/container, props in an
   - Area guides as `CLAUDE.md` only, reached by a pointer in the root table. Other tools would see area rules only by following it.
   - An area `AGENTS.md` that is a symlink to or a copy of `CLAUDE.md`. Other tools don't follow `@` imports: a symlink shows them Claude-only text, and a copy drifts.
 
-**Always-loaded rules: delete, then check, then on demand, then keep, concisely.** A rule in the root `AGENTS.md` or `CLAUDE.md` is first deleted if it's no longer true or a sensor whose message explains it enforces it; else it becomes an automatic check if one is cheap; else it moves on demand (an area `AGENTS.md`, a skill or a linked doc) if it applies to one area or one moment; only then is it kept, written as one rule per bullet, without reasoning (which lives here), with examples only where a rule is ambiguous without one. Rule: `AGENTS.md` § Process Decisions; `/harness-review` check 1 applies it at every review. Decided in § 72, which cut the two files from 2,358 to 901 words against a 1,500-word budget.
+**Always-loaded rules: delete, then check, then on demand, then keep, concisely.** A rule in the root `AGENTS.md` or `CLAUDE.md` is first deleted if it's no longer true or a sensor whose message explains it enforces it; else it becomes an automatic check if one is cheap; else it moves on demand (an area `AGENTS.md`, a skill or a linked doc) if it applies to one area or one moment; only then is it kept, written as one rule per bullet, without reasoning (which lives here), with examples only where a rule is ambiguous without one. Rule: `AGENTS.md` § Process Decisions; `/harness-review` check 1 applies it at every review. Decided in § 72, which cut the two files from 2,358 to 909 words against a 1,500-word budget.
 - **Why:** both files load in every session, so each word costs context everywhere, and long files dilute the rules that matter. Moving text between the two files saves nothing.
 - **Rejected:** keeping the reasoning next to each rule. It is needed only when a rule changes, and this file already holds it.
 

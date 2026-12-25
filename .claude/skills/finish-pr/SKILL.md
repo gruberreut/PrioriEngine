@@ -8,7 +8,7 @@ argument-hint: "[pr-number]"
 
 Arguments: `$ARGUMENTS` (optional PR number).
 
-This skill holds the finishing steps of `AGENTS.md` § Branch Workflow. **Never merge a PR**, and never push to `main`. Commit, push and PR creation each need the user's explicit approval (`AGENTS.md` § Execution Approval Policy).
+This skill holds the finishing steps of `AGENTS.md` § Branch Workflow. **Never merge a PR**, and never push to `main`. Commit and push each need the user's explicit approval; opening the PR for a pushed branch doesn't (`AGENTS.md` § Execution Approval Policy).
 
 ## 1. Find the PR
 
