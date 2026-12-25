@@ -15,16 +15,13 @@ const FILE_NAME = new RegExp(
 );
 const SECTION_HEADING = /^(?:## (\d+)\.|### (10\.\d+)) +(.+)$/;
 const CHECKBOX = /^\s*(?:[-*+]|\d+[.)]) \[([ xX])\]/;
-const LOOKS_LIKE_CHECKBOX = /^\s*(?:[-*+]|\d+[.)])\s*\[\s*[xX]?\s*\](?!\()/;
+export const LOOKS_LIKE_CHECKBOX = /^\s*(?:[-*+]|\d+[.)])\s*\[\s*[xX]?\s*\](?!\()/;
 // These also match inside a list item, checkbox or quote, so that a line in the
 // wrong form is reported instead of skipped.
 const LOOKS_LIKE_BLOCKED_BY = /^\s*(?:(?:[-*+>]|\d+[.)]|\[[ xX]\])\s*)*[*_]*blocked by\b/i;
 const LOOKS_LIKE_NOT_BEFORE = /^\s*(?:(?:[-*+>]|\d+[.)]|\[[ xX]\])\s*)*[*_]*not before\b/i;
-const BLOCKED_BY = /^\*\*Blocked by:\*\* § \d+(?:\.\d+)?(?:, § \d+(?:\.\d+)?)*$/;
+export const BLOCKED_BY = /^\*\*Blocked by:\*\* § \d+(?:\.\d+)?(?:, § \d+(?:\.\d+)?)*$/;
 const NOT_BEFORE = /^\*\*Not before:\*\* (\d{4}-\d{2}-\d{2})$/;
-
-/** A blocker's explanation is the text line right after it: not blank, not an item and not another field line. */
-const isBlockerExplanation = (line) => Boolean(line?.trim()) && !LOOKS_LIKE_CHECKBOX.test(line) && !/^\*\*[^*]+:\*\*/.test(line);
 
 const headingNumber = (line) => {
   const match = line.match(SECTION_HEADING);
@@ -109,16 +106,9 @@ export function parseTaskSections(taskFiles) {
     }
 
     const blockedBy = [];
-    for (const [index, line] of isArchived ? [] : lines.entries()) {
-      if (!LOOKS_LIKE_BLOCKED_BY.test(line)) continue;
-      if (!BLOCKED_BY.test(line.trimEnd())) {
-        report(`can't read "${line}"; write "**Blocked by:** § N, § M" and put explanations on the next line`);
-        continue;
-      }
-      blockedBy.push(...[...line.matchAll(/§ ([\d.]+)/g)].map(([, target]) => target));
-      if (!isBlockerExplanation(lines[index + 1])) {
-        report(`"${line.trimEnd()}" has no explanation; on the next line, say why the section must wait for each blocker`);
-      }
+    for (const line of isArchived ? [] : lines.filter((candidate) => LOOKS_LIKE_BLOCKED_BY.test(candidate))) {
+      if (BLOCKED_BY.test(line.trimEnd())) blockedBy.push(...[...line.matchAll(/§ ([\d.]+)/g)].map(([, target]) => target));
+      else report(`can't read "${line}"; write "**Blocked by:** § N, § M" and put explanations on the next line`);
     }
 
     let notBefore;
