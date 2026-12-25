@@ -174,15 +174,60 @@ describe("TaskCreationForm", () => {
   });
 
   describe("a selected context that's no longer in the list", () => {
-    it("is shown and submitted as no context", async () => {
+    it("isn't shown, and a context is required again", async () => {
       const onSubmit = vi.fn();
       render(<TaskCreationForm {...defaultProps} inheritedContextId="c-dropped" onSubmit={onSubmit} />);
 
-      expect(contextTrigger().textContent).toBe("No context");
+      expect(contextTrigger().textContent).not.toContain("c-dropped");
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Write report");
       await userEvent.click(screen.getByRole("button", { name: "Save task" }));
 
-      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: null }));
+      expect(screen.getByText("Context is required")).toBeTruthy();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("a task with no context of its own or inherited", () => {
+    const save = () => userEvent.click(screen.getByRole("button", { name: "Save task" }));
+
+    async function renderWithTitle() {
+      const onSubmit = vi.fn();
+      render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} />);
+      await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Write report");
+      return onSubmit;
+    }
+
+    it("isn't submitted, and the context field says one is required", async () => {
+      const onSubmit = await renderWithTitle();
+
+      await save();
+
+      expect(screen.getByText("Context is required")).toBeTruthy();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it("is submitted once the user picks a context, which clears the error", async () => {
+      const onSubmit = await renderWithTitle();
+      await save();
+
+      await userEvent.click(contextTrigger());
+      await userEvent.click(screen.getByRole("option", { name: "Work" }));
+
+      expect(screen.queryByText("Context is required")).toBeNull();
+      await save();
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: work.id }));
+    });
+
+    it("offers no choice that leaves the task without a context", async () => {
+      render(<TaskCreationForm {...defaultProps} />);
+
+      await userEvent.click(contextTrigger());
+
+      expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+        "Garden",
+        "Work",
+        "New context…",
+      ]);
     });
   });
 
@@ -228,21 +273,13 @@ describe("TaskCreationForm", () => {
       await userEvent.click(screen.getByRole("button", { name: "Save task" }));
       expect(onSubmit).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ contextId: null }));
     });
-
-    it("comes back when the user clears their pick", async () => {
-      const { shownContext, submitted } = await saveWith(async () => {
-        await choose("Work");
-        await choose("No context");
-      });
-
-      expect(shownContext).toBe("Garden");
-      expect(submitted).toMatchObject({ contextId: null });
-    });
   });
 
   describe("the due date of an urgent task", () => {
+    const withContext = { ...defaultProps, inheritedContextId: garden.id };
+
     async function renderWithTitle(onSubmit: TaskCreationFormProps["onSubmit"], inheritedDueDate?: string) {
-      render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} inheritedDueDate={inheritedDueDate} />);
+      render(<TaskCreationForm {...withContext} onSubmit={onSubmit} inheritedDueDate={inheritedDueDate} />);
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "File the tax return");
     }
 
@@ -267,7 +304,7 @@ describe("TaskCreationForm", () => {
 
     it("starts empty and requires a date when none is proposed", async () => {
       const onSubmit = vi.fn();
-      render(<TaskCreationForm {...defaultProps} onSubmit={onSubmit} getProposedDueDate={() => null} />);
+      render(<TaskCreationForm {...withContext} onSubmit={onSubmit} getProposedDueDate={() => null} />);
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "File the tax return");
 
       await choosePriority("Urgent");

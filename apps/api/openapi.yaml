@@ -142,8 +142,9 @@ paths:
       tags: [tasks]
       summary: Create a task
       description: >
-        The `id` is client-generated. A priority-1 task needs a due date: its
-        own, or one on any of its ancestors, which it inherits.
+        The `id` is client-generated. Every task needs a context: its own, or
+        one on any of its ancestors, which it inherits. A priority-1 task also
+        needs a due date, its own or an ancestor's.
       requestBody:
         required: true
         content:
@@ -170,7 +171,8 @@ paths:
         '400':
           description: >
             Invalid body; title missing, empty, or whitespace-only; a `parentId`
-            that isn't another of the user's tasks (code `invalid_parent`); or
+            that isn't another of the user's tasks (code `invalid_parent`); no
+            context of its own or an ancestor's (code `context_required`); or
             priority 1 with no due date of its own or an ancestor's (code
             `due_date_required`)
           content:
@@ -187,6 +189,11 @@ paths:
                   value:
                     error: Parent task not found
                     code: invalid_parent
+                contextRequired:
+                  summary: No own or inherited context
+                  value:
+                    error: A task needs a context, its own or an ancestor's
+                    code: context_required
                 dueDateRequired:
                   summary: Priority 1 without an own or inherited due date
                   value:
@@ -689,6 +696,7 @@ components:
           format: uuid
           nullable: true
           default: null
+          description: Required, unless an ancestor has one.
         title:
           type: string
         priority:

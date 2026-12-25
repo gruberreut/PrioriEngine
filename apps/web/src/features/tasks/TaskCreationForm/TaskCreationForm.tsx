@@ -140,13 +140,16 @@ export function TaskCreationForm({
     setDueDateError(false);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Shows the error of each field that validates itself, such as the context.
+    const fieldsValid = e.currentTarget.checkValidity();
     const titleMissing = !title.trim();
     const dueDateMissing = requiresDueDate(priority) && !ownDueDate && !inheritedDueDate;
+    const contextMissing = !selectedContext;
     setTitleError(titleMissing);
     setDueDateError(dueDateMissing);
-    if (titleMissing || dueDateMissing) return;
+    if (!fieldsValid || titleMissing || dueDateMissing || contextMissing) return;
     onSubmit({
       title: title.trim(),
       contextId: pickedContext?.id ?? null,
@@ -187,7 +190,8 @@ export function TaskCreationForm({
           options={contextOptions}
           value={selectedContextId}
           onChange={handleContextChange}
-          placeholder="No context"
+          placeholder="Choose a context"
+          required
         />
         {isCreatingContext && (
           <div className={styles.newContextRow}>

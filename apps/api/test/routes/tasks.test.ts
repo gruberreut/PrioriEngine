@@ -184,9 +184,11 @@ describe("GET /api/tasks/:id", () => {
 describe("POST /api/tasks", () => {
   it("creates a task and returns it with 201", async () => {
     const user = await seedUser();
+    const garden = await seedContext(user.id, "Garden");
     const id = randomUUID();
     const payload = JSON.stringify({
       id,
+      contextId: garden.id,
       title: "New task",
       priority: 3,
       duration: 20,
@@ -243,8 +245,9 @@ describe("POST /api/tasks", () => {
 
     async function createUrgentTask(userId: string, fields: Record<string, unknown> = {}) {
       const id = randomUUID();
+      const { id: contextId } = await seedContext(userId, `Context ${id}`);
       const handler = createTasksHandler(db, userId);
-      const res = await handle(handler, "POST", "/api/tasks", JSON.stringify({ id, ...urgentTask, ...fields }));
+      const res = await handle(handler, "POST", "/api/tasks", JSON.stringify({ id, contextId, ...urgentTask, ...fields }));
       const storedRows = await db.select().from(tasksTable).where(eq(tasksTable.id, id));
       return { res, storedRows };
     }
@@ -302,6 +305,74 @@ describe("POST /api/tasks", () => {
 
   });
 
+  describe("a task needs a context, its own or inherited", () => {
+    async function createTask(userId: string, fields: Record<string, unknown> = {}) {
+      const id = randomUUID();
+      const handler = createTasksHandler(db, userId);
+      const body = { id, title: "Water the plants", priority: 3, duration: 20, energyRequired: "low", ...fields };
+      const res = await handle(handler, "POST", "/api/tasks", JSON.stringify(body));
+      const storedRows = await db.select().from(tasksTable).where(eq(tasksTable.id, id));
+      return { res, storedRows };
+    }
+
+    it.each([
+      ["no contextId", {}],
+      ["a null contextId", { contextId: null }],
+    ])("rejects a top-level task with %s, and stores nothing", async (_, fields) => {
+      const user = await seedUser();
+      const { res, storedRows } = await createTask(user.id, fields);
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "context_required" });
+      expect(storedRows).toHaveLength(0);
+    });
+
+    it("accepts a task with its own context", async () => {
+      const user = await seedUser();
+      const garden = await seedContext(user.id, "Garden");
+      const { res, storedRows } = await createTask(user.id, { contextId: garden.id });
+      expect(res.statusCode).toBe(201);
+      expect(storedRows[0]!.contextId).toBe(garden.id);
+    });
+
+    it("accepts a subtask whose parent has a context, leaving its own unset", async () => {
+      const user = await seedUser();
+      const garden = await seedContext(user.id, "Garden");
+      const parent = await seedTask(user.id, { contextId: garden.id });
+      const { res, storedRows } = await createTask(user.id, { parentId: parent.id });
+      expect(res.statusCode).toBe(201);
+      expect(storedRows[0]!.contextId).toBeNull();
+    });
+
+    it("accepts a subtask when only a higher ancestor has a context", async () => {
+      const user = await seedUser();
+      const garden = await seedContext(user.id, "Garden");
+      const project = await seedTask(user.id, { contextId: garden.id });
+      const subproject = await seedTask(user.id, { parentId: project.id });
+      const { res } = await createTask(user.id, { parentId: subproject.id });
+      expect(res.statusCode).toBe(201);
+    });
+
+    it("rejects a subtask when no ancestor has a context", async () => {
+      const user = await seedUser();
+      const project = await seedTask(user.id);
+      const subproject = await seedTask(user.id, { parentId: project.id });
+      const { res, storedRows } = await createTask(user.id, { parentId: subproject.id });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "context_required" });
+      expect(storedRows).toHaveLength(0);
+    });
+
+    it("rejects a subtask whose ancestors form a cycle with no context", async () => {
+      const user = await seedUser();
+      const [firstId, secondId] = [randomUUID(), randomUUID()];
+      await seedTask(user.id, { id: firstId, parentId: secondId });
+      await seedTask(user.id, { id: secondId, parentId: firstId });
+      const { res } = await createTask(user.id, { parentId: firstId });
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "context_required" });
+    }, 2000);
+  });
+
   describe("the parent must be one of the user's tasks", () => {
     async function createSubtask(userId: string, fields: { id: string; parentId: unknown }) {
       const handler = createTasksHandler(db, userId);
@@ -313,7 +384,8 @@ describe("POST /api/tasks", () => {
 
     it("accepts the user's own task", async () => {
       const user = await seedUser();
-      const parent = await seedTask(user.id);
+      const garden = await seedContext(user.id, "Garden");
+      const parent = await seedTask(user.id, { contextId: garden.id });
       const { res, storedRows } = await createSubtask(user.id, { id: randomUUID(), parentId: parent.id });
       expect(res.statusCode).toBe(201);
       expect(storedRows[0]!.parentId).toBe(parent.id);
