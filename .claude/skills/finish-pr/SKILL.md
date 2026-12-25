@@ -1,6 +1,6 @@
 ---
 name: finish-pr
-description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, the divergence check, then push and open the PR, each outward step only with the user's approval. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
+description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, the divergence check, then push (with the user's approval) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
 argument-hint: "[pr-number]"
 ---
 
