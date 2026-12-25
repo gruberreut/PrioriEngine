@@ -5,7 +5,7 @@ import { formatTaskIndex } from "./task-index.mjs";
 
 const TODAY = "2027-01-15";
 const OPEN_ITEM = "\n- [ ] One\n";
-const blockedBy = (...numbers) => `\n**Blocked by:** ${numbers.map((number) => `§ ${number}`).join(", ")}\nWhy it waits.\n${OPEN_ITEM}`;
+const blockedBy = (...numbers) => `\n**Blocked by:** ${numbers.map((number) => `§ ${number}`).join(", ")}\n${OPEN_ITEM}`;
 
 /** @param bodies file name without its extension → the text after the heading */
 function indexOf(bodies, options) {

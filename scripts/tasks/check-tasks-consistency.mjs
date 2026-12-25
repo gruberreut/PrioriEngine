@@ -1,11 +1,27 @@
 #!/usr/bin/env node
 // Checks that the task files follow the format in CLAUDE.md § Task Tracking:
-// names, headings and "Blocked by" lines can be read, section numbers are unique
+// names, headings and "Blocked by" lines can be read, each blocker is explained on the next line, section numbers are unique
 // across tasks/, and a section is in tasks/done/ exactly when it is finished.
 //
 // Usage: node scripts/tasks/check-tasks-consistency.mjs   (exit 1 lists the problems)
 import path from "node:path";
-import { isFullyTicked, parseTaskSections, readTaskFiles } from "./task-sections.mjs";
+import { BLOCKED_BY, LOOKS_LIKE_CHECKBOX, isFullyTicked, parseTaskSections, readTaskFiles } from "./task-sections.mjs";
+
+/** A blocker's explanation is the text line right after it: not blank, not an item and not another field line. */
+const isBlockerExplanation = (line) => Boolean(line?.trim()) && !LOOKS_LIKE_CHECKBOX.test(line) && !/^\*\*[^*]+:\*\*/.test(line);
+
+/** Checked here and not in parseTaskSections, so that a missing explanation doesn't stop the task index. */
+function findUnexplainedBlockers(taskFiles, sections) {
+  const textByFile = new Map(taskFiles.map(({ file, text }) => [file, text]));
+  return sections
+    .filter((section) => !section.isArchived)
+    .flatMap(({ file }) => {
+      const lines = textByFile.get(file).split("\n");
+      return lines
+        .filter((line, index) => BLOCKED_BY.test(line.trimEnd()) && !isBlockerExplanation(lines[index + 1]))
+        .map((line) => `${file}: "${line.trimEnd()}" has no explanation; on the next line, say why the section must wait for each blocker`);
+    });
+}
 
 /** @param taskFiles [{ file, text }], as returned by readTaskFiles */
 export function findTaskProblems(taskFiles) {
@@ -24,7 +40,7 @@ export function findTaskProblems(taskFiles) {
     .filter((section) => section.isArchived && section.openItemCount > 0)
     .map(({ file }) => `${file}: archived with open items`);
 
-  return [...problems, ...duplicateNumbers, ...unarchivedSections, ...unfinishedArchivedSections];
+  return [...problems, ...findUnexplainedBlockers(taskFiles, sections), ...duplicateNumbers, ...unarchivedSections, ...unfinishedArchivedSections];
 }
 
 function main() {
