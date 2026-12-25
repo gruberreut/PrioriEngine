@@ -57,7 +57,7 @@ export function useCreateTask(): {
     // Same scope as context create, so a task is sent only after the context it
     // references has been (§ 5).
     scope: createScope,
-    // No retry (the default): POST /api/tasks isn't idempotent until § 30, so a
+    // No retry (the default): POST /api/tasks isn't idempotent until § 97, so a
     // retry could create the task twice. Any failure goes to the failure dialog.
     // The context id is resolved when the request is sent, not when the task is
     // created: a context create ahead of it in the scope may have been merged into

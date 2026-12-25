@@ -5,7 +5,7 @@ description: Review this repo's agent harness — the rule files (root and area 
 
 # Harness review
 
-Every agent slip adds a guide (a written rule) or a sensor (a lint rule, test, hook, CI check or ruleset), and nothing removes them. This review keeps the harness from only growing, and above all keeps the context loaded into every session small. The task behind it is § 83 (archived in `tasks/done/`); the decision is in `documentation/PROCESS.md` § Documentation.
+Every agent slip adds a guide (a written rule) or a sensor (a lint rule, test, hook, CI check or ruleset), and nothing removes them. This review keeps the harness from only growing, and above all keeps the context loaded into every session small. The decision is in `documentation/PROCESS.md` § Documentation.
 
 **This skill only reads and recommends.** Don't edit, commit, push or open a PR during the review. The user decides on each recommendation, and the accepted ones land as a normal PR (step 5).
 
@@ -21,7 +21,7 @@ Collect:
 - **Sensors:** `.claude/settings.json` and `.claude/hooks/`, `.github/workflows/`, `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, the `typecheck`/`test`/`lint` scripts in each `package.json`, `.npmrc`, and the GitHub ruleset on `main` (`gh api repos/{owner}/{repo}/rulesets`, then each ruleset by id).
 - **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last review row's "review PR #N". If that PR's `mergedAt` is empty (not merged, or the number is wrong), stop and tell the user rather than guess the window.
 
-**Measure the initial context** with `wc -w` on the three always-loaded files. The budget is **1,500 words** for `CLAUDE.md` and `AGENTS.md` together (set in § 83); `MEMORY.md` is reported next to it, and the three together are the initial context.
+**Measure the initial context** with `wc -w` on the three always-loaded files. The budget is **1,500 words** for `CLAUDE.md` and `AGENTS.md` together; `MEMORY.md` is reported next to it, and the three together are the initial context.
 
 ## 2. Checks
 
