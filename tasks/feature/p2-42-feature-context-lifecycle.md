@@ -16,6 +16,7 @@ Not scoped yet beyond the rules above — this task starts with UX definition, t
 - [ ] Decide the rename flow (inline edit vs. a form/dialog) and the archive flow (one tap vs. a confirmation step, and what the confirmation says when it's disabled/explains why archiving is blocked)
 - [ ] Decide how a blocked archive attempt is communicated (a context with pending/in_progress tasks) — disabled action with an explanation, vs. an attempt-then-error
 - [ ] Decide whether an archived context is recoverable (unarchive) or one-way for now — deferred, not decided
+- [ ] Decide what happens when the user archives their last context. A user must always have at least one, because every task needs a context (§ 10.23) and the task form doesn't handle a user with none. Choose between blocking the archive and telling the user why, or archiving it and creating a default "All" context in its place, which brings its own questions: its name and color, and whether it can be renamed or archived itself. The implementation items below then get a real-DB test for the chosen behavior
 - [ ] Creating a context with an archived context's name is handled in § 58 (low priority, after this section)
 - [ ] Get the flow reviewed/approved before tech design starts
 
