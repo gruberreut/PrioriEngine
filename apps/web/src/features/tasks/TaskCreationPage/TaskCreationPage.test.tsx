@@ -90,6 +90,11 @@ function renderPagesAt(path: string) {
 
 const saveButton = () => screen.getByRole("button", { name: "Save task" });
 
+async function chooseContext(name: string) {
+  await userEvent.click(screen.getByRole("button", { name: "Context" }));
+  await userEvent.click(screen.getByRole("option", { name }));
+}
+
 async function openAddSubtaskFrom(parent: Task) {
   parentResponse = async () => jsonResponse(200, parent);
   renderPagesAt(`/tasks/${parent.id}`);
@@ -97,8 +102,10 @@ async function openAddSubtaskFrom(parent: Task) {
   await screen.findByText(parent.title);
 }
 
-async function addUrgentTask(title: string) {
+/** `context` is picked for a task with none to inherit. */
+async function addUrgentTask(title: string, { context }: { context?: string } = {}) {
   await userEvent.type(screen.getByRole("textbox", { name: "Title" }), title);
+  if (context) await chooseContext(context);
   await userEvent.click(screen.getByRole("radio", { name: "Urgent" }));
   const shownDueDate = (screen.getByLabelText("Due date") as HTMLInputElement).value;
   await userEvent.click(saveButton());
@@ -116,7 +123,7 @@ describe("TaskCreationPage: the due date proposed for an urgent task", () => {
     vi.useFakeTimers({ toFake: ["Date"], now });
     renderPagesAt("/tasks/new");
 
-    const { shownDueDate, posted } = await addUrgentTask("File the tax return");
+    const { shownDueDate, posted } = await addUrgentTask("File the tax return", { context: "Home" });
 
     expect(shownDueDate).toBe("2027-01-15");
     expect(posted).toMatchObject({ priority: 1, dueDate: "2027-01-15" });
@@ -128,7 +135,7 @@ describe("TaskCreationPage: the due date proposed for an urgent task", () => {
     await screen.findByRole("textbox", { name: "Title" });
 
     vi.setSystemTime(new Date(2027, 0, 15, 0, 30));
-    const { shownDueDate } = await addUrgentTask("File the tax return");
+    const { shownDueDate } = await addUrgentTask("File the tax return", { context: "Home" });
 
     expect(shownDueDate).toBe("2027-01-16");
   });
@@ -213,10 +220,12 @@ describe("TaskCreationPage: adding a subtask", () => {
     await userEvent.click(await screen.findByRole("button", { name: "OK" }));
     await screen.findByText(/couldn't be loaded/, undefined, { timeout: 3000 });
     await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Measure the walls");
+    // The parent's context isn't known, so the subtask needs its own.
+    await chooseContext("Home");
     await userEvent.click(saveButton());
 
     await waitFor(() => expect(postedTasks).toHaveLength(1));
-    expect(postedTasks[0]).toMatchObject({ title: "Measure the walls", parentId: project.id });
+    expect(postedTasks[0]).toMatchObject({ title: "Measure the walls", parentId: project.id, contextId: "c-home" });
 
     // An urgent one needs a date the user picks: a proposed one would replace the parent's.
     const createdTask = await screen.findByRole("button", { name: /Measure the walls/ });
@@ -239,7 +248,7 @@ describe("TaskCreationPage: adding a subtask", () => {
     renderPagesAt("/tasks/new?parentId=t-deleted");
 
     expect(await screen.findByText(/no longer exists/)).toBeTruthy();
-    const { posted } = await addUrgentTask("Measure the walls");
+    const { posted } = await addUrgentTask("Measure the walls", { context: "Home" });
 
     expect(posted).toMatchObject({ parentId: null });
   });

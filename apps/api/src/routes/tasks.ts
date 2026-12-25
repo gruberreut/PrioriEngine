@@ -26,19 +26,24 @@ function collectDescendantIds(
   return ids;
 }
 
-/** True if a subtask of `parentId` would inherit a due date from any of its ancestors. */
-async function hasInheritedDueDate(db: Db, userId: string, parentId: string | null): Promise<boolean> {
+/** True if a subtask of `parentId` would inherit this value (a due date or a context) from any of its ancestors. */
+async function hasInheritedValue(
+  db: Db,
+  userId: string,
+  parentId: string | null,
+  inheritedColumn: "dueDate" | "contextId"
+): Promise<boolean> {
   // Nothing in the schema prevents a parent cycle, so stop at a repeated ancestor.
   const visitedIds = new Set<string>();
   let ancestorId = parentId;
   while (ancestorId && !visitedIds.has(ancestorId)) {
     visitedIds.add(ancestorId);
     const [ancestor] = await db
-      .select({ dueDate: tasksTable.dueDate, parentId: tasksTable.parentId })
+      .select({ inheritedValue: tasksTable[inheritedColumn], parentId: tasksTable.parentId })
       .from(tasksTable)
       .where(and(eq(tasksTable.id, ancestorId), eq(tasksTable.userId, userId)));
     if (!ancestor) return false;
-    if (ancestor.dueDate) return true;
+    if (ancestor.inheritedValue) return true;
     ancestorId = ancestor.parentId;
   }
   return false;
@@ -322,10 +327,15 @@ export function createTasksHandler(db: Db, devUserId: string) {
           json(res, 400, { error: "Parent task not found", code: "invalid_parent" });
           return true;
         }
+        const contextId = (body.contextId as string | undefined) || null;
+        if (!contextId && !(await hasInheritedValue(db, devUserId, parentId, "contextId"))) {
+          json(res, 400, { error: "A task needs a context, its own or an ancestor's", code: "context_required" });
+          return true;
+        }
         const priority = Number(body.priority);
         const dueDate = body.dueDate ? new Date(String(body.dueDate)) : null;
         // The engine never ranks a priority-1 task with no own or inherited due date.
-        if (priority === 1 && !dueDate && !(await hasInheritedDueDate(db, devUserId, parentId))) {
+        if (priority === 1 && !dueDate && !(await hasInheritedValue(db, devUserId, parentId, "dueDate"))) {
           json(res, 400, { error: "Priority 1 requires a due date", code: "due_date_required" });
           return true;
         }
@@ -335,7 +345,7 @@ export function createTasksHandler(db: Db, devUserId: string) {
             id,
             userId: devUserId,
             parentId,
-            contextId: (body.contextId as string | undefined) ?? null,
+            contextId,
             title,
             priority,
             dueDate,

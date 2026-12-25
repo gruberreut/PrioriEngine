@@ -13,7 +13,7 @@ const existingContexts: ContextItem[] = [
 ];
 
 const defaultArgs = {
-  contexts: [],
+  contexts: existingContexts,
   contextNameTakenOnServer: null,
   addContextDisabled: false,
   submitDisabled: false,
@@ -75,13 +75,24 @@ export const Default: Story = {
   args: defaultArgs,
 };
 
-export const WithExistingContexts: Story = {
-  args: { ...defaultArgs, contexts: existingContexts },
+/** Saving with no context picked or inherited: the context field shows its error, and nothing is submitted. */
+export const ContextRequired: Story = {
+  args: defaultArgs,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Title" }), "Write report");
+    await userEvent.click(canvas.getByRole("button", { name: "Save task" }));
+  },
+};
+
+/** A subtask of a project with a context: shows that context, and saving leaves it inherited. */
+export const InheritedContext: Story = {
+  args: { ...defaultArgs, inheritedContextId: "ctx-3" },
 };
 
 /** 320x568: nothing overflows sideways, also with the new context field open. Priority shows radios. */
 export const SmallPhone: Story = {
-  args: { ...defaultArgs, contexts: existingContexts },
+  args: defaultArgs,
   globals: { viewport: { value: "mobile1" } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -92,12 +103,12 @@ export const SmallPhone: Story = {
 
 /** The context list hasn't loaded, or a context create is being sent: Add is disabled. */
 export const AddContextDisabled: Story = {
-  args: { ...defaultArgs, contexts: existingContexts, addContextDisabled: true },
+  args: { ...defaultArgs, addContextDisabled: true },
 };
 
 /** A task create is being sent: Save is disabled. */
 export const SubmitDisabled: Story = {
-  args: { ...defaultArgs, contexts: existingContexts, submitDisabled: true },
+  args: { ...defaultArgs, submitDisabled: true },
 };
 
 // Priority is the form's own state, so the stories select Urgent the way a user does.
@@ -111,13 +122,13 @@ const chooseUrgent: Story["play"] = async ({ canvasElement }) => {
 
 /** An urgent subtask of a project with a deadline: shows that date, and saving leaves it inherited. */
 export const InheritedDueDate: Story = {
-  args: { ...defaultArgs, contexts: existingContexts, inheritedDueDate: "2027-03-01" },
+  args: { ...defaultArgs, inheritedDueDate: "2027-03-01" },
   play: chooseUrgent,
 };
 
 /** An urgent subtask whose parent couldn't be loaded: the date starts empty, and the user has to pick one. */
 export const NoProposedDueDate: Story = {
-  args: { ...defaultArgs, contexts: existingContexts, getProposedDueDate: () => null },
+  args: { ...defaultArgs, getProposedDueDate: () => null },
   play: chooseUrgent,
 };
 
@@ -128,7 +139,6 @@ export const NoProposedDueDate: Story = {
 export const ContextNameTakenOnServer: Story = {
   args: {
     ...defaultArgs,
-    contexts: existingContexts,
     inheritedContextId: "ctx-sent",
     resolveContextId: (id: string) => (id === "ctx-sent" ? "ctx-1" : id),
     contextNameTakenOnServer: "Learning",
