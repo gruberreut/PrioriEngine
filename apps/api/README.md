@@ -8,7 +8,6 @@ Node.js HTTP API server for Priori.
 |---|---|---|
 | `DATABASE_URL` | `postgresql://localhost/priori_dev` | PostgreSQL connection string |
 | `TEST_DATABASE_URL` | `postgresql://localhost/priori_test` | PostgreSQL connection string used by the real-DB integration tests (`apps/api/test/helpers/db.ts`) |
-| `PRIORI_TASKS_PATH` | `packages/engine/test/data/tasks.example.json` | Path to the task JSON file used by the ranking endpoints |
 
 ## Database setup
 
