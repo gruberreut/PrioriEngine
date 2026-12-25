@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type * as schema from "../db/schema.js";
-import { tasks as tasksTable } from "../db/schema.js";
+import { contexts as contextsTable, tasks as tasksTable } from "../db/schema.js";
 import { isUuid } from "../lib/validation.js";
 import { json, readBody, setCorsHeaders } from "../lib/http.js";
 import { groupTasksByParent, loadTaskResponses, ownOrInheritedValues, queryTasks, toTaskResponses } from "../db/queries.js";
@@ -57,6 +57,16 @@ async function isValidParent(db: Db, userId: string, taskId: string, parentId: u
     .from(tasksTable)
     .where(and(eq(tasksTable.id, parentId), eq(tasksTable.userId, userId)));
   return parent !== undefined;
+}
+
+/** True if `contextId` is one of this user's contexts. */
+async function isUsersContext(db: Db, userId: string, contextId: unknown): Promise<boolean> {
+  if (!isUuid(contextId)) return false;
+  const [context] = await db
+    .select({ id: contextsTable.id })
+    .from(contextsTable)
+    .where(and(eq(contextsTable.id, contextId), eq(contextsTable.userId, userId)));
+  return context !== undefined;
 }
 
 export function createTasksHandler(db: Db, devUserId: string) {
@@ -327,7 +337,12 @@ export function createTasksHandler(db: Db, devUserId: string) {
           json(res, 400, { error: "Parent task not found", code: "invalid_parent" });
           return true;
         }
-        const contextId = (body.contextId as string | undefined) || null;
+        const requestedContextId = body.contextId ?? null;
+        if (requestedContextId !== null && !(await isUsersContext(db, devUserId, requestedContextId))) {
+          json(res, 400, { error: "Context not found", code: "invalid_context" });
+          return true;
+        }
+        const contextId = requestedContextId as string | null;
         if (!contextId && !(await hasInheritedValue(db, devUserId, parentId, "contextId"))) {
           json(res, 400, { error: "A task needs a context, its own or an ancestor's", code: "context_required" });
           return true;

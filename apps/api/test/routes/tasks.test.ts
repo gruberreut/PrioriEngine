@@ -373,6 +373,40 @@ describe("POST /api/tasks", () => {
     }, 2000);
   });
 
+  describe("the context must be one of the user's contexts", () => {
+    async function createTask(userId: string, contextId: unknown) {
+      const id = randomUUID();
+      const handler = createTasksHandler(db, userId);
+      const body = { id, contextId, title: "Water the plants", priority: 3, duration: 20, energyRequired: "low" };
+      const res = await handle(handler, "POST", "/api/tasks", JSON.stringify(body));
+      const storedRows = await db.select().from(tasksTable).where(eq(tasksTable.id, id));
+      return { res, storedRows };
+    }
+
+    it.each([
+      ["an unknown id", randomUUID()],
+      ["a value that isn't a UUID", "not-a-uuid"],
+      ["an empty string", ""],
+      ["a number", 123],
+    ])("rejects %s, and stores nothing", async (_, contextId) => {
+      const user = await seedUser();
+      const { res, storedRows } = await createTask(user.id, contextId);
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "invalid_context" });
+      expect(storedRows).toHaveLength(0);
+    });
+
+    it("rejects another user's context", async () => {
+      const user = await seedUser();
+      const otherUser = await seedUser();
+      const otherUsersContext = await seedContext(otherUser.id, "Garden");
+      const { res, storedRows } = await createTask(user.id, otherUsersContext.id);
+      expect(res.statusCode).toBe(400);
+      expect(res.body()).toMatchObject({ code: "invalid_context" });
+      expect(storedRows).toHaveLength(0);
+    });
+  });
+
   describe("the parent must be one of the user's tasks", () => {
     async function createSubtask(userId: string, fields: { id: string; parentId: unknown }) {
       const handler = createTasksHandler(db, userId);
