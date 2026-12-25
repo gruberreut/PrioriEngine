@@ -15,7 +15,7 @@ One general sentence, not about this diff: "A boolean names the condition it che
 
 Don't read large docs whole. Use what is already in context (the root and area `CLAUDE.md` files), then grep with 2–3 phrasings of the principle over:
 
-- the checks: `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, `scripts/`, `.claude/hooks/`, `.github/workflows/`, and tests that check rules (`grep -rl "Rules" --include='*.test.*'`);
+- the checks: `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, `scripts/` (the doc-path and task checks), `.claude/hooks/` and `.github/workflows/`;
 - the guides: `guidelines/`, `.claude/skills/`, `documentation/PROCESS.md`, `documentation/ARCHITECTURE.md`.
 
 Read only the matching sections. The result is one of:
@@ -48,4 +48,12 @@ Committing still follows `CLAUDE.md` § Branch Workflow.
 
 ## Record the outcome
 
-In the PR's "How AI was used" section, end the line for the correction (or for a slip you caught) with what it led to: `→ check: <file>`, `→ guide: <file>`, `→ task § N` or `→ one-off`. `/harness-review` check 3 uses these tags to skip what was already fixed and to spot a fix that didn't work.
+In the PR's "How AI was used" section, end the line for the correction (or for a slip you caught) with what it led to:
+
+- `→ check: <file>`: a check added or fixed;
+- `→ guide: <file>`: a guide added or changed;
+- `→ rule: <file:line>`: an existing rule broken, with nothing added (no cheap check, and the rule already says it);
+- `→ task § N`: the fix is a task item;
+- `→ one-off`: nothing needed.
+
+`/harness-review` check 3 uses these tags to skip what was already fixed, count repeated breaches of a rule, and spot a fix that didn't work.
