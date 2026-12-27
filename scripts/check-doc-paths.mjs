@@ -119,8 +119,8 @@ export function findStalePaths(docs, repoFiles) {
   });
 }
 
-// `AGENTS.md` § Naming, AGENTS.md § Naming, [`x.md`](../x.md) § 8
-const SECTION_POINTER = /([\w./-]+\.md)`?(?:\]\([^)]*\))?`? § ([^\n]+)/g;
+// Matches "`<file>.md` § <Section>", with or without backticks, also when the file is a link.
+const SECTION_POINTER = /([\w./-]+\.md)`?(?:\]\([^)]*\))?`? § (?=([^\n]+))/g; // a lookahead, so a line's next pointer is found too
 
 const headingsOf = (text) =>
   text
@@ -145,17 +145,20 @@ function startsWithHeading(textAfterSign, headings) {
 /** @param docs [{ file, text }], @param markdownFiles [{ file, text }] every Markdown file a pointer may name */
 export function findStaleSections(docs, markdownFiles) {
   const headingsByFile = new Map(markdownFiles.map(({ file, text }) => [file, headingsOf(text)]));
-  const headingsFor = (docFile, target) =>
-    headingsByFile.get(target) ?? headingsByFile.get(path.posix.join(path.posix.dirname(docFile), target));
+
+  /** The headings of each file the pointer may mean: a shortened name (`lld.md`) can match several. */
+  const candidateHeadings = (docFile, target) => {
+    const exact = headingsByFile.get(target) ?? headingsByFile.get(path.posix.join(path.posix.dirname(docFile), target));
+    if (exact) return [exact];
+    if (target.includes("/") && KNOWN_TOP_LEVEL_DIRS.includes(target.split("/")[0])) return [];
+    return [...headingsByFile].filter(([file]) => file.endsWith(`/${target}`)).map(([, headings]) => headings);
+  };
 
   return docs.flatMap(({ file, text }) =>
     text.split("\n").flatMap((line, index) =>
-      [...line.matchAll(SECTION_POINTER)].flatMap(([, target, textAfterSign]) => {
-        const headings = headingsFor(file, target);
-        // An unknown file is the path check's to report.
-        if (!headings || startsWithHeading(textAfterSign, headings)) return [];
-        return [{ file, line: index + 1, path: `${target} § ${textAfterSign.slice(0, 40)}` }];
-      }),
+      [...line.matchAll(SECTION_POINTER)]
+        .filter(([, target, textAfterSign]) => !candidateHeadings(file, target).some((headings) => startsWithHeading(textAfterSign, headings)))
+        .map(([, target, textAfterSign]) => ({ file, line: index + 1, path: `${target} § ${textAfterSign.slice(0, 40)}` })),
     ),
   );
 }

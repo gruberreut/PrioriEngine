@@ -85,3 +85,12 @@ test("reports a pointer to a section the file doesn't have", () => {
   assert.deepEqual(staleSectionsIn("`AGENTS.md` § Task Trackings"), ["AGENTS.md § Task Trackings"]);
   assert.deepEqual(staleSectionsIn("`apps/web/guidelines/STORE.md` § 9"), ["apps/web/guidelines/STORE.md § 9"]);
 });
+
+test("checks every pointer on a line", () => {
+  assert.deepEqual(staleSectionsIn("`AGENTS.md` § Task Tracking and `AGENTS.md` § Nope"), ["AGENTS.md § Nope"]);
+});
+
+test("checks a pointer that shortens the file's path, and reports one to a missing file", () => {
+  assert.deepEqual(staleSectionsIn("`STORE.md` § 8, `STORE.md` § 99"), ["STORE.md § 99"]);
+  assert.deepEqual(staleSectionsIn("# see tasks/README.md § Rules", "scripts/tasks/x.mjs"), ["tasks/README.md § Rules"]);
+});
