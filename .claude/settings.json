@@ -7,8 +7,8 @@
           {
             "type": "command",
             "if": "Bash(git commit*)",
-            "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/remind-tasks.sh",
-            "statusMessage": "Checking task files..."
+            "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/remind-at-commit.sh",
+            "statusMessage": "Reminding about task files and feedback..."
           },
           {
             "type": "command",

@@ -1,11 +1,11 @@
 ---
 name: learn-from-feedback
-description: Turn the user's review feedback on a commit, diff or PR into a lasting principle and a guard against a repeat — an automatic check where cheap, otherwise a proposed guide. Use whenever the user's feedback asks for a change.
+description: Turn the user's review feedback on a commit, diff or PR into a lasting principle and a guard against a repeat — an automatic check where cheap, otherwise a proposed guide. Use whenever the user's feedback on the work asks for a change, corrects something, suggests a better way, or shows that something was unclear (a question can be feedback).
 ---
 
 # Learn from feedback
 
-Fixing what the user pointed out isn't enough: the same mistake should not reach them again. After each piece of review feedback that asks for a change, fix it, then run these four steps. The decision and its reasons are in `documentation/PROCESS.md` § Documentation.
+Fixing what the user pointed out isn't enough: the same mistake should not reach them again. After each piece of feedback, fix it, then run these four steps. Feedback is any message about the work that asks for a change, corrects something, suggests a better way, or shows that something was unclear, even when it's worded as a question. A question asked only to understand the work, whose answer changes nothing, isn't. The decision and its reasons are in `documentation/PROCESS.md` § Documentation.
 
 ## 1. State the principle
 
@@ -44,6 +44,8 @@ A check catches a mistake only after it's made. When the principle shapes a desi
 - **Any guide**: propose the text, where it goes and its word cost, and wait.
 - A fix that doesn't belong in this PR becomes an item in a task file instead, in the same PR.
 
+Tell the user the result in the same turn, in a line or two: the principle, what already covers it, and the guard you added or propose. Without that, neither of you can see that the steps were skipped.
+
 Committing still follows `AGENTS.md` § Branch Workflow.
 
 ## Record the outcome
@@ -51,7 +53,7 @@ Committing still follows `AGENTS.md` § Branch Workflow.
 In the PR's "How AI was used" section, end the line for the correction (or for a slip you caught) with what it led to:
 
 - `→ check: <file>`: a check added or fixed;
-- `→ guide: <file>`: a guide added or changed;
+- `→ guide: <file>`: a guide added or changed that would prevent the same mistake elsewhere. If the file is only the thing that was corrected, the outcome is `→ one-off`;
 - `→ rule: <file:line>`: an existing rule broken, with nothing added (no cheap check, and the rule already says it);
 - `→ task § N`: the fix is a task item;
 - `→ one-off`: nothing needed.
