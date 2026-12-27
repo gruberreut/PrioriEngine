@@ -22,9 +22,9 @@ If a number was given and no PR is found, say so and stop. If none was given and
 The agent follows these steps when the work on a branch is done and ready to push; the user doesn't need to type `/finish-pr` for it.
 
 1. Update the task files for the completed work, archiving finished ones, as a commit on the branch (`AGENTS.md` § Task Tracking).
-2. Run `/code-review` on the branch. Fix its findings, or raise the ones you disagree with with the user, before pushing.
-3. `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry; flag anything unexpected).
-4. If the review had meaningful findings, show them with the fixes and get the user's approval first. Then push the branch: `git push -u origin <branch>`.
+2. Run `/code-review` on the branch. If it has meaningful findings, fix them in the working tree without committing, show the user the findings, the fixes and any you disagree with, and commit once they approve.
+3. `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry). Stop and ask the user if the branch carries a commit they didn't approve for it, or if the new commits on `main` change the same files.
+4. Push the branch: `git push -u origin <branch>`.
 5. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. In "How AI was used", list only interactions that changed the PR, one short line each, with the user's corrections separate from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
 
 Then audit the new PR as in step 2. The user reviews and merges it on GitHub.
