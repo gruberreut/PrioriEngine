@@ -1,3 +1,7 @@
+## Summary
+
+<!-- 2–3 lines: what changed, how it was verified, known gaps (or "none"). The detail goes in the sections below. -->
+
 ## Why
 
 <!-- The problem or goal. Link the task section (e.g. § 46). -->
@@ -8,7 +12,10 @@
 
 ## How I verified it
 
-<!-- Tests run, Storybook stories reviewed, manual checks. -->
+<!-- Tests run, Storybook stories reviewed, manual checks.
+Keep the line below and answer it: "yes", with the flows and widths checked, or "no", with the reason. -->
+
+**Tried in the running app:** yes / no, because …
 
 ## How AI was used (prompts, what it got right, what I corrected)
 

@@ -1,6 +1,6 @@
 ---
 name: finish-pr
-description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, the divergence check, then push (asking the user first only if the review had meaningful findings) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
+description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, trying UI changes in the running app, the divergence check, then push (asking the user first only if the review had meaningful findings) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
 argument-hint: "[pr-number]"
 ---
 
@@ -23,9 +23,10 @@ The agent follows these steps when the work on a branch is done and ready to pus
 
 1. Update the task files for the completed work, archiving finished ones, as a commit on the branch (`AGENTS.md` § Task Tracking).
 2. Run `/code-review` on the branch. If it has meaningful findings, fix them in the working tree without committing, show the user the findings, the fixes and any you disagree with, and commit once they approve.
-3. `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry). Stop and ask the user if the branch carries a commit they didn't approve for it, or if the new commits on `main` change the same files.
-4. Push the branch: `git push -u origin <branch>`.
-5. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. In "How AI was used", list only interactions that changed the PR, one short line each, with the user's corrections separate from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
+3. If the branch changes `apps/web`, or API behaviour the UI shows, try it in the running app (`npm run dev`; the `/run` skill or Claude in Chrome): go through each changed flow at a phone width and a desktop width. Tell the user what you checked, with screenshots where the layout changed. Then stop the servers you started and delete the test data you created. Handle a problem you find as a finding in step 2. If the branch has no such change, or the app can't be run, the PR says "no" and why. Storybook review stays the user's.
+4. `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry). Stop and ask the user if the branch carries a commit they didn't approve for it, or if the new commits on `main` change the same files.
+5. Push the branch: `git push -u origin <branch>`.
+6. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. "Summary" is 2–3 lines, and "Tried in the running app" gives the result of step 3. In "How AI was used", list only interactions that changed the PR, one short line each, with the user's corrections separate from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
 
 Then audit the new PR as in step 2. The user reviews and merges it on GitHub.
 
@@ -34,6 +35,8 @@ Then audit the new PR as in step 2. The user reviews and merges it on GitHub.
 Run `git fetch origin` first. If the PR's `headRefName` isn't the current branch, compare against `origin/<headRefName>` instead of `HEAD` below, and say so.
 
 **a. PR template.** Read `.github/pull_request_template.md`. For every `##` section in it, check the PR body has the same heading with real content under it. A section counts as a gap if it is missing, empty, or holds only the template's `<!-- ... -->` placeholder comment (strip HTML comments before judging). List the gaps. If there are any, offer to fill them: draft the content from the commits and diff, show the user the **complete new body**, and run `gh pr edit <number> --body-file <file>` only after they approve it. Write the file to the scratchpad directory.
+
+**a1. Summary and running app.** "Summary" is 2–3 lines covering what changed, how it was verified and known gaps. "How I verified it" has the "Tried in the running app" line, answered "yes" with the flows and widths checked, or "no" with a reason. For a PR that changes `apps/web`, or API behaviour the UI shows, the reason must say why the app couldn't be tried. List what's missing with the gaps from a.
 
 **a2. Feedback outcomes.** In "How AI was used", every correction and every slip ends with what it led to (`→ check:`, `→ guide:`, `→ rule:`, `→ task § N` or `→ one-off`; `.claude/skills/learn-from-feedback/SKILL.md`). List the lines without one, and offer to add them the same way as in a.
 
