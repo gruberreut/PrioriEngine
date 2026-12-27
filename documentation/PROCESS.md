@@ -224,8 +224,17 @@ Coding conventions for components (presentational vs page/container, props in an
 - **Why:** both files load in every session, so each word costs context everywhere, and long files dilute the rules that matter. Moving text between the two files saves nothing.
 - **Rejected:** keeping the reasoning next to each rule. It is needed only when a rule changes, and this file already holds it.
 
-**Design docs get a linked task.** A new design doc under `documentation/techDesign/<topic>/` gets a task section in the same change. The section links to the doc, and the doc names its section (file and number) near the top. Rule: `AGENTS.md` § Task Tracking.
+**Design docs get a linked task.** A new design doc under `documentation/techDesign/<topic>/` gets a task section in the same change. The section links to the doc, and the doc names its section (its number, since § 73) near the top. Rule: `AGENTS.md` § Task Tracking.
 - **Why:** a design that no task points to is easily forgotten, and a task without its design loses the decisions behind it. Linking both ways means each can be found from the other. When the rule was applied to the existing designs, it showed that the user-provisioning plan had been archived as done but never implemented (§ 54).
+
+**Design docs and task sections start from templates.** `documentation/templates/` holds `hld.md`, `lld.md` and `task-section.md`. A design doc opens, under its title, with the fixed lines `Tracked in: § N` and `Status: draft` or `Status: approved`, with a blank line between them so that they don't render as one, and ends with "Verified by". Rule: `AGENTS.md` § Task Tracking. Decided in § 73.
+- **Why:** the existing design docs each stated their section and status differently, and one named no section, so neither could be searched for. The status line shows whether the approval that implementation waits for has been given.
+- **Fixed lines hold one value each.** Anything more, such as a second section that continues the work, goes in the paragraph below them, so the lines stay searchable.
+- **Existing docs got the two lines only.** They are approved, so their other sections weren't renamed or added to match the template.
+- **Rejected:**
+  - Templates inside `documentation/techDesign/`. A search over the design docs would match them.
+  - The task template inside `tasks/`. The task scripts treat every file there except the README as a task section.
+  - A CI check on the two lines. There are few design docs and new ones start as a copy. Add one if a doc loses its lines.
 
 **HLD, then LLD, then implementation.** Design docs are either `hld.md` (high-level design: decisions, flow, and which components, endpoints and tables are reused, extended or added) or `lld.md` (low-level design: API signatures, data objects, DB table structures, UI components). When a task attached to an HLD is started, its first step is writing the LLD and getting it approved; implementation waits for that approval. Rule: `AGENTS.md` § Task Tracking.
 - **Why:** an HLD settles direction but leaves the details open. Writing and approving the LLD first means the user sees and discusses those details before anything is built, which is the same reason as approval before execution (§ Approval and pacing). Separate file names also say what level of detail a doc has, which a generic `design.md` didn't.

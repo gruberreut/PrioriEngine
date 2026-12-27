@@ -22,7 +22,7 @@ Each task section is one file, in the directory of its category. The file name h
 
 - **Change a priority:** rename the file (`git mv`), e.g. `p2-…` to `p1-…`.
 - **Make a task wait:** add a line `**Blocked by:** § N`, or `**Not before:** YYYY-MM-DD`.
-- **Add a task:** create a file, with its number from `scripts/tasks/next-task-number.sh section` (or `bug`).
+- **Add a task:** copy [`documentation/templates/task-section.md`](../documentation/templates/task-section.md), with its number from `scripts/tasks/next-task-number.sh section` (or `bug`).
 - **Finish a task:** tick its items and `git mv` the file into `done/`.
 
 How work is chosen and kept consistent is in [`AGENTS.md`](../AGENTS.md) § Task Tracking; the reasoning behind the rules is in [`documentation/PROCESS.md`](../documentation/PROCESS.md) § Task tracking.
