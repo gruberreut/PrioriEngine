@@ -33,7 +33,7 @@ In this order:
 
 1. **An automatic check**: a lint rule, test, CI script, hook or `/finish-pr` audit step. For a check that missed it, fix that check.
 2. **A guide loaded only when needed**: `guidelines/` (or the area's own, such as `apps/web/guidelines/`), a skill, `documentation/PROCESS.md`.
-3. **The always-loaded files** (`CLAUDE.md`, `AGENTS.md`), only as a last resort, with an estimate of the words added. The user's project memory holds only how the user likes to work with the agent, never project rules.
+3. **The always-loaded files** (`CLAUDE.md`, `AGENTS.md`), only as a last resort, with an estimate of the words added. Never the user's project memory, not even for how the user likes to work with the agent.
 
 A check catches a mistake only after it's made. When the principle shapes a design choice (which layer owns some logic, how a component is split), where a rejection after the fact wastes the work, also propose a one-line guide (`/harness-review` § Balance).
 
@@ -46,7 +46,7 @@ A check catches a mistake only after it's made. When the principle shapes a desi
 
 Tell the user the result in the same turn, in a line or two: the principle, what already covers it, and the guard you added or propose. Without that, neither of you can see that the steps were skipped.
 
-Committing still follows `AGENTS.md` § Branch Workflow.
+Committing still follows `AGENTS.md` § Execution Approval Policy.
 
 ## Record the outcome
 

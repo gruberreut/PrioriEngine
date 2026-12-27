@@ -15,7 +15,7 @@ Run from the repository root.
 ```bash
 npm test -w @priori/web            # vitest run
 npm run test:coverage -w @priori/web
-npm run lint -w @priori/web        # eslint (zero warnings) + stylelint (src/**/*.module.css)
+npm run lint -w @priori/web        # eslint (zero warnings) + stylelint (src/**/*.css)
 npm run lint:css -w @priori/web    # stylelint only
 npm run build -w @priori/web       # tsc -b (type-check) + vite build; there is no separate typecheck script
 ```
@@ -92,6 +92,8 @@ import userEvent from "@testing-library/user-event";
 
 Every component has a story file next to it; only Pages and Containers may go without one. `src/storybookRules.test.ts` checks this, the story titles, the callbacks and the `useState` rule below.
 
+The user runs Storybook; never start it yourself (nor with `/run`). Use the running one, and if it isn't running, ask the user to start it.
+
 **Look at each changed story before asking for a review:** in light mode, in dark mode and at 320px wide. Check that it shows what it's meant to demonstrate, and that new visuals match the existing ones.
 
 ### Story hierarchy
@@ -105,7 +107,7 @@ Every callback prop logs to the actions panel: `argTypes: { onSelect: { action: 
 
 ### Story structure
 
-Every story file must declare a `defaultArgs` object near the top of the file. It mirrors the component's prop defaults exactly — required props use a representative sample fixture; optional props with no component-level default are omitted. The first story (`Default`) always uses `defaultArgs` directly, ensuring every control in the controls tab shows a meaningful value.
+Every story file must declare a `defaultArgs` object near the top of the file. It mirrors the component's prop defaults exactly — required props use a representative sample fixture; optional props with no component-level default are omitted. The first story uses `defaultArgs` directly, so every control in the controls tab shows a meaningful value. `Default` is a good name for it, but not required: a name that says which state it shows (`Unchecked`, `Off`) is fine too. `src/storybookRules.test.ts` checks `defaultArgs` and the first story, except for Pages, Containers and components without props.
 
 All other stories spread `defaultArgs` and override only the prop(s) they demonstrate:
 
@@ -170,7 +172,7 @@ All visual values live in `apps/web/src/styles/tokens.css`, in three layers:
 - **Layer 2 — semantic roles** (`--color-*`, `--space-*`, `--radius-*`, `--shadow-*`, `--control-height-*`, `--focus-ring*`, `--motion-*`): what a value *means*. Mode-aware — the light block, the `[data-theme='dark']` block and the `prefers-color-scheme` block must stay in parity (enforced by `src/styles/tokens.parity.test.ts`).
 - **Layer 3 — component tokens** (`--<component>-*`): per-component knobs, one labelled group per component, in the same file.
 
-**Rule: a `*.module.css` file references Layer 3 only.** Never `var(--color-*)` directly from a component; `src/styles/layer3.test.ts` checks this for components that have a Layer-3 group. This is what allows one component's design to be adjusted without touching any other.
+**Rule: a `*.module.css` file references Layer 3 only.** Never `var(--color-*)` directly from a component; `src/styles/layer3.test.ts` checks this; the components it lists as not migrated yet are § 10.24. This is what allows one component's design to be adjusted without touching any other.
 
 When building or restyling a component:
 

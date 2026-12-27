@@ -19,10 +19,16 @@ Rules for any AI coding agent in this repository. The reasons behind them are in
 - If approval is ambiguous, ask for a clear "approve execution".
 - Commit needs approval, which also covers the push and the PR when `/code-review` has no meaningful findings. Otherwise, show the findings and the fixes, and ask again. Never merge a PR.
 
+## Working with the user
+
+- Ask one open question per message, and wait for the answer before asking the next.
+- Describe a task section in words, with its number only in parentheses.
+- When planning, check the real state of the repo and point out what's missing, not only what was asked.
+- Run slow checks that don't depend on each other at the same time, and never skip one.
+
 ## Naming
 
 - The product name is undecided: write **TempAppName** wherever it would appear (UI copy, docs, commit messages). Don't reintroduce "Tendril", which another company uses. Internal identifiers such as the `--tendril-*` prefix stay until § 41.
-- The ranking engine in `packages/engine` is **Priori Engine**.
 
 ## Names in code
 
@@ -48,11 +54,11 @@ Production code defines correct behaviour; tests verify it. When a test fails, f
 ## Branch Workflow
 
 - Branch from an up-to-date `main` (`git fetch origin`; local `main` matches `origin/main`), named `<type>/<short-description>`.
-- Every change reaches `main` through a PR, which the user reviews and merges. Finishing steps: `.claude/skills/finish-pr/SKILL.md`.
+- Every change reaches `main` through a PR, which the user reviews and merges. When a branch is ready to push, follow `guidelines/FINISHING_A_BRANCH.md`.
 
 ## Architecture Documentation
 
-Record each architecture decision in `documentation/ARCHITECTURE.md` in the same commit: what was decided, why, and the alternatives rejected. Mark a superseded decision as superseded; don't delete it.
+Record each architecture decision in `documentation/ARCHITECTURE.md` in the same commit: what was decided, why, and the alternatives rejected. While a decision is still being discussed, don't write it down; once it's settled and work starts, record it in the task section first. Mark a superseded decision as superseded; don't delete it.
 
 ## Process Decisions
 

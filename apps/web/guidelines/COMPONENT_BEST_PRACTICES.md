@@ -13,8 +13,8 @@ Before writing any component, decide which type it is. Never mix them.
 | **Suffix** | none | `Page` or `Container` |
 | **Inputs** | props only | props + may own state |
 | **Outputs** | `on*` event callbacks | event callbacks or direct handler calls |
-| **State** | only for internal display tracking (open/closed, hover) — and only when truly necessary | owns business/async state: fetch results, loading flags, errors |
-| **Data fetching** | never | yes — via hooks or directly |
+| **State** | only for internal display tracking (open/closed, hover) — and only when truly necessary | owns UI state (form fields, open dialogs, carousel position); reads server data from the store |
+| **Data fetching** | never | only through `data/` hooks, never `services/` or `fetch` |
 | **Storybook story** | yes | optional |
 
 **Default to presentational.** Promote to Container only when a component genuinely needs to own state that has no meaning to its parent. Promote to Page when it owns a full route's state.
@@ -27,7 +27,7 @@ Before writing any component, decide which type it is. Never mix them.
 
 - Presentational components never reach outside themselves for data.
 - State is the exception, not the default. A component that needs `useState` for anything beyond visual display (e.g. open/closed, hover) is accumulating logic that belongs in a Container.
-- Business state — API responses, loading, errors, user session data — always lives in a `Page` or `Container`.
+- Server data lives in the store, never in component state. A `Page` or `Container` reads it, with its loading flag, through a `data/` hook, changes it by calling a function the hook returns, and re-renders when the store changes. Rules: `apps/web/guidelines/STORE_BEST_PRACTICES.md`. Pages that still fetch for themselves move to the store with § 30.
 
 ---
 
@@ -41,17 +41,17 @@ No suffix. Name describes what it renders.
 | Component file | `PascalCase.tsx` |
 | Props interface | `{ComponentName}Props` |
 | Story file | `PascalCase.stories.tsx` |
-| Component folder (if multi-file) | `PascalCase/index.ts` |
+| Component folder | `PascalCase/`, with no `index.ts`: re-exports aren't allowed |
 
 ### Page
-One per route. Owns the full page's async and business state.
+One per route. Connects the store to the page's components, and owns the page's UI state.
 
 | Artifact | Convention |
 |----------|-----------|
 | Component file | `{Name}Page.tsx` |
 
 ### Container
-Mid-level. Owns state or fetch logic but is not a full page. Use sparingly — most components should be presentational.
+Mid-level. Owns UI state or reads the store, but is not a full page. Use sparingly — most components should be presentational.
 
 | Artifact | Convention |
 |----------|-----------|
@@ -67,6 +67,14 @@ Mid-level. Owns state or fetch logic but is not a full page. Use sparingly — m
 - Visual variants are a string union prop with a default, not booleans: `flavor?: "flat" | "outlined"`, not `outlined?: boolean`. A third variant then extends the union instead of changing the API. Each variant is its own CSS class.
 - Pass data, not IDs. A component receives what it needs to render, not a key to look it up.
 - More than ~5 props is a signal to consider splitting the component.
+
+### When to extract a component
+
+While working on a component, tell the user when a block in it is ready to become its own component. Any one of these is enough:
+
+- It has its own distinct set of props and could stand alone.
+- The same pattern appears in more than one component.
+- It's complex enough to hide the parent's structure.
 
 ---
 
