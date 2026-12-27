@@ -26,7 +26,7 @@ The engine processes a JSON task tree through four sequential stages:
 
 ## Testing
 
-Tests live in `packages/engine/test/`. JSON fixtures are in `test/fixtures/` (structured scenarios) and `test/data/tasks.example.json` (realistic sample). Coverage thresholds: 100% lines/functions/statements, 95% branches — enforced by `vitest run --coverage`.
+Tests live in `packages/engine/test/`. JSON fixtures are in `test/fixtures/` (structured scenarios) and `test/data/tasks.example.json` (realistic sample). Coverage thresholds: 100% lines/functions/statements, 95% branches — enforced in CI by `npm run test:coverage` (plain `npm test` doesn't check them).
 
 ## Commands
 
