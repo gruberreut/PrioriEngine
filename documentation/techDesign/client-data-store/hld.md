@@ -1,10 +1,10 @@
 # Client data store — HLD
 
-Tracked in: § 56
+Tracked in: § 56, § 30, § 31, § 42, § 97
 
 Status: approved
 
-§ 56 is done; the later moves are in § 30. This is the high-level design. The low-level design (`lld.md`, next to this file) is written and approved before implementation starts.
+This is the high-level design. The low-level design (`lld.md`, next to this file) is written and approved before implementation starts.
 
 **Since § 10.11:** contexts have no `slideIndex`. The server assigns `creationOrder` (an identity column) instead, and the list is sorted by it; the web picks each context's tint from its position in the list (`documentation/ARCHITECTURE.md` § Context theming). Where this document says `slideIndex`, read `creationOrder`: the store handles it the same way (`null` on an optimistic row, sorted last, the server's value wins). The `MAX + 1` formula and its concurrency risk are gone.
 

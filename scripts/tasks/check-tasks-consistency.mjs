@@ -7,8 +7,8 @@
 import path from "node:path";
 import { BLOCKED_BY, LOOKS_LIKE_CHECKBOX, isFullyTicked, parseTaskSections, readTaskFiles } from "./task-sections.mjs";
 
-/** A blocker's explanation is the text line right after it: not blank, not an item and not another field line. */
-const isBlockerExplanation = (line) => Boolean(line?.trim()) && !LOOKS_LIKE_CHECKBOX.test(line) && !/^\*\*[^*]+:\*\*/.test(line);
+/** A blocker's explanation is the text line right after it: not blank, not an item, not another field line and not a comment left from the template. */
+const isBlockerExplanation = (line) => Boolean(line?.trim()) && !LOOKS_LIKE_CHECKBOX.test(line) && !/^(\*\*[^*]+:\*\*|\s*<!--)/.test(line);
 
 /** Checked here and not in parseTaskSections, so that a missing explanation doesn't stop the task index. */
 function findUnexplainedBlockers(taskFiles, sections) {

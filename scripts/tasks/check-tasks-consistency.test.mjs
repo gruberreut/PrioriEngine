@@ -104,7 +104,7 @@ test("reports a Blocked by line it can't read", () => {
 test("reports a Blocked by line with no explanation on the next line", () => {
   const blocked = (afterBlockedBy) => ({ "tech/p2-80-tech-slug.md": `## 80. Title\n\n**Blocked by:** § 76\n${afterBlockedBy}` });
   assert.deepEqual(problemsWith(blocked("The app check settles the data first.\n\n- [ ] One\n")), []);
-  for (const afterBlockedBy of ["\nWhy, after a blank line.\n", "- [ ] One\n", "**Not before:** 2027-02-01\n", ""]) {
+  for (const afterBlockedBy of ["\nWhy, after a blank line.\n", "- [ ] One\n", "**Not before:** 2027-02-01\n", "<!-- Why it must wait. -->\n", ""]) {
     assertOnlyProblem(blocked(afterBlockedBy), /has no explanation/);
   }
 });

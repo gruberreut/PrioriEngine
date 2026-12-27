@@ -264,8 +264,6 @@ This feature's own migration (`npm run db:generate -w @priori/api`) adds only `t
 - § 55 (subtasks can inherit energy and location), which depended on bug § 10.8 (stored subtasks didn't inherit when ranked; fixed)
 - § 48 if it lands first: the new parent-tasks query goes in `db/sharedQueries/tasks.ts`
 
-Related but not blocking: § 49 (parent/child priority), § 50 (priority signal; this feature ships its interim), § 51 (recurrence; this feature flags it).
-
 ## Explicitly deferred
 
 - Follow-up AI instructions on the review screen
@@ -279,3 +277,11 @@ Related but not blocking: § 49 (parent/child priority), § 50 (priority signal;
 - Allowance period and size, and this feature's unit thresholds by input length (AI integration doc).
 - Whether the app's model (AI integration doc) holds up on this feature's evaluation set.
 - The values of the shared default priority and duration (§ 50).
+
+## Follow-up tasks
+
+- § 10.8: stored subtasks didn't inherit context or due date when ranked, found while designing inheritance.
+- § 49: how parent and child priorities relate, since priority isn't inherited.
+- § 50: priority signal quality, since a middle default for every task weakens the ranking. This feature ships its interim.
+- § 51: recurring tasks, which this feature only flags.
+- § 55: subtasks can inherit energy and location. Also a prerequisite (above).
