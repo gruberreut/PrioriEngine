@@ -1,8 +1,8 @@
 # Store Best Practices
 
-Permanent reference for server data in `apps/web`. Applies to every entity the store holds, now and later (§ 30 tasks and ranking, § 42 context rename and archive, new entities). The reasoning behind these rules is in [`documentation/techDesign/client-data-store/hld.md`](../documentation/techDesign/client-data-store/hld.md).
+Permanent reference for server data in `apps/web`. Applies to every entity the store holds, now and later (§ 30 tasks and ranking, § 42 context rename and archive, new entities). The reasoning behind these rules is in [`documentation/techDesign/client-data-store/hld.md`](../../../documentation/techDesign/client-data-store/hld.md).
 
-The concrete design is in [`lld.md`](../documentation/techDesign/client-data-store/lld.md) (§ 56). Contexts, task create and reading one task are in the store; the rest of tasks, and ranking results, come with § 30.
+The concrete design is in [`lld.md`](../../../documentation/techDesign/client-data-store/lld.md) (§ 56). Contexts, task create and reading one task are in the store; the rest of tasks, and ranking results, come with § 30.
 
 The store is the TanStack Query cache, plus one `data/` module per entity that holds that entity's rules.
 

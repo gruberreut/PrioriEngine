@@ -33,7 +33,7 @@ styles/       design tokens (tokens.css), token tests and the token docs pages
 
 ## How it's built
 
-- **Presentational vs. container components.** Components take props in and report out through `on*` callbacks; pages and containers (explicit `…Page` suffix) own data and state. The two never mix. See [`guidelines/COMPONENT_BEST_PRACTICES.md`](../../guidelines/COMPONENT_BEST_PRACTICES.md).
+- **Presentational vs. container components.** Components take props in and report out through `on*` callbacks; pages and containers (explicit `…Page` suffix) own data and state. The two never mix. See [`apps/web/guidelines/COMPONENT_BEST_PRACTICES.md`](guidelines/COMPONENT_BEST_PRACTICES.md).
 - **Three-layer design tokens.** A raw palette, semantic roles (with light and dark modes), and per-component tokens, all in `src/styles/tokens.css`; component CSS only references its own component's tokens. Rationale in [`documentation/ARCHITECTURE.md`](../../documentation/ARCHITECTURE.md) § Frontend.
 - **CSS Modules, mobile-first.** One module per component, no inline styles; base rules are the mobile layout and `@media (width >= …)` layers on larger screens.
 - **Storybook-first.** Every component has stories (with all callbacks wired to the actions panel) and is reviewed in Storybook before it's used in a page.

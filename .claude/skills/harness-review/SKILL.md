@@ -17,7 +17,7 @@ Collect:
 
 - **Always-loaded context:** the root `CLAUDE.md`, `AGENTS.md` (imported by it), and the user's project memory index `~/.claude/projects/<project>/memory/MEMORY.md`. The memory files the index points to are loaded when recalled.
 - **Area guides:** `apps/web/AGENTS.md`, `apps/api/AGENTS.md`, `packages/engine/AGENTS.md`, each imported by the `CLAUDE.md` next to it (loaded only when working in that folder).
-- **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `documentation/PROCESS.md`, `.github/pull_request_template.md`.
+- **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `apps/web/guidelines/*.md`, `documentation/PROCESS.md`, `.github/pull_request_template.md`.
 - **Sensors:** `.claude/settings.json` and `.claude/hooks/`, `.github/workflows/`, `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, the `typecheck`/`test`/`lint` scripts in each `package.json`, `.npmrc`, and the GitHub ruleset on `main` (`gh api repos/{owner}/{repo}/rulesets`, then each ruleset by id).
 - **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last review row's "review PR #N". If that PR's `mergedAt` is empty (not merged, or the number is wrong), stop and tell the user rather than guess the window.
 

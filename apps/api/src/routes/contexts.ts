@@ -15,7 +15,7 @@ interface CreateContextInput {
   name: string; // trimmed, non-empty
 }
 
-// The create contract (guidelines/STORE_BEST_PRACTICES.md § 8, client-data-store LLD § 8).
+// The create contract (apps/web/guidelines/STORE_BEST_PRACTICES.md § 8, client-data-store LLD § 8).
 type CreateContextOutcome =
   | { kind: "created"; context: ContextRow }
   | { kind: "retry"; context: ContextRow } // same id, same user, same name: idempotent

@@ -24,7 +24,7 @@ npm run build -w @priori/web       # tsc -b (type-check) + vite build; there is 
 
 - Implement one component at a time, and start the next only after the user approves the current one.
 - Components take props as inputs and give `on*` callbacks as outputs. State is only for internal display tracking, and only when needed.
-- Every component is either Presentational (no suffix) or a Page/Container (explicit suffix), never both. Before creating one, read `guidelines/COMPONENT_BEST_PRACTICES.md`, which has the distinction and the naming conventions.
+- Every component is either Presentational (no suffix) or a Page/Container (explicit suffix), never both. Before creating one, read `apps/web/guidelines/COMPONENT_BEST_PRACTICES.md`, which has the distinction and the naming conventions.
 
 ## Web frontend layout (`apps/web/src/`)
 
@@ -69,7 +69,7 @@ Server data (contexts now; tasks and ranking results later) goes through the cli
 - Components never catch backend errors and never use `mutateAsync`. User-correctable errors come from the hook's return value; technical errors go to the central dialog.
 - Pure domain rules (no React, no I/O) live in `src/domain/` (see § Layers).
 
-The full rules and their reasons are in [`guidelines/STORE_BEST_PRACTICES.md`](../../guidelines/STORE_BEST_PRACTICES.md), and the design in `documentation/techDesign/client-data-store/lld.md`.
+The full rules and their reasons are in [`apps/web/guidelines/STORE_BEST_PRACTICES.md`](guidelines/STORE_BEST_PRACTICES.md), and the design in `documentation/techDesign/client-data-store/lld.md`.
 
 ## Tests
 

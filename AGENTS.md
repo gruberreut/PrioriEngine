@@ -11,7 +11,7 @@ Rules for any AI coding agent in this repository. The reasons behind them are in
 | `apps/web/` | Web UI (React, Vite, Storybook) | web work: `apps/web/AGENTS.md` |
 | `tasks/` | Task sections and bugs, one file each | creating, numbering, referencing or archiving one: `tasks/README.md` |
 | `documentation/` | `ARCHITECTURE.md`, `PROCESS.md`, design docs in `techDesign/<topic>/` | recording a decision or changing a rule |
-| `guidelines/` | Conventions with examples | naming (`guidelines/NAMING.md`), components (`guidelines/COMPONENT_BEST_PRACTICES.md`), the client store (`guidelines/STORE_BEST_PRACTICES.md`) |
+| `guidelines/` | Conventions shared by several areas; one area's are in its own `guidelines/` | naming: `guidelines/NAMING.md` |
 
 ## Execution Approval Policy
 
