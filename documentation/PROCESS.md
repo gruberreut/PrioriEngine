@@ -137,6 +137,7 @@ Coding conventions for components (presentational vs page/container, props in an
 - **Why:** PRs #22 and #23 weren't tried in the running app and said so only in passing, which was easy to miss, so § 76 has to do that check later. A required line makes skipping it a visible decision, and the summary puts known gaps where the reviewer starts reading.
 - **The user's part stays:** the review on GitHub is the final check, and Storybook review is the user's own.
 - **A "Summary" heading** rather than unheaded opening lines, because `/finish-pr` checks the description by its headings.
+- **A throwaway database** for the check, because the API can't delete a context, so test contexts would stay in the user's dev database.
 - **Screenshots are shown to the user in the session,** not attached to the PR: `gh` can't upload images to a description, and committing them would leave files in the repo that go out of date.
 - **Rejected:**
   - Requiring "yes" for every PR. A docs-only change has nothing to try.
