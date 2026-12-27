@@ -2,7 +2,7 @@
 
 Found by an external review of the § 56 / § 69 work: the web tests stub `fetch` and the API tests call handlers directly, so nothing checks that the web app and the API work together. § 76 checks that by hand once; this section makes it a check on every PR.
 
-It also gives the agent a repeatable way to try a change in the running app the way a user would (user, reviewing § 78). Until then, `.claude/skills/finish-pr/SKILL.md` § 1a step 3 does it by hand in a browser, with instructions for the port, the database and the window width. Playwright turns those into configuration.
+It also gives the agent a repeatable way to try a change in the running app the way a user would (user, reviewing § 78). Until then, `.claude/skills/finish-pr/SKILL.md` § 1a (Running app) does it by hand in a browser, with instructions for the port, the database and the window width. Playwright turns those into configuration.
 
 **Open issues, to settle with the user before the setup:**
 
@@ -26,7 +26,7 @@ It also gives the agent a repeatable way to try a change in the running app the 
 
 **Use it to check each change:**
 
-- [ ] Replace the by-hand instructions in `.claude/skills/finish-pr/SKILL.md` § 1a step 3: the agent writes or extends a scenario for each changed flow, runs it at both sizes, and looks at the screenshots itself, since a script only catches what it was told to check. Keep the by-hand check for what a scenario can't cover
+- [ ] Replace the by-hand instructions in `.claude/skills/finish-pr/SKILL.md` § 1a (Running app): the agent writes or extends a scenario for each changed flow, runs it at both sizes, and looks at the screenshots itself, since a script only catches what it was told to check. Keep the by-hand check for what a scenario can't cover
 - [ ] The "Tried in the running app" line names the scenarios that ran and links to the screenshots. Update `.github/pull_request_template.md`, the audit in `/finish-pr` § 2, and the decision in `documentation/PROCESS.md` § Branch and PR workflow, which says why screenshots aren't on the PR today
 
 **Verified by:** the job is green on its PR, a throwaway change that breaks one journey turns it red, and the next web PR's "Tried in the running app" line names its scenarios and links to the screenshots.

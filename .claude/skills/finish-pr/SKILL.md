@@ -1,6 +1,6 @@
 ---
 name: finish-pr
-description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, trying UI changes in the running app, the divergence check, then push (asking the user first only if the review had meaningful findings) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
+description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, the user's feedback, /code-review, trying UI changes in the running app, the divergence check, then push (asking the user first only if the review had meaningful findings) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
 argument-hint: "[pr-number]"
 ---
 
@@ -19,21 +19,22 @@ If a number was given and no PR is found, say so and stop. If none was given and
 
 ## 1a. No PR yet: finish the branch
 
-The agent follows these steps when the work on a branch is done and ready to push; the user doesn't need to type `/finish-pr` for it.
+The agent follows these steps when the work on a branch is done and ready to push; the user doesn't need to type `/finish-pr` for it. Refer to a step by its name, not its number.
 
-1. Update the task files for the completed work, archiving finished ones, as a commit on the branch (`AGENTS.md` § Task Tracking).
-2. Run `/code-review` on the branch. If it has meaningful findings, fix them in the working tree without committing, show the user the findings, the fixes and any you disagree with, and commit once they approve.
-3. If the branch changes `apps/web`, or API behaviour the UI shows, try it in the running app (the `/run` skill or Claude in Chrome). Otherwise, or if the app can't be run, the PR says "no" and why. Storybook review stays the user's.
+1. **Task files.** Update the task files for the completed work, archiving finished ones, as a commit on the branch (`AGENTS.md` § Task Tracking).
+2. **Feedback.** Go through the user's messages since the branch started and list each piece of feedback on the work, as `.claude/skills/learn-from-feedback/SKILL.md` defines it. Run that skill now for any that hasn't been through it. Then show the user a table with one row each: the feedback, its principle, the existing rule or check you found (or "none"), and the guard or outcome. Say so if there was no feedback.
+3. **Review.** Run `/code-review` on the branch. If it has meaningful findings, fix them in the working tree without committing, show the user the findings, the fixes and any you disagree with, and commit once they approve.
+4. **Running app.** If the branch changes `apps/web`, or API behaviour the UI shows, try it in the running app (the `/run` skill or Claude in Chrome). Otherwise, or if the app can't be run, the PR says "no" and why. Storybook review stays the user's.
    - **Server:** port 3001 must be free first (`lsof -i :3001`). The web server always calls the API there, so another checkout's API would answer instead of this branch's. If it's taken by a server you didn't start, ask the user to stop it.
    - **Data:** use a throwaway database, not the user's `priori_dev`. `createdb priori_app_check`, then run `npm run db:migrate -w @priori/api`, `npm run db:seed -w @priori/api` and `npm run dev`, each with `DATABASE_URL=postgresql://localhost/priori_app_check`.
    - **Flows:** go through each changed flow at 360px and 1280px wide. Confirm the width with `window.innerWidth`: a desktop browser window may not go as narrow as 360px, and then needs device emulation or a narrow iframe.
-   - **Problems:** handle one as a finding in step 2. After any later change to the UI or the API, go through the flows it affects again.
+   - **Problems:** handle one like a finding in the Review step. After any later change to the UI or the API, go through the flows it affects again.
    - **Afterwards:** tell the user what you checked, with screenshots where the layout changed. Stop the servers you started and `dropdb priori_app_check`.
-4. `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry). Stop and ask the user if the branch carries a commit they didn't approve for it, or if the new commits on `main` change the same files.
-5. Push the branch: `git push -u origin <branch>`.
-6. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. "Summary" is 2–3 lines, and "Tried in the running app" gives the result of step 3. In "How AI was used", list only interactions that changed the PR, one short line each, with the user's corrections separate from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
+5. **Divergence.** `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry). Stop and ask the user if the branch carries a commit they didn't approve for it, or if the new commits on `main` change the same files.
+6. **Push.** Push the branch: `git push -u origin <branch>`.
+7. **PR.** Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. "Summary" is 2–3 lines, and "Tried in the running app" gives the result of the Running app step. In "How AI was used", list only interactions that changed the PR, one short line each, with the user's corrections separate from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
 
-Then audit the new PR as in step 2. The user reviews and merges it on GitHub.
+Then audit the new PR as in § 2. The user reviews and merges it on GitHub.
 
 ## 2. OPEN — audit for merge readiness
 
@@ -41,9 +42,9 @@ Run `git fetch origin` first. If the PR's `headRefName` isn't the current branch
 
 **a. PR template.** Read `.github/pull_request_template.md`. For every `##` section in it, check the PR body has the same heading with real content under it. A section counts as a gap if it is missing, empty, or holds only the template's own text: its `<!-- ... -->` comment (strip HTML comments before judging) or the unanswered "Tried in the running app" line. "How I verified it" needs content besides that line. List the gaps. If there are any, offer to fill them: draft the content from the commits and diff, show the user the **complete new body**, and run `gh pr edit <number> --body-file <file>` only after they approve it. Write the file to the scratchpad directory.
 
-**a1. Summary and running app.** "Summary" is 2–3 lines covering what changed, how it was verified and known gaps. "How I verified it" has the "Tried in the running app" line, answered "yes" with the flows and widths checked, or "no" with a reason. For a PR that changes `apps/web`, or API behaviour the UI shows, the reason must say why the app couldn't be tried, and a "yes" must cover the UI and API commits made since the check. Never draft a "yes" from the diff: when the line is missing, unanswered or out of date, do § 1a step 3 now, or answer "no" with the reason. List what's missing with the gaps from a.
+**a1. Summary and running app.** "Summary" is 2–3 lines covering what changed, how it was verified and known gaps. "How I verified it" has the "Tried in the running app" line, answered "yes" with the flows and widths checked, or "no" with a reason. For a PR that changes `apps/web`, or API behaviour the UI shows, the reason must say why the app couldn't be tried, and a "yes" must cover the UI and API commits made since the check. Never draft a "yes" from the diff: when the line is missing, unanswered or out of date, do the Running app step of § 1a now, or answer "no" with the reason. List what's missing with the gaps from a.
 
-**a2. Feedback outcomes.** In "How AI was used", every correction and every slip ends with what it led to (`→ check:`, `→ guide:`, `→ rule:`, `→ task § N` or `→ one-off`; `.claude/skills/learn-from-feedback/SKILL.md`). List the lines without one, and offer to add them the same way as in a.
+**a2. Feedback outcomes.** In "How AI was used", every correction and every slip ends with what it led to (`→ check:`, `→ guide:`, `→ rule:`, `→ task § N` or `→ one-off`; `.claude/skills/learn-from-feedback/SKILL.md`). A `→ guide:` whose file is only the thing that was corrected is a gap too: the skill says when that tag applies. Feedback given after the PR was opened goes through the Feedback step of § 1a as well. List the lines without a valid outcome, and offer to add them the same way as in a.
 
 **b. Commits vs description.** Run `git log origin/main..HEAD` (and `git diff --stat origin/main...HEAD`). Check the commits and changed files match what "What changed" describes: flag commits or files the description doesn't account for, and described changes with no matching commit. Also note if `git log HEAD..origin/main` is non-empty (the branch is behind main).
 
