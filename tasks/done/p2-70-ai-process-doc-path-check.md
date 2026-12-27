@@ -12,6 +12,6 @@ Related: § 36 and § 84's spec/route sync check, which follow the same allowlis
 - [x] Run it as its own job (`doc-paths`) in § 69's workflow
 - [x] Add the job to the "main: PR checks required" ruleset so a red check blocks the merge
 - [x] Decided (user, 2026-12-19): no `git commit` hook; CI alone catches a stale path before the merge (`documentation/PROCESS.md` § CI)
-- [ ] Keep its file list current as § 72 moves files
+- [x] Keep its file list current as § 72 moves files. Checked on 2026-12-27 after § 72: its patterns cover all 18 agent docs
 
 **Verified by:** the CI job is green on the PR, and a throwaway commit citing a missing path turns it red (both seen: PR #41 green, throwaway PR #42 red and closed unmerged).
