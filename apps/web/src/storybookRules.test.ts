@@ -50,6 +50,13 @@ describe("Storybook rules (apps/web/AGENTS.md § Storybook)", () => {
       );
     });
 
+    const hasProps = new RegExp(`function ${basename(file, ".tsx")}(<[^(]*>)?\\(\\s*[^)\\s]`).test(read(file));
+    it.runIf(hasProps && !/(Page|Container)\.tsx$/.test(file))("start with a story that uses defaultArgs", () => {
+      expect(stories, "Declare defaultArgs near the top of the file.").toMatch(/^const defaultArgs\b/m);
+      const firstStory = /^export const [A-Z][\s\S]*?^\};?/m.exec(stories)?.[0];
+      expect(firstStory, "Give the first story `args: defaultArgs`.").toMatch(/\bargs: defaultArgs\b/);
+    });
+
     it("show every callback in the actions panel", () => {
       const unwired = callbackProps(read(file)).filter(
         (callback) => !new RegExp(`\\b${callback}: (\\{ action:|fn\\()`).test(stories)
