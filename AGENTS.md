@@ -10,7 +10,7 @@ Rules for any AI coding agent in this repository. The reasons behind them are in
 | `apps/api/` | HTTP API (Node http, Drizzle, PostgreSQL), which calls the engine | API work: `apps/api/AGENTS.md` |
 | `apps/web/` | Web UI (React, Vite, Storybook) | web work: `apps/web/AGENTS.md` |
 | `tasks/` | Task sections and bugs, one file each | creating, numbering, referencing or archiving one: `tasks/README.md` |
-| `documentation/` | `ARCHITECTURE.md`, `PROCESS.md`, design docs in `techDesign/<topic>/` | recording a decision or changing a rule |
+| `documentation/` | `ARCHITECTURE.md`, `PROCESS.md`, design docs in `techDesign/<topic>/`, `templates/` | recording a decision or changing a rule |
 | `guidelines/` | Conventions shared by several areas; one area's are in its own `guidelines/` | naming: `guidelines/NAMING.md` |
 
 ## Execution Approval Policy
@@ -41,6 +41,7 @@ Production code defines correct behaviour; tests verify it. When a test fails, f
 
 - **Choosing work:** run `node scripts/tasks/task-index.mjs`. Take what is under "due now", else the first unblocked section, unless the user picks another, and read only that file. Before a feature, do the open `bug` and `tech` sections in the same area (`--all`), or ask the user.
 - **Task files:** follow `tasks/README.md` § Rules to create, number, reference or archive one.
+- **Templates:** a new design doc or task section starts as a copy of its template in `documentation/templates/`.
 - **Every PR leaves the repo consistent, or the gap tracked.** In the same PR, tick finished items, reword items the change made out of date, and add work it uncovered. An inconsistency may stay only when a task item records closing it.
 - **Design docs** live in `documentation/techDesign/<topic>/` as `hld.md` and `lld.md`. A new design doc and its task section link to each other. A task attached to an HLD starts with writing its LLD and getting it approved; implementation waits for that approval.
 

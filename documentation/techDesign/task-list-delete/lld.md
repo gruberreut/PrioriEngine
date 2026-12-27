@@ -1,5 +1,9 @@
 # Delete action in the tasks list
 
+Tracked in: § 29
+
+Status: approved
+
 ## Context
 
 The tasks list (`TasksPage` → `TaskTreeItem`) currently has no way to delete a

@@ -1,6 +1,10 @@
 # User provisioning flow
 
-Tracked in task § 54 (implementation). The plan itself was archived under `tasks/TASKS-DONE.md` § 7.
+Tracked in: § 54
+
+Status: approved
+
+§ 54 is the implementation. The plan itself was archived under `tasks/TASKS-DONE.md` § 7.
 
 ## Context
 
