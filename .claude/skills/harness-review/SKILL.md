@@ -25,7 +25,7 @@ Collect:
 
 ## 2. Checks
 
-Run all seven. Every finding needs a file and line range; a finding without a location isn't a recommendation.
+Run them all. Every finding needs a file and line range (for a skipped step, where the step is written); a finding without a location isn't a recommendation.
 
 1. **Size.** The starting size against the budget, and the area guides' sizes for context. Then review the root `CLAUDE.md` and `AGENTS.md` section by section, and recommend one of these for each section that isn't already lean:
    - **delete**: it's no longer true, or a sensor enforces it and the sensor's message explains the fix;
@@ -43,6 +43,7 @@ Run all seven. Every finding needs a file and line range; a finding without a lo
 5. **Project rules in memory.** Memory holds only how the user likes to work with the agent. A memory note that describes this project's code, process or conventions belongs in a repo file, where every tool and every machine sees it and `/code-review` can check against it: recommend moving it (or deleting it, when the repo already says it).
 6. **Stale references.** CI checks that backticked paths exist (`scripts/check-doc-paths.mjs`), but a shortened path passes if any file has that name, so check that the ones a rule relies on (e.g. `contexts.ts`) still name the file meant. It doesn't read the memory files: check by hand their backticked paths, and that each `[[link]]` names a note that exists. Task sections are cited by number alone (`§ N`), so flag a reference that names a task file, except `tasks/TASKS-DONE.md`. Check functions, files or patterns a rule names against the code (`grep -rn`).
 7. **One-off rules.** A rule that names a single incident, PR or commit as its reason, where nothing in the window shows the problem again: recommend dropping it or moving it to `PROCESS.md` as history. Don't recommend dropping a rule only because it hasn't been broken: an unbroken rule may be working.
+8. **Skipped steps.** List each skill and process step that left no trace in the PRs or sessions since the last review, and recommend a prompt, a visible result, or removing it.
 
 **Check memory notes against the code, not only the repo's docs.** A note that looks like a duplicate may hold a rule the repo lacks, and a note that looks like a missing rule may be out of date (both happened in the first review).
 
