@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { findStalePaths } from "./check-doc-paths.mjs";
+import { findStalePaths, findStaleSections } from "./check-doc-paths.mjs";
 
 const REPO_FILES = [
   "CLAUDE.md",
@@ -67,4 +67,21 @@ test("only a real fence hides the lines after it", () => {
 
 test("accepts a task category's directory when it's empty, but not a missing file in it", () => {
   assert.deepEqual(stalePathsIn("`tasks/bug/` `tasks/bugs/` `tasks/bug/gone.md`"), ["tasks/bugs/", "tasks/bug/gone.md"]);
+});
+
+const MARKDOWN_FILES = [
+  { file: "AGENTS.md", text: "# Rules\n## Task Tracking\n## API Layer (`apps/api`)" },
+  { file: "apps/web/guidelines/STORE.md", text: "## 8. API contract" },
+];
+const staleSectionsIn = (text, file = "CLAUDE.md") => findStaleSections([{ file, text }], MARKDOWN_FILES).map((stale) => stale.path);
+
+test("accepts a pointer to a real section, by name, number or link", () => {
+  assert.deepEqual(staleSectionsIn("see `AGENTS.md` § Task Tracking. Also AGENTS.md § API Layer \u203a Types"), []);
+  assert.deepEqual(staleSectionsIn("[`STORE.md`](../web/guidelines/STORE.md) § 8: a contract", "apps/web/guidelines/OTHER.md"), []);
+});
+
+test("reports a pointer to a section the file doesn't have", () => {
+  assert.deepEqual(staleSectionsIn("`AGENTS.md` § Branches"), ["AGENTS.md § Branches"]);
+  assert.deepEqual(staleSectionsIn("`AGENTS.md` § Task Trackings"), ["AGENTS.md § Task Trackings"]);
+  assert.deepEqual(staleSectionsIn("`apps/web/guidelines/STORE.md` § 9"), ["apps/web/guidelines/STORE.md § 9"]);
 });

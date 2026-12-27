@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// Checks that every backticked file path in the agent docs exists, so a moved or
-// renamed file can't leave a stale reference. Why it works this way:
+// Checks that every backticked file path in the agent docs exists, and that every
+// "<file>.md § <Section>" pointer names a real heading, so moving or renaming
+// either can't leave a stale reference. Pointers are also checked in the hooks,
+// scripts, workflows and lint config. Why it works this way:
 // documentation/PROCESS.md § CI.
 //
-// Usage: node scripts/check-doc-paths.mjs   (exit 1 lists the stale paths)
+// Usage: node scripts/check-doc-paths.mjs   (exit 1 lists the stale ones)
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -16,6 +18,14 @@ const CHECKED_DOCS = [
   /^tasks\/README\.md$/,
   /^\.claude\/skills\/.*\.md$/,
   /^\.github\/pull_request_template\.md$/,
+];
+
+// Files whose comments and messages point at a doc's section.
+const CHECKED_FOR_SECTIONS_ONLY = [
+  /^\.claude\/hooks\/.*\.sh$/,
+  /^\.github\/workflows\/.*\.yml$/,
+  /^scripts\/(?!.*\.test\.mjs$).*\.(mjs|sh)$/,
+  /^apps\/web\/eslint\.config\.js$/,
 ];
 
 // Names a doc mentions on purpose although no such file is in the repo. Listed
@@ -31,9 +41,10 @@ const INTENTIONALLY_MISSING_PATHS_BY_DOC = {
     "tasks/TASKS-TECH.md",
     "tasks/TASKS-FEATURES.md",
     "INDEX.md",
+    ".cursor/",
   ],
   // Examples of a naming pattern
-  "apps/web/guidelines/COMPONENT_BEST_PRACTICES.md": ["PascalCase.tsx", "PascalCase.stories.tsx", "PascalCase/index.ts"],
+  "apps/web/guidelines/COMPONENT_BEST_PRACTICES.md": ["PascalCase.tsx", "PascalCase.stories.tsx", "PascalCase/", "index.ts"],
   // The agent's memory index, kept outside the repo
   ".claude/skills/harness-review/SKILL.md": ["MEMORY.md"],
   ".claude/skills/harness-review/context-size.md": ["MEMORY.md"],
@@ -108,24 +119,70 @@ export function findStalePaths(docs, repoFiles) {
   });
 }
 
+// `AGENTS.md` § Naming, AGENTS.md § Naming, [`x.md`](../x.md) § 8
+const SECTION_POINTER = /([\w./-]+\.md)`?(?:\]\([^)]*\))?`? § ([^\n]+)/g;
+
+const headingsOf = (text) =>
+  text
+    .split("\n")
+    .map((line) => line.match(/^#{1,6} (.+)$/)?.[1])
+    .filter(Boolean)
+    .map((heading) => heading.replace(/`/g, "").trim());
+
+/** Whether the text after "§ " starts with one of the headings, or with a numbered heading's number. */
+function startsWithHeading(textAfterSign, headings) {
+  const pointer = textAfterSign.replace(/`/g, "");
+  const number = pointer.match(/^\d+(?:\.\d+)*[a-z]?\b/)?.[0];
+  if (number) return headings.some((heading) => heading.startsWith(`${number}.`) || heading.startsWith(`${number} `));
+  return headings.some((heading) => {
+    // "API Server Structure (`apps/api`)" may be pointed at without its parenthesis.
+    return [heading, heading.replace(/\s*\(.*\)$/, "")].some(
+      (name) => pointer.startsWith(name) && !/^\w/.test(pointer.slice(name.length)),
+    );
+  });
+}
+
+/** @param docs [{ file, text }], @param markdownFiles [{ file, text }] every Markdown file a pointer may name */
+export function findStaleSections(docs, markdownFiles) {
+  const headingsByFile = new Map(markdownFiles.map(({ file, text }) => [file, headingsOf(text)]));
+  const headingsFor = (docFile, target) =>
+    headingsByFile.get(target) ?? headingsByFile.get(path.posix.join(path.posix.dirname(docFile), target));
+
+  return docs.flatMap(({ file, text }) =>
+    text.split("\n").flatMap((line, index) =>
+      [...line.matchAll(SECTION_POINTER)].flatMap(([, target, textAfterSign]) => {
+        const headings = headingsFor(file, target);
+        // An unknown file is the path check's to report.
+        if (!headings || startsWithHeading(textAfterSign, headings)) return [];
+        return [{ file, line: index + 1, path: `${target} § ${textAfterSign.slice(0, 40)}` }];
+      }),
+    ),
+  );
+}
+
 function main() {
   process.chdir(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
   // New files count before they're committed, and deleted ones stop counting.
   const repoFiles = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" })
     .split("\0")
     .filter((file) => file && existsSync(file));
-  const docs = repoFiles
-    .filter((file) => CHECKED_DOCS.some((pattern) => pattern.test(file)))
-    .map((file) => ({ file, text: readFileSync(file, "utf8") }));
+  const readMatching = (patterns) =>
+    repoFiles
+      .filter((file) => patterns.some((pattern) => pattern.test(file)))
+      .map((file) => ({ file, text: readFileSync(file, "utf8") }));
+  const docs = readMatching(CHECKED_DOCS);
 
-  const stalePaths = findStalePaths(docs, repoFiles);
+  const stalePaths = [
+    ...findStalePaths(docs, repoFiles),
+    ...findStaleSections([...docs, ...readMatching(CHECKED_FOR_SECTIONS_ONLY)], readMatching([/\.md$/])),
+  ];
   if (stalePaths.length === 0) {
-    console.log(`Every path in ${docs.length} agent docs exists.`);
+    console.log(`Every path and section in ${docs.length} agent docs exists.`);
     return;
   }
-  console.error("These agent docs mention paths that don't exist:\n");
+  console.error("These files mention paths or sections that don't exist:\n");
   for (const stale of stalePaths) console.error(`  ${stale.file}:${stale.line}  ${stale.path}`);
-  console.error("\nFix the path, or add it to INTENTIONALLY_MISSING_PATHS_BY_DOC in scripts/check-doc-paths.mjs if it's deliberate.");
+  console.error("\nFix the path or section, or add a path to INTENTIONALLY_MISSING_PATHS_BY_DOC in scripts/check-doc-paths.mjs if it's deliberate.");
   process.exitCode = 1;
 }
 

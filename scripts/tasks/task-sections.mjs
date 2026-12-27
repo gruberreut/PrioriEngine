@@ -1,6 +1,6 @@
 // Reads the task sections under tasks/, one file per section, and the closed
 // archive tasks/TASKS-DONE.md. Shared by task-index.mjs and
-// check-tasks-consistency.mjs. The layout is described in AGENTS.md § Task Tracking.
+// check-tasks-consistency.mjs. The layout is described in tasks/README.md § Rules.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
