@@ -1,6 +1,6 @@
 ---
 name: finish-pr
-description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, the divergence check, then push (with the user's approval) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
+description: Finish a branch in this repo. With no PR yet, run the finishing steps: task files, /code-review, the divergence check, then push (asking the user first only if the review had meaningful findings) and open the PR. With a PR (the number given, or the current branch's): if it is OPEN, audit it for merge readiness (every PR template section filled, commits match the description, task-file rule met) and report "ready to merge" or what's missing, without ever merging; if it is MERGED, run the post-merge cleanup and confirm a clean main in sync with origin/main; if it is CLOSED unmerged, report and stop. Use when the user types /finish-pr or asks to finish, push, open a PR for, wrap up, check, or clean up after a branch or PR.
 argument-hint: "[pr-number]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[pr-number]"
 
 Arguments: `$ARGUMENTS` (optional PR number).
 
-This skill holds the finishing steps of `AGENTS.md` § Branch Workflow. **Never merge a PR**, and never push to `main`. Commit and push each need the user's explicit approval; opening the PR for a pushed branch doesn't (`AGENTS.md` § Execution Approval Policy).
+This skill holds the finishing steps of `AGENTS.md` § Branch Workflow. **Never merge a PR**, and never push to `main`. A commit needs the user's explicit approval, which also covers the push and the PR when `/code-review` has no meaningful findings (`AGENTS.md` § Execution Approval Policy). A finding is meaningful when it leads to a change on the branch, or when you disagree with it.
 
 ## 1. Find the PR
 
@@ -24,7 +24,7 @@ The agent follows these steps when the work on a branch is done and ready to pus
 1. Update the task files for the completed work, archiving finished ones, as a commit on the branch (`AGENTS.md` § Task Tracking).
 2. Run `/code-review` on the branch. Fix its findings, or raise the ones you disagree with with the user, before pushing.
 3. `git fetch origin`, then check divergence in both directions: `git log HEAD..origin/main` (remote commits the branch lacks) and `git log origin/main..HEAD` (exactly the commits the PR will carry; flag anything unexpected).
-4. Push the branch: `git push -u origin <branch>`.
+4. If the review had meaningful findings, show them with the fixes and get the user's approval first. Then push the branch: `git push -u origin <branch>`.
 5. Open the PR with `gh pr create`, filling every section of `.github/pull_request_template.md`. In "How AI was used", list only interactions that changed the PR, one short line each, with the user's corrections separate from slips the agent caught itself. Questions the user asked to understand the code aren't recorded, and prompts aren't quoted.
 
 Then audit the new PR as in step 2. The user reviews and merges it on GitHub.
