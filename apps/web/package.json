@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint . --max-warnings 0 && stylelint \"src/**/*.module.css\"",
-    "lint:css": "stylelint \"src/**/*.module.css\"",
+    "lint": "eslint . --max-warnings 0 && stylelint \"src/**/*.css\"",
+    "lint:css": "stylelint \"src/**/*.css\"",
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
