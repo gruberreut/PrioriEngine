@@ -10,7 +10,7 @@ import { parseTaskSections, readTaskFiles } from "./tasks/task-sections.mjs";
 
 const DESIGN_DOCS_DIR = "documentation/techDesign";
 const DESIGN_DOC_NAME = /^[^/]+\/(hld|lld)\.md$/;
-const TRACKED_IN = /^Tracked in: (§ \d+(?:, § \d+)*)$/;
+const TRACKED_IN = /^Tracked in: (§ \d+(?:\.\d+)?(?:, § \d+(?:\.\d+)?)*)$/;
 const STATUS = /^Status: (draft|approved)$/;
 
 /**
@@ -24,7 +24,7 @@ export function findDesignDocProblems(docs, sectionNumbers) {
     const [, , trackedInLine, , statusLine] = text.split(/\r?\n/);
     const trackedIn = trackedInLine?.match(TRACKED_IN)?.[1];
     if (!trackedIn) problems.push(`${file}: line 3 isn't "Tracked in: § N" (or "§ N, § M")`);
-    for (const [, number] of trackedIn?.matchAll(/§ (\d+)/g) ?? []) {
+    for (const [, number] of trackedIn?.matchAll(/§ ([\d.]+)/g) ?? []) {
       if (!sectionNumbers.has(number)) problems.push(`${file}: tracked in § ${number}, which doesn't exist`);
     }
     if (!STATUS.test(statusLine ?? "")) problems.push(`${file}: line 5 isn't "Status: draft" or "Status: approved"`);
