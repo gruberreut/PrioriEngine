@@ -1,6 +1,6 @@
 ## 96. Validate forms as the user types, with Save disabled until valid (`form-validation-as-you-type`)
 
-Raised by the user while planning § 10.23. Forms check their fields while the user fills them in, and Save stays disabled until every required field is valid. This is the usual behavior of form pages, and `guidelines/STORE_BEST_PRACTICES.md` § 7 already says the form checks as the user types.
+Raised by the user while planning § 10.23. Forms check their fields while the user fills them in, and Save stays disabled until every required field is valid. This is the usual behavior of form pages, and `apps/web/guidelines/STORE_BEST_PRACTICES.md` § 7 already says the form checks as the user types.
 
 **Current state (confirmed by reading the code):** `TaskCreationForm` is the app's only form. It checks the title, the due date of an urgent task and, since § 10.23, the context only when Save is pressed: each missing field shows its error and nothing is submitted. Save is never disabled for missing input. Since § 10.23, a `required` `Select` validates itself: it shows its error once the user closes it without a pick, or when the form runs the browser's check (`form.checkValidity()`), and reports its validity through `onValidityChange`. The form still checks its own rules on Save, such as "a context unless one is inherited". `TextInput` only takes an `error` prop from the form.
 

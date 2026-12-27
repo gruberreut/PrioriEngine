@@ -423,7 +423,7 @@ paths:
       tags: [contexts]
       summary: Create a context
       description: >
-        Follows the create contract in guidelines/STORE_BEST_PRACTICES.md § 8.
+        Follows the create contract in apps/web/guidelines/STORE_BEST_PRACTICES.md § 8.
         The client may supply the id, so an optimistic row keeps it once
         saved; an existing row is never overwritten. Sending the same id and
         name again is an idempotent retry (200). The name is stored trimmed.

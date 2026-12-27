@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const CHECKED_DOCS = [
   /(^|\/)(AGENTS|CLAUDE)\.md$/,
   /^documentation\/PROCESS\.md$/,
-  /^guidelines\/.*\.md$/,
+  /(^|\/)guidelines\/.*\.md$/,
   /^tasks\/README\.md$/,
   /^\.claude\/skills\/.*\.md$/,
   /^\.github\/pull_request_template\.md$/,
@@ -33,7 +33,7 @@ const INTENTIONALLY_MISSING_PATHS_BY_DOC = {
     "INDEX.md",
   ],
   // Examples of a naming pattern
-  "guidelines/COMPONENT_BEST_PRACTICES.md": ["PascalCase.tsx", "PascalCase.stories.tsx", "PascalCase/index.ts"],
+  "apps/web/guidelines/COMPONENT_BEST_PRACTICES.md": ["PascalCase.tsx", "PascalCase.stories.tsx", "PascalCase/index.ts"],
   // The agent's memory index, kept outside the repo
   ".claude/skills/harness-review/SKILL.md": ["MEMORY.md"],
   ".claude/skills/harness-review/context-size.md": ["MEMORY.md"],

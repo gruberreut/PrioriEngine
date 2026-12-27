@@ -37,7 +37,7 @@ From § 56 and the work that follows it:
 1. **One copy per piece of server data.** Every page that shows contexts reads the same cached list. A context created on one page is visible everywhere straight away.
 2. **Optimistic mutations.** A create/update/delete is applied to the cache and sent at the same time. On success nothing visible happens beyond reconciling server-assigned fields.
 3. **Merge and dedupe once,** in the data layer, not in components.
-4. **Pages read; presentational components get props.** Same Page/Presentational split as today (`guidelines/COMPONENT_BEST_PRACTICES.md`).
+4. **Pages read; presentational components get props.** Same Page/Presentational split as today (`apps/web/guidelines/COMPONENT_BEST_PRACTICES.md`).
 5. **Later: tasks and ranking results.** Ranking results are a family of entries keyed by `(params, context)`. § 30 wants complete/start/delete/snooze to update them optimistically instead of reloading every slide.
 6. **Invalidation.** A mutation makes other cached data stale. Completing a task makes every ranking result stale, not only the visible slide's.
 7. **Failure path.** Until § 31 lands, keep today's per-page handling. After it, use one mechanism: an error message, then a refresh after the user confirms.
@@ -263,9 +263,9 @@ Page stories need a way to provide store data once pages read from the store ins
 - **§ 31:** its "each page owns its own fetch" premise changes. A refresh becomes "invalidate the active queries", so pages don't need to register refetch functions. § 56's last item updates § 31's wording.
 - **§ 42:** rename and archive become mutations in `data/contexts.ts`. Like create, they update the cached list in place, and the server's response reconciles the row with no refetch (see the invalidation table).
 
-## Data-management rules and `guidelines/STORE_BEST_PRACTICES.md` (outline)
+## Data-management rules and `apps/web/guidelines/STORE_BEST_PRACTICES.md` (outline)
 
-**Decided (user):** besides the rules, this feature produces `guidelines/STORE_BEST_PRACTICES.md`. It states the principles behind this plan in general terms, not tied to contexts, so later work on the store (tasks and ranking in § 30, rename and archive in § 42, new entities) applies the same ones. It sits next to `guidelines/COMPONENT_BEST_PRACTICES.md`. `apps/web/CLAUDE.md` gets a short section that states the hard rules and points to it, the way `AGENTS.md` points to the component guide. The decision itself goes in `documentation/ARCHITECTURE.md` § Frontend. All three are written after this HLD is approved. Outline:
+**Decided (user):** besides the rules, this feature produces `apps/web/guidelines/STORE_BEST_PRACTICES.md`. It states the principles behind this plan in general terms, not tied to contexts, so later work on the store (tasks and ranking in § 30, rename and archive in § 42, new entities) applies the same ones. It sits next to `apps/web/guidelines/COMPONENT_BEST_PRACTICES.md`. `apps/web/CLAUDE.md` gets a short section that states the hard rules and points to it, the way `AGENTS.md` points to the component guide. The decision itself goes in `documentation/ARCHITECTURE.md` § Frontend. All three are written after this HLD is approved. Outline:
 
 1. **What the store holds.** Server data only: cached copies of what the server owns. The server is the source of truth, and anything in the cache can be thrown away and refetched. UI state stays in the Page/Container component that owns it.
 2. **Where it lives.** One module per entity in `src/data/<entity>.ts`. It holds the entity's query keys, read hooks, mutation hooks, and its optimistic, dedupe, reconcile and invalidation rules. Nothing else holds server data.

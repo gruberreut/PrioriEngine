@@ -16,7 +16,7 @@ One general sentence, not about this diff: "A boolean names the condition it che
 Don't read large docs whole. Use what is already in context (the root and area `AGENTS.md` and `CLAUDE.md` files), then grep with 2–3 phrasings of the principle over:
 
 - the checks: `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, `scripts/` (the doc-path and task checks), `.claude/hooks/` and `.github/workflows/`;
-- the guides: `guidelines/`, `.claude/skills/`, `documentation/PROCESS.md`, `documentation/ARCHITECTURE.md`.
+- the guides: `guidelines/`, `apps/web/guidelines/`, `.claude/skills/`, `documentation/PROCESS.md`, `documentation/ARCHITECTURE.md`.
 
 Read only the matching sections. The result is one of:
 
@@ -32,7 +32,7 @@ A duplicate missed here is caught later by `/harness-review` check 4.
 In this order:
 
 1. **An automatic check**: a lint rule, test, CI script, hook or `/finish-pr` audit step. For a check that missed it, fix that check.
-2. **A guide loaded only when needed**: `guidelines/`, a skill, `documentation/PROCESS.md`.
+2. **A guide loaded only when needed**: `guidelines/` (or the area's own, such as `apps/web/guidelines/`), a skill, `documentation/PROCESS.md`.
 3. **The always-loaded files** (`CLAUDE.md`, `AGENTS.md`), only as a last resort, with an estimate of the words added. The user's project memory holds only how the user likes to work with the agent, never project rules.
 
 A check catches a mistake only after it's made. When the principle shapes a design choice (which layer owns some logic, how a component is split), where a rejection after the fact wastes the work, also propose a one-line guide (`/harness-review` § Balance).

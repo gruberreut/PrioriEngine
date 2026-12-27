@@ -1,7 +1,7 @@
 ## 4. Components
 
 One component at a time. Each must be reviewed in local Storybook before the next begins.
-Reference: `documentation/TESTING_PAGE_COMPONENTS.md`, `guidelines/COMPONENT_BEST_PRACTICES.md`
+Reference: `documentation/TESTING_PAGE_COMPONENTS.md`, `apps/web/guidelines/COMPONENT_BEST_PRACTICES.md`
 
 **Setup (do once before first component):**
 - [x] Install Storybook in `apps/web`: `@storybook/react-vite`
