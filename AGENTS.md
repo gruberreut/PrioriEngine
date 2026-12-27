@@ -17,7 +17,7 @@ Rules for any AI coding agent in this repository. The reasons behind them are in
 
 - Make no code changes or implementation steps until the user explicitly approves execution; until then, plan and discuss. Exception: a cheap automatic check added under `.claude/skills/learn-from-feedback/SKILL.md`.
 - If approval is ambiguous, ask for a clear "approve execution".
-- Commit and push each need their own approval. Once the branch is pushed, open its PR without asking. Never merge a PR.
+- Commit needs approval, which also covers the push and the PR when `/code-review` has no meaningful findings. Otherwise, show the findings and the fixes, and ask again. Never merge a PR.
 
 ## Naming
 
