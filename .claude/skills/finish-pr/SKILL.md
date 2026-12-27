@@ -15,9 +15,11 @@ This skill holds the finishing steps of `AGENTS.md` § Branch Workflow. **Never 
 - If a PR number was given: `gh pr view <number> --json number,state,title,body,headRefName,url`
 - Otherwise: `gh pr view --json number,state,title,body,headRefName,url` (the PR for the current branch)
 
-If a number was given and no PR is found, say so and stop. If none was given and the current branch has no PR, go to step 1a. Otherwise branch on `state`.
+If a number was given and no PR is found, say so and stop. If none was given and the current branch is `main`, say there is no branch to finish and stop. If none was given and the current branch has no PR, go to step 1a. Otherwise branch on `state`.
 
 ## 1a. No PR yet: finish the branch
+
+The agent follows these steps when the work on a branch is done and ready to push; the user doesn't need to type `/finish-pr` for it.
 
 1. Update the task files for the completed work, archiving finished ones, as a commit on the branch (`AGENTS.md` § Task Tracking).
 2. Run `/code-review` on the branch. Fix its findings, or raise the ones you disagree with with the user, before pushing.
