@@ -10,7 +10,7 @@ The allowance and consent are per user. The pricing research below is not blocke
 - [ ] Decide the app's single model, from the pricing research and the first feature's evaluation set (starting with the low-cost candidate)
 - [ ] Check the Anthropic organisation's data retention settings, and whether the consent notice should mention them
 - [ ] Write the LLD, `documentation/techDesign/ai-integration/lld.md` (API signatures, data objects, DB table structures, UI components), using the decisions above, and get it approved. Implementation starts only after approval
-- [ ] Add `@anthropic-ai/sdk` to `apps/api`; record the provider decision in `documentation/ARCHITECTURE.md`
+- [ ] Add `@anthropic-ai/sdk` to `apps/api`; write a decision record for the provider (`AGENTS.md` § Decision Records)
 - [ ] `src/ai/client.ts`, `allowance.ts`, `inputHygiene.ts`
 - [ ] DB migration: `users.ai_enabled`, `users.ai_consented_at`, table `ai_usage_events`
 - [ ] `routes/ai.ts`: `GET /api/ai/status`, `PATCH /api/ai/settings`; documented in `openapi.yaml`

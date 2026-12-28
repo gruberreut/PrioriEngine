@@ -8,7 +8,7 @@ Add the ability to search tasks. MVP scope is search by label (task title text m
 - [ ] If server-side: add a `?q=` (or similarly named) param to `GET /api/tasks` doing a case-insensitive substring/partial match against `title`; update `queryTasks` and `apps/api/openapi.yaml`
 - [ ] Decide match behavior against the task tree: does matching a child task also surface its ancestor chain (so the result reads in project context, similar to `TaskCard`'s `ancestors` breadcrumb), or is it a flat list of matches?
 - [ ] Write real-DB integration test(s) for the search query if server-side (per `apps/api/AGENTS.md`'s API testing strategy, since it's a new query pattern) — or client-side unit tests if implemented as a local filter
-- [ ] Update `ARCHITECTURE.md` recording the MVP approach taken (client-side filter vs. server query) and why
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for the MVP approach taken, if it needs one (client-side filter vs. server query) and why
 
 ### Later: search by additional parameters
 

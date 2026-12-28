@@ -24,7 +24,7 @@ Not scoped yet beyond the rules above — this task starts with UX definition, t
 
 - [ ] Decide the component/page structure for the approved flow
 - [x] Confirm whether context tints need any interaction with archiving — no: since § 10.11 a context's tint comes from its position in the list (creation order), so when an archived context leaves the list, the contexts after it move up and change color. The user accepted this (`ARCHITECTURE.md` § Context theming)
-- [ ] Update `ARCHITECTURE.md` recording the archive-not-delete decision and why (completed tasks keep a valid `context_id`)
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for archiving instead of deleting, and why (completed tasks keep a valid `context_id`)
 
 ### 3. Implementation
 

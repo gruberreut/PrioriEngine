@@ -19,5 +19,5 @@ Nothing in the repo currently deploys anywhere — confirmed by inspection: no D
 - [ ] Run `drizzle-kit migrate` against the production DB as part of the deploy step
 - [ ] Wire the real CORS origin and gate `/docs`/`/openapi.yaml` per §16's now-triggered items
 - [ ] Basic smoke test against the deployed instance before sending out invites (sign up, rank a task, complete a task, at minimum)
-- [ ] Update `ARCHITECTURE.md` recording the hosting choice and the API-reachability decision
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for the hosting choice and the API-reachability decision
 - [ ] Link the live app at the top of `README.md`, ahead of the Storybook link on the same line (`**▶ [Try the app](…)** · **▶ [Component library (Storybook)](…)**`), and make it the repo's website in the GitHub About box (`gh repo edit --homepage <url>`), replacing the Storybook URL there. The README is a portfolio piece, so both links stay at the top

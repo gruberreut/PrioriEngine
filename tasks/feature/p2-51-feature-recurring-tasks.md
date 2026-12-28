@@ -11,4 +11,4 @@ Current state: the engine reads `recurrence` (`RawTask`, `NormalizedTask`) and r
 - [ ] If priority 10 keeps requiring recurrence, `POST /api/tasks` rejects it without one (400 with a `code`, as § 10.13 did for priority 1's due date). Today such a task is saved and never ranked
 - [ ] Add recurrence to the manual task form
 - [ ] Have AI task input parse recurrence instead of flagging it
-- [ ] Record the decisions in `documentation/ARCHITECTURE.md`
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for each decision that needs one

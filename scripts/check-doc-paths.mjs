@@ -15,6 +15,7 @@ const CHECKED_DOCS = [
   /(^|\/)(AGENTS|CLAUDE)\.md$/,
   /^documentation\/PROCESS\.md$/,
   /(^|\/)guidelines\/.*\.md$/,
+  /(^|\/)decisions\/.*\.md$/,
   /^tasks\/README\.md$/,
   /^\.claude\/skills\/.*\.md$/,
   /^\.github\/pull_request_template\.md$/,
@@ -55,8 +56,15 @@ const INTENTIONALLY_MISSING_PATHS_BY_DOC = {
 const KNOWN_TOP_LEVEL_DIRS = [".claude", ".github", "apps", "documentation", "guidelines", "packages", "scripts", "tasks"];
 
 // Git doesn't keep an empty directory, so one of these is missing whenever its
-// last section is archived (e.g. no open bugs).
-const DIRS_THAT_CAN_BE_EMPTY = ["tasks/bug", "tasks/ai-process", "tasks/tech", "tasks/feature"];
+// last section is archived (e.g. no open bugs), or before its first decision record.
+const DIRS_THAT_CAN_BE_EMPTY = [
+  "tasks/bug",
+  "tasks/ai-process",
+  "tasks/tech",
+  "tasks/feature",
+  "apps/api/decisions",
+  "packages/engine/decisions",
+];
 
 const FILE_EXTENSION = /[^/]\.(md|mdx|ts|tsx|js|mjs|cjs|css|html|json|ya?ml|sh|sql)$/;
 const LINE_REFERENCE_OR_ANCHOR = /((:\d+(-\d+)?)+|#.*)$/;

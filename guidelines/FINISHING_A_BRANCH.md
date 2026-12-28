@@ -10,6 +10,10 @@ Update the task files for the completed work, archiving finished ones, as a comm
 
 Go through the user's messages since the branch started and list each piece of feedback on the work, as `.claude/skills/learn-from-feedback/SKILL.md` defines it. Run that skill now for any that hasn't been through it. Then show the user a table with one row each: the feedback, its principle, the existing rule or check you found (or "none"), and the guard or outcome. Say so if there was no feedback. Commit the guards and task items this step added before going on, once the user approves them.
 
+## Decision records
+
+Check that each decision the user confirmed for the branch has its record (`AGENTS.md` § Decision Records). If the branch made one that passes the test there but was never confirmed, tell the user and ask. Commit a missing record before going on, once the user approves it.
+
 ## Review
 
 Run `/code-review` on the branch. If it has meaningful findings, fix them in the working tree without committing, show the user the findings, the fixes and any you disagree with, and commit once they approve. Run it again on the new commit if that commit does more than fix the findings.

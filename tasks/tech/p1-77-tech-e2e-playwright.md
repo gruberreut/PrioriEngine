@@ -21,12 +21,12 @@ It also gives the agent a repeatable way to try a change in the running app the 
 - [ ] Two screen sizes, 360px and 1280px wide, for each journey
 - [ ] First journeys: create a context and a task inside it, and see the task; the failure dialog when a create's request fails (abort it with `page.route(...).abort()`; going offline with `setOffline` only pauses the create, see § 76)
 - [ ] Run it as its own job in the PR checks workflow (`.github/workflows/pr-checks.yml`), with a Postgres service like the `api` job's, and add the job to the "main: PR checks required" ruleset (the user's step on GitHub)
-- [ ] Record the decision in `documentation/ARCHITECTURE.md`, with the alternatives considered. Playwright over Puppeteer: it includes a test runner, automatic waiting, screen-size settings and starting the servers, which Puppeteer leaves to us
+- [ ] Write a decision record (`AGENTS.md` § Decision Records), with the alternatives considered. Playwright over Puppeteer: it includes a test runner, automatic waiting, screen-size settings and starting the servers, which Puppeteer leaves to us
 - [ ] Add the command to `AGENTS.md` § Commands (or `apps/web/AGENTS.md` § Commands, if it runs against the web app only)
 
 **Use it to check each change:**
 
 - [ ] Replace the by-hand instructions in `guidelines/FINISHING_A_BRANCH.md` § Running app: the agent writes or extends a scenario for each changed flow, runs it at both sizes, and looks at the screenshots itself, since a script only catches what it was told to check. Keep the by-hand check for what a scenario can't cover
-- [ ] The "Tried in the running app" line names the scenarios that ran and links to the screenshots. Update `.github/pull_request_template.md`, the audit in `/finish-pr` § 2, and the decision in `documentation/PROCESS.md` § Branch and PR workflow, which says why screenshots aren't on the PR today
+- [ ] The "Tried in the running app" line names the scenarios that ran and links to the screenshots. Update `.github/pull_request_template.md`, the audit in `/finish-pr` § 2, and write a decision record that replaces the entry in `documentation/PROCESS.md` § Branch and PR workflow, which says why screenshots aren't on the PR today
 
 **Verified by:** the job is green on its PR, a throwaway change that breaks one journey turns it red, and the next web PR's "Tried in the running app" line names its scenarios and links to the screenshots.

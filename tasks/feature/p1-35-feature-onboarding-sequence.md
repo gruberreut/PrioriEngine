@@ -17,4 +17,4 @@ A first-run sequence that explains what TempAppName is for and walks a new user 
 - [ ] Decide where onboarding hooks into the app — a step in the loading gate (§19) vs. a dedicated route reached right after signup
 - [ ] Decide how "has completed onboarding" is tracked and persisted (a user-record flag vs. local storage) so it only shows once per user
 - [ ] Decide the component/page structure for the approved flow
-- [ ] Update `ARCHITECTURE.md` recording the approach
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for the approach

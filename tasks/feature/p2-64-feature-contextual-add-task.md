@@ -20,7 +20,7 @@ While viewing a ranking slide, tapping the FAB opens task creation pre-filled fr
 
 - [ ] Write the HLD in `documentation/techDesign/contextual-add-task/hld.md`: how the current slide's context, filters and empty state reach the FAB in `AppShell` (proposed: query params on `/tasks/new`, e.g. `?context=…&energy=…&location=…`, matching the existing `parentId` pattern), and where the ranking view's slide and filters are kept so they survive navigation (URL vs. the § 56 client store)
 - [ ] Write the LLD and get it approved before implementation
-- [ ] Update `ARCHITECTURE.md` if the design records a new decision (e.g. where view state lives)
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) if the design makes a decision that needs one (e.g. where view state lives)
 
 ### 3. Implementation
 

@@ -11,4 +11,4 @@ Switch the app's default typeface (`--font-sans` in `tokens.css`, currently `sys
 - [ ] Decide whether `--font-heading` also moves to Rubik or stays on its own stack — currently identical to `--font-sans`'s old value, so this is a real choice, not automatic
 - [ ] Verify rendering across the existing component set in Storybook, in both LTR text and a sanity check with Hebrew sample text (a temporary story or manual check — real Hebrew strings don't exist yet since §33 hasn't shipped translations)
 - [ ] Confirm no layout regressions from Rubik's metrics differing from the system-ui stack (line-height, `TaskCard` title truncation, button label widths at `sm` size)
-- [ ] Update `ARCHITECTURE.md` recording the font choice and why (Hebrew + European-language glyph support, self-hosted vs. CDN decision)
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for the font choice, if it needs one, and why (Hebrew + European-language glyph support, self-hosted vs. CDN decision)

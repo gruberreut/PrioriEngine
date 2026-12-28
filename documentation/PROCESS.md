@@ -1,8 +1,8 @@
 # TempAppName — Process
 
-How work gets done in this repo, and why. The rules themselves live in `AGENTS.md` (imported by `CLAUDE.md`), which every agent session loads, so they're applied while work is being done. This file records the reasoning behind them: what was decided, why, and the alternatives rejected. Read an entry before changing or proposing a change to its rule. Record new process decisions here in the same commit as the rule change. If a decision is superseded, mark it as such rather than deleting it.
+> **Frozen: add nothing here.** New process decisions go in decision records (`AGENTS.md` § Decision Records), and § 100 will move what still matters here into records and delete this file. When a decision below changes, write a record and replace the entry with a link to it.
 
-Architecture decisions go in `documentation/ARCHITECTURE.md`, not here.
+The reasons behind the process rules made before decision records existed: what was decided, why, and the alternatives rejected. The rules themselves live in `AGENTS.md`, the skills and the guidelines.
 
 ---
 
@@ -114,9 +114,7 @@ Coding conventions for components (presentational vs page/container, props in an
 
 ## Branch and PR workflow
 
-**PR per change.** Every change reaches `main` through a GitHub PR from a short-lived branch, even with a single contributor. The user reviews and merges on GitHub, and the agent never merges. Rule: `AGENTS.md` § Branch Workflow. Moved from `documentation/ARCHITECTURE.md` § Development Workflow.
-- **Why:** the PR, filled in from `.github/pull_request_template.md` (a summary, why, what changed, how it was verified, how AI was used), is the reviewable record linking plan → implementation → review.
-- **Rejected:** fast-forward merges pushed straight to `main`. That's less ceremony for a solo project, but it leaves no review record. Before this change, local commits accumulated on `main` and were pushed in batches, so one push could publish several older commits along with the intended change.
+**PR per change.** Moved to `documentation/decisions/0002-every-change-goes-through-a-pr.md`.
 
 **"How AI was used" describes prompts, it doesn't quote them.** The PR section names what was asked and what the user reviewed or decided, rather than pasting the prompts verbatim. Corrections the user made, including to the PR description itself, are listed separately from slips the agent caught and fixed on its own. Rule: `guidelines/FINISHING_A_BRANCH.md` § PR, and the section's comment in `.github/pull_request_template.md`.
 - **Why:** prompts are written conversationally, with typos and shorthand. Quoted word for word in a public PR, they read as off-the-cuff rather than directed. What a reviewer needs from the section is the author's direction and judgement, which the quotes hide. Keeping the two kinds of correction apart stops the author's own corrections being lost behind "nothing needed correcting".
@@ -131,8 +129,7 @@ Coding conventions for components (presentational vs page/container, props in an
 - **The steps before the PR have their own guide (user, fourth harness review):** § 72 had moved them from `CLAUDE.md` into the skill, but the user runs `/finish-pr` only once a PR exists, to clean up after the merge. Rejected: a second skill, whose description would load in every session, and putting the steps back in `CLAUDE.md`, for the same cost.
 
 **`/code-review` runs before the push.** After the task-file commit and before pushing, the branch is reviewed with `/code-review`, and its findings are fixed or raised with the user. Rule: `guidelines/FINISHING_A_BRANCH.md` § Review. Added during § 56, after the user found in PR review that `data/contexts.ts` held a palette-named constant and a copy of the server's `slideIndex` rule, which didn't belong in the store.
-- **Why:** checks come in two kinds. Import direction can be linted, so it now is (`apps/web/eslint.config.js` § Layer rules, blocked at commit by the lint hook). Whether a concept is display or domain is a judgment, so it needs a written rule (`apps/web/AGENTS.md` § Layers) and a review against it. Doing that review before the push catches the issue before the user's PR review, when fixing it doesn't add review rounds.
-- **Rejected:** a hook that blocks the push until a review has run. A hook can't tell whether a review happened or whether its findings were dealt with, so it would only check that a command was typed. Also rejected: relying on the user's PR review alone, which is where this case was caught, one step too late.
+- **Why:** lint can check which layer imports which, but whether logic is in the right layer is a judgment, so it needs a review (`apps/web/decisions/0003-lint-which-layer-may-import-which.md`, which also has the rejected alternatives). Doing that review before the push catches the issue before the user's PR review, when fixing it doesn't add review rounds.
 
 **A PR opens with a short summary and says whether it was tried in the running app.** Every PR description starts with a "Summary" section of 2–3 lines (what changed, how it was verified, known gaps). "How I verified it" has a required line, "Tried in the running app", answered yes with what was checked, or no with the reason. For a change to `apps/web`, or to API behaviour the UI shows, the agent goes through the changed flows in the app at a phone and a desktop width before the push. Rule: `guidelines/FINISHING_A_BRANCH.md` § Running app, and `.claude/skills/finish-pr/SKILL.md` § 2 (a1). Decided in § 78.
 - **Why:** PRs #22 and #23 weren't tried in the running app and said so only in passing, which was easy to miss, so § 76 has to do that check later. A required line makes skipping it a visible decision, and the summary puts known gaps where the reviewer starts reading.
@@ -213,12 +210,7 @@ Coding conventions for components (presentational vs page/container, props in an
 
 ## Documentation
 
-**Architecture and process decisions are recorded separately.** Architecture decisions go in `documentation/ARCHITECTURE.md`, process decisions in this file, each in the same commit as the decision. Rule: `AGENTS.md` § Architecture Documentation and § Process Decisions.
-- **Why:** `ARCHITECTURE.md` describes the system. Process rules (how work is tracked, reviewed and merged) don't belong in it.
-- **Rejected:**
-  - Keeping process decisions in `ARCHITECTURE.md`. It mixes two audiences and topics.
-  - Moving the rules themselves out of `AGENTS.md` and `CLAUDE.md` into this file. They are loaded into every agent session and other files aren't, so the rules stay there. This file holds only the reasoning, which is needed when a rule is being changed.
-  - Importing this file into `CLAUDE.md` (`@documentation/PROCESS.md`). That would load the reasoning into every session, when it's only needed for process changes.
+**Superseded — architecture and process decisions are recorded separately.** Replaced by `documentation/decisions/0001-record-decisions-with-the-part-they-bind.md`.
 
 **`AGENTS.md` holds the tool-agnostic rules.** The root `AGENTS.md` starts with a table of where things live and what to read for which kind of task, then holds every rule that isn't specific to Claude Code. The root `CLAUDE.md` is `@AGENTS.md` plus the Claude-only parts: hooks and `/finish-pr`. Each area has an `AGENTS.md` with its rules, imported by the `CLAUDE.md` next to it, which adds only Claude-only lines. Rule: `AGENTS.md`, `CLAUDE.md` and the area files. Decided in § 72.
 - **Why:** portability. Tools that read only `AGENTS.md` missed task tracking, the branch workflow, the HLD → LLD rule and the decision logs. This is not what saves context: `CLAUDE.md` imports `AGENTS.md`, and an imported file loads with the file that imports it.

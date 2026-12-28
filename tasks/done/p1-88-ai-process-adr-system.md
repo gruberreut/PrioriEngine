@@ -1,0 +1,38 @@
+## 88. Architecture Decision Records (`adr-system`)
+
+Decisions and their reasoning are spread across `documentation/ARCHITECTURE.md` (~8,200 words), `documentation/PROCESS.md` (~9,400 words) and the HLD and LLD files. To check one decision, an agent has to read or search a long file. A decision can appear in several places, and a superseded one is edited inside a long section. An Architecture Decision Record (ADR) gives each significant decision one short, numbered file that the agent reads only when it's relevant, so agents don't undo deliberate choices.
+
+This section builds the system for new decisions and moves two process decisions as examples. Moving the architecture decisions is § 99, because it is easier once § 86 has split `ARCHITECTURE.md`. The system comes first so that it has been used here before the planned skill for setting up new projects copies it.
+
+Related: § 70 (path check), § 71 (one file per task section), § 72 (concise style for always-loaded files), § 83 (harness review), § 86 (the architecture split), § 99 (moving the architecture decisions), and § 100 (replacing `PROCESS.md`).
+
+- [x] Settle the overlap with § 86. The two sections work together, as in the common model of a living architecture description, ADRs and a decision log: § 86's pages describe the system as it is now and link to ADRs, and ADRs hold the decisions and their reasoning. § 86 no longer sets a rule for where decisions go; this section does
+- [x] Decide where ADRs live and how an agent finds them. Decided (user):
+  - An ADR lives with the part it binds: `decisions/` in `apps/web`, `apps/api` or `packages/engine`. One that binds several parts, and every process decision, is in `documentation/decisions/` and names the parts it affects
+  - One number sequence across the four folders, so a number names one file and moving an ADR keeps its number
+  - The index is printed on demand, like the task index (§ 71): number, title, status and a one-line summary. Asked for one part, it prints that part's ADRs and the shared ones that affect it
+  - Why: each part is moving towards standing on its own, with its own agent guide, guidelines and architecture page. Rejected: one folder for all ADRs, which is a single place to look but would have to be split later; and a committed index file, which every new ADR changes, so open PRs would conflict in it
+- [x] Create the four folders' first ADRs as they're needed, starting with ADR-0001, "Record decisions as ADRs", in `documentation/decisions/`, which records the decision above with its rejected alternatives
+- [x] The index script and its tests, in `scripts/decisions/`, and a way to get the next free number that counts open PRs, like `scripts/tasks/next-task-number.sh`
+- [x] One line in each area `AGENTS.md`: before changing a design in this area, run the index for it. A code comment cites an ADR number only where the code would otherwise look wrong or surprising
+- [x] Add the ADR template to `documentation/templates/`, next to § 73's. Its content is decided (user):
+  - The heading `# NNNN. Title`, then the lines `Status`, `Date`, `Affects` (only in `documentation/decisions/`; elsewhere the folder says it) and `Enforced by` (the lint rule, test, CI step or ruleset, or `nothing`), then `**Summary:**`, one line that the index prints
+  - Sections: Context, Decision, Consequences (including what would make us reconsider) and Alternatives rejected. One page or less, as guidance and not a check
+  - Statuses: `Accepted`, `Superseded by NNNN`, and `Retired` for one that no longer applies and wasn't replaced. No `Proposed` or `Rejected`: a decision isn't written down while it's being discussed, and rejected options are in the last section
+  - Left out: a kind (architecture or process), which nothing would use, and a required links section, because links go in the text where they help
+- [x] Rules in `AGENTS.md` § Decision Records (which replaced § Architecture Documentation) and § Process Decisions, in § 72's concise style:
+  - Every new significant decision is an ADR, in the same PR as the change
+  - An accepted ADR is never rewritten. A change of decision is a new ADR that supersedes it, and the old one gets only a status update
+  - A decision lives in exactly one ADR. Other documents link to it instead of repeating its reasoning
+  - Before changing an area, check its ADRs
+  - Which decisions get an ADR. Decided (user): only when there was a real alternative a sensible person could have picked, and someone without the reason could undo it or build against it at a real cost. Not for bug fixes, renames, rewording a rule, or how one screen behaves
+  - A decision that matters to one feature stays in its HLD or LLD. One that other work must follow becomes an ADR, and the design doc links to it
+  - The agent names in its plan the decisions it thinks need an ADR, and the user confirms with the plan. One that comes up during the work is asked about then
+- [x] Document roles: ADRs hold the why; the architecture pages (§ 86's overview and part pages) describe the system as it is now and link to ADRs; HLDs and LLDs hold one feature's design and link the ADRs they create. `documentation/PROCESS.md` is replaced by ADRs (user): the rules are already in `AGENTS.md`, the skills and the guidelines, so nothing is left once the reasoning moves. Here it's frozen: a note at its top says that new process decisions are ADRs and that § 100 replaces the file. Update every rule that today says to record decisions in `ARCHITECTURE.md` or `PROCESS.md`: `AGENTS.md` (§ Architecture Documentation, § Process Decisions), `apps/api/AGENTS.md`, `.github/pull_request_template.md`, `.claude/skills/finish-pr/SKILL.md`, `.claude/skills/harness-review/SKILL.md`, `.claude/hooks/check-tasks.sh`, `.claude/hooks/remind-at-commit.sh`, `.github/workflows/pr-checks.yml`, `apps/web/guidelines/STORE_BEST_PRACTICES.md`, `tasks/README.md`, and the open items in `tasks/` that say to record a decision there (e.g. § 78 and § 84). `grep -rln "ARCHITECTURE.md\|PROCESS.md" --exclude-dir=node_modules --exclude-dir=done --exclude-dir=.git .` lists them.
+- [x] New decisions are ADRs, while old ones stay in `PROCESS.md` until § 100 and in `ARCHITECTURE.md` until § 99 or until they're next touched. Say so in the rules, and make the index point to the old files
+- [x] Migrate two process decisions as examples, each replacing its reasoning in the old file with a link to the ADR: PR per change (`PROCESS.md` § Branch and PR workflow); lint-enforced web layers (`PROCESS.md` § Branch and PR workflow, `apps/web/eslint.config.js` § Layer rules)
+- [x] A CI check that every ADR follows the template: its heading, field lines and sections, that the number is used once, and that a superseded one names an ADR that exists
+- [x] Prompt for a forgotten ADR at two moments that already happen, instead of an `/adr` skill (user), whose description would load in every session and which could be skipped like any other: `guidelines/FINISHING_A_BRANCH.md`, before the Review step, checks that each decision confirmed for the branch has its ADR and tells the user about one that was never confirmed; and `/harness-review` looks for merged PRs that made such a decision without an ADR. Add a skill only if that review finds missing or weak ADRs
+- [x] Cover the ADR folders in § 70's path check and in the harness review (`.claude/skills/harness-review/SKILL.md`), and add a harness-review check that looks for decision reasoning repeated outside the ADRs
+
+**Verified by:** the index lists ADR-0001 and the two migrated examples; and each migrated decision's old location links to its ADR instead of repeating its reasoning. § 100 checks that a decision made in a later PR gets its ADR.

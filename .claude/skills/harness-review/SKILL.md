@@ -1,6 +1,6 @@
 ---
 name: harness-review
-description: Review this repo's agent harness — the rule files (root and area CLAUDE.md files, AGENTS.md), the user's project memory, skills, guidelines/ and documentation/PROCESS.md, and the sensors that enforce them (lint, hooks, CI, tests, the GitHub ruleset) — and list recommended changes for the user to decide on: move rules into automatic checks, shrink, merge, fix or drop them. Changes nothing itself. Use when the user types /harness-review, asks for a harness review, or /finish-pr says one is due.
+description: Review this repo's agent harness — the rule files (root and area CLAUDE.md files, AGENTS.md), the user's project memory, skills, guidelines/ and decision records, and the sensors that enforce them (lint, hooks, CI, tests, the GitHub ruleset) — and list recommended changes for the user to decide on: move rules into automatic checks, shrink, merge, fix or drop them. Changes nothing itself. Use when the user types /harness-review, asks for a harness review, or /finish-pr says one is due.
 ---
 
 # Harness review
@@ -17,7 +17,7 @@ Collect:
 
 - **Always-loaded context:** the root `CLAUDE.md`, `AGENTS.md` (imported by it), and the user's project memory index `~/.claude/projects/<project>/memory/MEMORY.md`. The memory files the index points to are loaded when recalled.
 - **Area guides:** `apps/web/AGENTS.md`, `apps/api/AGENTS.md`, `packages/engine/AGENTS.md`, each imported by the `CLAUDE.md` next to it (loaded only when working in that folder).
-- **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `apps/web/guidelines/*.md`, `documentation/PROCESS.md`, `.github/pull_request_template.md`.
+- **Other guides:** `.claude/skills/*/SKILL.md`, `guidelines/*.md`, `apps/web/guidelines/*.md`, the process decision records (`node scripts/decisions/decision-index.mjs --area process`), `documentation/PROCESS.md`, `.github/pull_request_template.md`.
 - **Sensors:** `.claude/settings.json` and `.claude/hooks/`, `.github/workflows/`, `apps/web/eslint.config.js`, `apps/web/.stylelintrc.json`, the `typecheck`/`test`/`lint` scripts in each `package.json`, `.npmrc`, and the GitHub ruleset on `main` (`gh api repos/{owner}/{repo}/rulesets`, then each ruleset by id).
 - **PRs merged in the window:** `gh pr list --state merged --search "merged:>$(gh pr view <N> --json mergedAt --jq .mergedAt)" --limit 100 --json number,title,mergedAt,body`, with `<N>` from the last review row's "review PR #N". If that PR's `mergedAt` is empty (not merged, or the number is wrong), stop and tell the user rather than guess the window.
 
@@ -31,7 +31,7 @@ Run them all. Every finding needs a file and line range (for a skipped step, whe
    - **delete**: it's no longer true, or a sensor enforces it and the sensor's message explains the fix;
    - **automatic check**: as in check 2;
    - **move on demand**: it applies only to one area or one moment, such as a procedure used when archiving or finishing a PR. It goes to an area `AGENTS.md`, a skill or a linked doc, with a one-line pointer if one is needed;
-   - **shorten**: it holds reasoning that belongs in `documentation/PROCESS.md`, examples beyond the ones a rule needs to be unambiguous, or more than one rule per bullet.
+   - **shorten**: it holds reasoning that belongs in a decision record, examples beyond the ones a rule needs to be unambiguous, or more than one rule per bullet.
 
    Each recommendation gives the file, the line range and the estimated words saved, and the review totals the savings against the 1,500-word budget.
 2. **Rules that could be automatic checks.** Go through every rule in the always-loaded files and the area guides, one by one, and sort it:
@@ -39,11 +39,11 @@ Run them all. Every finding needs a file and line range (for a skipped step, whe
    - **Cheap to check:** a script, lint rule, test, hook, CI step, ruleset setting or `/finish-pr` audit could check it deterministically. Recommend the sensor, where it runs, and how short the rule becomes once it runs.
    - **Needs judgment** (design choices, naming quality, when to ask the user): leave it, unless another check finds a problem with it.
 3. **Rules the agent keeps breaking.** Read the "How AI was used" section of each PR in the window. A correction by the user, or a slip the agent caught, that matches an existing rule is a breach. Recommend a sensor for a rule broken more than once, or once when the breach is costly and a check is cheap. A breach that an existing step already catches before the push (e.g. `/code-review`) is reported, not turned into a new sensor. Lines tagged `→ check:` or `→ guide:` were fixed when the feedback was given (`learn-from-feedback` skill): skip them, unless the same principle is corrected again after the fix landed, which means the fix didn't work: report that. Lines tagged `→ rule:` are breaches with nothing added: count them like any breach. Report untagged corrections as gaps in that skill, but only in PRs merged after the one that added it (`git log --diff-filter=A -- .claude/skills/learn-from-feedback/SKILL.md`).
-4. **Duplicates and contradictions** between all the guides above, memory included. A rule stated in two places: recommend one home and a pointer from the other. Two statements that disagree: quote both and say which matches the code.
+4. **Duplicates and contradictions** between all the guides above, memory included. A rule stated in two places: recommend one home and a pointer from the other. Two statements that disagree: quote both and say which matches the code. Also look for a decision's reasoning repeated outside its record: other documents link to it.
 5. **Rules in memory.** Memory holds one note, which says that nothing else goes there. Any other note, a project rule or a preference about working with the agent, belongs in a repo file, where every tool and every machine sees it and `/code-review` can check against it: recommend moving it (or deleting it, when the repo already says it).
 6. **Stale references.** CI checks that backticked paths exist (`scripts/check-doc-paths.mjs`), but a shortened path passes if any file has that name, so check that the ones a rule relies on (e.g. `contexts.ts`) still name the file meant. It also checks that a `§ Section` pointer names a real heading, but not that the section still holds the rule it's cited for: check that by reading it. It doesn't read the memory files: check by hand their backticked paths, and that each `[[link]]` names a note that exists. Task sections are cited by number alone (`§ N`), so flag a reference that names a task file, except `tasks/TASKS-DONE.md`. Check functions, files or patterns a rule names against the code (`grep -rn`).
-7. **One-off rules.** A rule that names a single incident, PR or commit as its reason, where nothing in the window shows the problem again: recommend dropping it or moving it to `PROCESS.md` as history. Don't recommend dropping a rule only because it hasn't been broken: an unbroken rule may be working.
-8. **Skipped steps.** List each skill and process step that left no trace in the PRs or sessions since the last review, and recommend a prompt, a visible result, or removing it.
+7. **One-off rules.** A rule that names a single incident, PR or commit as its reason, where nothing in the window shows the problem again: recommend dropping it, since git keeps the history. Don't recommend dropping a rule only because it hasn't been broken: an unbroken rule may be working.
+8. **Skipped steps.** List each skill and process step that left no trace in the PRs or sessions since the last review, and recommend a prompt, a visible result, or removing it. Include decision records: list each merged PR that made a decision which passes the test in `AGENTS.md` § Decision Records but added no record.
 
 **Check memory notes against the code, not only the repo's docs.** A note that looks like a duplicate may hold a rule the repo lacks, and a note that looks like a missing rule may be out of date (both happened in the first review).
 

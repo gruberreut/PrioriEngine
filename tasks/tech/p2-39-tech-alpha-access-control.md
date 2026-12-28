@@ -8,4 +8,4 @@ Once auth exists, decide whether the Alpha is open signup or invite-only. An unl
 - [ ] Decide the access model: invite codes, an allowlist of email addresses, or accept open signup on an unlisted URL
 - [ ] If gated: implement the chosen mechanism (e.g. an `invited_emails` table checked at signup, or a shared invite code)
 - [ ] Decide what a tester sees if they're not invited (a clear "alpha access only" message, not a generic error)
-- [ ] Update `ARCHITECTURE.md` recording the decision
+- [ ] Write a decision record (`AGENTS.md` § Decision Records)
