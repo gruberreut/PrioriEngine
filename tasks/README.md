@@ -22,7 +22,7 @@ Each task section is one file, in the directory of its category. The file name h
 
 - **Change a priority:** rename the file (`git mv`), e.g. `p2-…` to `p1-…`.
 - **Make a task wait:** add a line `**Blocked by:** § N`, or `**Not before:** YYYY-MM-DD`.
-- **Add a task:** copy [`documentation/templates/task-section.md`](../documentation/templates/task-section.md), with its number from `scripts/tasks/next-task-number.sh section` (or `bug`).
+- **Add a task:** copy [`documentation/templates/task-section.md`](../documentation/templates/task-section.md), with its number from `scripts/next-number.sh section` (or `bug`).
 - **Finish a task:** tick its items and `git mv` the file into `done/`.
 
 How work is chosen and kept consistent is in [`AGENTS.md`](../AGENTS.md) § Task Tracking; the reasoning behind the rules is in [`documentation/PROCESS.md`](../documentation/PROCESS.md) § Task tracking, and newer decisions are in [`documentation/decisions/`](../documentation/decisions/).
@@ -38,7 +38,7 @@ CI (`scripts/tasks/check-tasks-consistency.mjs`) checks the names, headings, "Bl
 - **Priority** is only in the file name: p1 high, p2 normal, p3 low or deferred. It ranks a section within its category.
 - **Order:** a section that must wait for others has a line `**Blocked by:** § N, § M`, with the explanation on the next line.
 - **Dates:** a recurring check is a p1 section per run, with a line `**Not before:** YYYY-MM-DD`. Its last item creates the section for the next run.
-- **Numbers** are never reused. Take the next one from `scripts/tasks/next-task-number.sh section` or `bug`.
+- **Numbers** are never reused. Take the next one from `scripts/next-number.sh section` or `bug`.
 
 **References** are the number alone (`§ N`), never the file. To find the file: `git ls-files tasks | grep -E '/(p[1-3]-)?<N>-'`; if there's none, it's in `tasks/TASKS-DONE.md`. A subsection (`§ 24.8`) is inside its section's file, so look up the number before the dot; only bugs (`10.N`) have their own file.
 
