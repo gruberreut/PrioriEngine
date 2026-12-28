@@ -46,6 +46,21 @@ test("reports missing, reordered, extra and empty sections, and leftover templat
   assertOneProblem([{ file: SHARED_FILE, text: `${recordText()}\n<!-- note -->` }], /comment from the template/);
 });
 
+test("reports a placeholder left from the template", () => {
+  assertOneProblem([{ file: SHARED_FILE, text: recordText().replace("A title", "<Title>") }], /placeholder/);
+  assertOneProblem([sharedRecord({ "Enforced by:": '<the lint rule, or "nothing">' })], /placeholder/);
+  assertOneProblem([sharedRecord({ "**Summary:**": "<One line.>" })], /placeholder/);
+  assert.deepEqual(problemsIn(sharedRecord({ "**Summary:**": "Name records `<NNNN>-<slug>.md`." })), []);
+});
+
+test("ignores headings and comments shown as code", () => {
+  const withDecision = (body) => ({ file: SHARED_FILE, text: recordText().replace("## Decision\n\nText.", `## Decision\n\n${body}`) });
+  assert.deepEqual(problemsIn(withDecision("```markdown\n## Example\n<!-- note -->\n```")), []);
+  assert.deepEqual(problemsIn(withDecision("````\n```\n## Example\n```\n````")), []);
+  assert.deepEqual(problemsIn(withDecision("Delete the `<!-- -->` comments.")), []);
+  assertOneProblem([withDecision("```\ncode\n```\n\n## Extra\n\nText.")], /sections aren't exactly/);
+});
+
 test("reports a heading that doesn't match the file, a bad file name and a nested file", () => {
   assertOneProblem([{ file: SHARED_FILE, text: recordText({ number: "0009" }) }], /first line isn't "# 0001\./);
   for (const file of ["documentation/decisions/1-use-ids.md", "documentation/decisions/notes.md", "documentation/decisions/old/0001-use-ids.md"]) {
