@@ -1,5 +1,7 @@
 # Priori — Architecture
 
+> New decisions go in decision records, not here (`AGENTS.md` § Decision Records). The reasons for older ones stay in this file until they're moved (§ 99).
+
 ## Product Purpose
 
 Priori is a **personal cognitive assistant** for task selection. Rather than showing a list of everything, it ranks tasks dynamically for the current moment and surfaces the top N (default 3) most relevant ones, reducing decision fatigue and friction between intention and action.

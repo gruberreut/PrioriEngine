@@ -1,6 +1,7 @@
 # Runs each package's checks, the docs' checks (paths in the agent docs, the
-# design docs' opening lines) and the task files' consistency check on every PR to main, one job each, so each shows on the PR as its own named check. See § 69 and
-# documentation/PROCESS.md § CI.
+# design docs' opening lines, the decision records) and the task files'
+# consistency check on every PR to main, one job each, so each shows on the PR as
+# its own named check. See § 69 and documentation/PROCESS.md § CI.
 name: PR checks
 
 on:
@@ -69,8 +70,8 @@ jobs:
       - run: npm run build -w @priori/web
       - run: npm test -w @priori/web
 
-  # Plain Node, no dependencies to install. Also checks the design docs; the job
-  # keeps its name because the ruleset matches required checks by it.
+  # Plain Node, no dependencies to install. Also checks the design docs and the
+  # decision records; the job keeps its name because the ruleset matches required checks by it.
   doc-paths:
     runs-on: ubuntu-latest
     steps:
@@ -82,6 +83,8 @@ jobs:
       - run: node scripts/check-doc-paths.mjs
       - run: node --test scripts/check-design-docs.test.mjs
       - run: node scripts/check-design-docs.mjs
+      - run: node --test scripts/decisions/*.test.mjs
+      - run: node scripts/decisions/check-decisions.mjs
 
   # Plain Node, no dependencies to install.
   task-files:

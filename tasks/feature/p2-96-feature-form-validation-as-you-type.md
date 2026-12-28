@@ -18,7 +18,7 @@ Raised by the user while planning § 10.23. Forms check their fields while the u
 ### 2. Tech design
 
 - [ ] Decide where validation lives: in each form, in a shared hook, or in a `Form` component. Wait for a second form if one isn't being built yet
-- [ ] Record the decision in `documentation/ARCHITECTURE.md`
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) if the decision needs one
 
 ### 3. Implementation
 

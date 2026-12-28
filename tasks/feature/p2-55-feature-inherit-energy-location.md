@@ -15,4 +15,4 @@ Scope: energy and location only. Duration and priority stay per task and are nev
 - [ ] Decide how the manual form offers inheritance for a subtask (e.g. a "Same as parent" option on the energy and location pickers, selected by default when a parent is chosen), and implement it
 - [ ] Decide whether `POST /api/tasks/:id/split` should leave the new child's energy and location to inherit instead of copying them
 - [ ] Deleting a task and keeping its subtasks gives them the due date and context they inherited (§ 10.17, § 10.12). Add energy and location to the same list (`ownOrInheritedValues` in `apps/api/src/db/queries.ts`), with real-DB tests
-- [ ] Record the inheritance decision (context, location, energy and due date inherited when empty; priority and duration never) in `documentation/ARCHITECTURE.md`
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for the inheritance rule (context, location, energy and due date inherited when empty; priority and duration never)

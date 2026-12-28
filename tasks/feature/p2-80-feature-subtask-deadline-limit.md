@@ -6,4 +6,4 @@ From the user's model in `documentation/ARCHITECTURE.md` § Deadlines in project
 - [ ] Decide what happens when a project's due date moves earlier than a subtask's own: reject the change, pull the subtask's date in, or warn
 - [ ] `POST /api/tasks` rejects a subtask due date later than its project's (real-DB tests; update `openapi.yaml`), and the same check applies wherever a due date can later be edited
 - [ ] The manual form stops the user picking a later date for a subtask (`PriorityPicker`'s date input)
-- [ ] Record the decision in `documentation/ARCHITECTURE.md` § Deadlines in projects
+- [ ] Describe the limit in `documentation/ARCHITECTURE.md` § Deadlines in projects, with a decision record if it needs one (`AGENTS.md` § Decision Records)

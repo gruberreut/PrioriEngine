@@ -8,4 +8,4 @@ Evaluate whether `InlineMessage` should stay page-local or move behind a central
 - [ ] Decide whether a central queueing service is actually warranted yet, or whether it's premature given current usage is all single-message-per-page — per `AGENTS.md`'s "smallest footprint" guidance, this should be raised as an explicit trade-off (uncertainty about future needs) rather than assumed
 - [ ] If warranted: design the service's shape (a React context + provider vs. a standalone singleton store), its queue/collision behavior (replace, stack, or dismiss-then-show-next), and how a page opts in to firing a message through it (a hook, e.g. `useMessageQueue()` or `notify()`)
 - [ ] If warranted: migrate existing call sites one at a time, removing each page's local message state as it's migrated
-- [ ] Update `documentation/ARCHITECTURE.md` recording the decision either way (centralize now, or explicitly defer with the reasoning)
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) either way (centralize now, or explicitly defer with the reasoning)

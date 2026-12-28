@@ -11,4 +11,4 @@ User's model (2026-12-07, recorded in `documentation/ARCHITECTURE.md` § Deadlin
 - [ ] Build it in the task form, for a parent selected on the Add tasks page and for "Add subtask" on the detail page. Do it after § 10.12, which has the page load the parent by id, so the link needs no priority param
 - [ ] Decide whether a child may outrank its parent, and whether changing a parent's priority should offer to adjust its children
 - [ ] Update the engine (`normalizer.ts` priority inheritance) and the split endpoint to match
-- [ ] Record the decision in `documentation/ARCHITECTURE.md`
+- [ ] Write a decision record (`AGENTS.md` § Decision Records)

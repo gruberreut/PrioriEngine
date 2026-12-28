@@ -24,4 +24,4 @@ No i18n library, translation source, or language list is chosen yet — per `AGE
 - [ ] Add a locale-switching mechanism — decide whether this reuses the settings-screen placeholder from §23 (deferred) or needs its own entry point sooner
 - [ ] Persist the user's chosen locale (localStorage for now, consistent with how theme preference is handled today; revisit if user accounts/§7's provisioning work lands first)
 - [ ] Add Storybook coverage confirming at least one migrated component renders correctly in both LTR and RTL (per `apps/web/AGENTS.md`'s Storybook requirements, this isn't a new component but is a new cross-cutting rendering mode worth checking visually)
-- [ ] Update `ARCHITECTURE.md` recording the i18n library choice, the RTL mechanism, and the rejected alternatives
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for the i18n library choice, the RTL mechanism, and the rejected alternatives

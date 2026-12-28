@@ -12,4 +12,4 @@ Interim in the AI task input design: the AI infers priority from cues in the tex
 - [ ] Explore comparative prioritisation ("is X more important than Y?") as a quick triage for tasks still on a default priority, and when to prompt for it
 - [ ] Decide the default priority and duration used when nothing is stated or inferred, as one source of truth for the form, AI drafts and the engine fallback (today: form 3 / 20 min, engine 5 / 30 min)
 - [ ] Coordinate with § 49 (parent and child priorities)
-- [ ] Record the decisions in `documentation/ARCHITECTURE.md`
+- [ ] Write a decision record (`AGENTS.md` § Decision Records) for each decision that needs one

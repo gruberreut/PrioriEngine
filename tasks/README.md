@@ -25,7 +25,7 @@ Each task section is one file, in the directory of its category. The file name h
 - **Add a task:** copy [`documentation/templates/task-section.md`](../documentation/templates/task-section.md), with its number from `scripts/tasks/next-task-number.sh section` (or `bug`).
 - **Finish a task:** tick its items and `git mv` the file into `done/`.
 
-How work is chosen and kept consistent is in [`AGENTS.md`](../AGENTS.md) § Task Tracking; the reasoning behind the rules is in [`documentation/PROCESS.md`](../documentation/PROCESS.md) § Task tracking.
+How work is chosen and kept consistent is in [`AGENTS.md`](../AGENTS.md) § Task Tracking; the reasoning behind the rules is in [`documentation/PROCESS.md`](../documentation/PROCESS.md) § Task tracking, and newer decisions are in [`documentation/decisions/`](../documentation/decisions/).
 
 ## Rules
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for any AI coding agent in this repository. The reasons behind them are in `documentation/PROCESS.md`.
+Rules for any AI coding agent in this repository. The reasons behind them are in decision records (§ Decision Records), and older ones in `documentation/PROCESS.md`.
 
 ## Where things live
 
@@ -10,7 +10,8 @@ Rules for any AI coding agent in this repository. The reasons behind them are in
 | `apps/api/` | HTTP API (Node http, Drizzle, PostgreSQL), which calls the engine | API work: `apps/api/AGENTS.md` |
 | `apps/web/` | Web UI (React, Vite, Storybook) | web work: `apps/web/AGENTS.md` |
 | `tasks/` | Task sections and bugs, one file each | creating, numbering, referencing or archiving one: `tasks/README.md` |
-| `documentation/` | `ARCHITECTURE.md`, `PROCESS.md`, design docs in `techDesign/<topic>/`, `templates/` | recording a decision or changing a rule |
+| `documentation/` | `ARCHITECTURE.md`, `PROCESS.md`, design docs in `techDesign/<topic>/`, `templates/` | changing a design or a rule |
+| `decisions/`, in each part and in `documentation/` | Decision records: why something was chosen, and what was rejected | changing a design or a rule: § Decision Records |
 | `guidelines/` | Conventions shared by several areas; one area's are in its own `guidelines/` | naming: `guidelines/NAMING.md` |
 
 ## Execution Approval Policy
@@ -56,13 +57,18 @@ Production code defines correct behaviour; tests verify it. When a test fails, f
 - Branch from an up-to-date `main` (`git fetch origin`; local `main` matches `origin/main`), named `<type>/<short-description>`.
 - Every change reaches `main` through a PR, which the user reviews and merges. When a branch is ready to push, follow `guidelines/FINISHING_A_BRANCH.md`.
 
-## Architecture Documentation
+## Decision Records
 
-Record each architecture decision in `documentation/ARCHITECTURE.md` in the same commit: what was decided, why, and the alternatives rejected. While a decision is still being discussed, don't write it down; once it's settled and work starts, record it in the task section first. Mark a superseded decision as superseded; don't delete it.
+- Before changing a design or a process rule, run `node scripts/decisions/decision-index.mjs --area <engine|api|web|process>` and read the records that apply.
+- A decision gets a record when there was a real alternative, and someone without the reason could undo it or build against it at a real cost. Name the ones a plan needs, for the user to confirm with the plan, and ask about any that come up later.
+- Add the record in the same PR as the change, from `documentation/templates/decision-record.md`, which says where it goes. A decision that matters to one feature stays in its HLD or LLD.
+- Don't write a decision down while it's still being discussed. Once it's settled and work starts, record it in the task section first.
+- Don't rewrite an accepted record. A changed decision gets a new one, and the old one's status names it.
+- `documentation/ARCHITECTURE.md` describes the system as it is, and still holds the reasons for older decisions.
 
 ## Process Decisions
 
-- Before changing a process rule (approval, tasks, branches, hooks, docs), read its entry in `documentation/PROCESS.md`, and record the new decision there in the same commit. The rule itself stays in this file or a `CLAUDE.md`.
+- Before changing a process rule (approval, tasks, branches, hooks, docs), also read its entry in `documentation/PROCESS.md`, which takes no new entries. The rule itself stays in this file or a `CLAUDE.md`.
 - Before adding a rule here or to the root `CLAUDE.md`, try in order: deleting one, an automatic check, a file loaded on demand. Write what stays as one rule per bullet, without reasoning.
 
 ## Technology and Architecture Choices
