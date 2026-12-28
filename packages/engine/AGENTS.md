@@ -2,7 +2,7 @@
 
 Guidance for the Priori Engine (`packages/engine`). Cross-cutting rules (naming, approval policy, task tracking, branch workflow, decision records) live in the root `AGENTS.md`.
 
-Before changing a design here, run `node scripts/decisions/decision-index.mjs --area engine` and read the records that apply.
+Before changing a design here, run `node scripts/decisions/decision-index.mjs --area engine` and read the records that apply. The architecture is in `packages/engine/ARCHITECTURE.md`.
 
 ## Engine pipeline (`packages/engine/src/`)
 

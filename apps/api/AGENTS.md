@@ -2,7 +2,7 @@
 
 Guidance for the API server (`apps/api`). Cross-cutting rules (naming, approval policy, task tracking, branch workflow, decision records) live in the root `AGENTS.md`.
 
-Before changing a design here, run `node scripts/decisions/decision-index.mjs --area api` and read the records that apply.
+Before changing a design here, run `node scripts/decisions/decision-index.mjs --area api` and read the records that apply. The architecture is in `apps/api/ARCHITECTURE.md`.
 
 ## Commands
 
