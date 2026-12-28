@@ -16,12 +16,28 @@ export const AREAS = [...Object.keys(PART_FOLDERS), "process"];
 const FILE_NAME = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const HEADING = /^# (\d{4})\. (\S.*)$/;
 const STATUS = /^(?:Accepted|Retired|Superseded by (\d{4}))$/;
+const TEMPLATE_PLACEHOLDER = /^<.*>$/;
 const SECTIONS = ["Context", "Decision", "Consequences", "Alternatives rejected"];
 
 function isCalendarDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
   const date = new Date(`${text}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(text);
+}
+
+/** The lines with fenced code blocks and inline code emptied, so an example isn't read as a heading or a comment. */
+function blankOutCode(lines) {
+  let openFence = null;
+  return lines.map((line) => {
+    if (openFence) {
+      const closingFence = line.match(/^\s*(`{3,})\s*$/)?.[1];
+      if (closingFence && closingFence.length >= openFence.length) openFence = null;
+      return "";
+    }
+    // Backticks later on the line make it an inline code span, not a fence.
+    openFence = line.match(/^\s*(`{3,})[^`]*$/)?.[1] ?? null;
+    return openFence ? "" : line.replace(/`[^`]*`/g, "");
+  });
 }
 
 /** @returns every file in the decisions/ folders, as { file, text }, `file` being relative to repoRoot */
@@ -55,9 +71,11 @@ export function parseDecisions(decisionFiles) {
     }
 
     const lines = text.split(/\r?\n/);
+    const linesWithoutCode = blankOutCode(lines);
     const heading = lines[0].match(HEADING);
     if (heading?.[1] !== number) report(`the first line isn't "# ${number}. <Title>"`);
-    if (text.includes("<!--")) report("still has a comment from the template");
+    if (TEMPLATE_PLACEHOLDER.test(heading?.[2] ?? "")) report("the title is still the template's placeholder");
+    if (linesWithoutCode.some((line) => line.includes("<!--"))) report("still has a comment from the template");
 
     const firstSection = lines.findIndex((line) => line.startsWith("## "));
     const openingLines = firstSection === -1 ? lines : lines.slice(0, firstSection);
@@ -71,20 +89,25 @@ export function parseDecisions(decisionFiles) {
     const supersededBy = status?.match(STATUS)?.[1];
     if (!STATUS.test(status ?? "")) report('needs a line "Status: Accepted", "Status: Retired" or "Status: Superseded by NNNN"');
     if (!isCalendarDate(readField("Date:") ?? "")) report('needs a line "Date: YYYY-MM-DD"');
-    if (!readField("Enforced by:")) report('needs a line "Enforced by: <check>", or "Enforced by: nothing"');
+    const enforcedBy = readField("Enforced by:");
+    if (!enforcedBy) report('needs a line "Enforced by: <check>", or "Enforced by: nothing"');
     const summary = readField("**Summary:**");
     if (!summary) report('needs a line "**Summary:** <one line>"');
+
+    for (const [label, value] of [["Enforced by", enforcedBy], ["Summary", summary]]) {
+      if (TEMPLATE_PLACEHOLDER.test(value ?? "")) report(`"${label}" is still the template's placeholder`);
+    }
 
     const affects = readField("Affects:");
     const affectedAreas = part ? [part] : (affects ?? "").split(",").map((area) => area.trim());
     if (part && affects !== undefined) report(`has an "Affects" line, but its folder already says "${part}"; a decision about more parts goes in ${SHARED_FOLDER}/`);
     if (!part && !affectedAreas.every((area) => AREAS.includes(area))) report(`needs a line "Affects: " with one or more of ${AREAS.join(", ")}, separated by commas`);
 
-    const sectionNames = lines.filter((line) => line.startsWith("## ")).map((line) => line.slice(3).trim());
+    const sectionNames = linesWithoutCode.filter((line) => line.startsWith("## ")).map((line) => line.slice(3).trim());
     if (sectionNames.join("|") !== SECTIONS.join("|")) report(`its "##" sections aren't exactly: ${SECTIONS.join(", ")}`);
-    for (const [index, line] of lines.entries()) {
+    for (const [index, line] of linesWithoutCode.entries()) {
       if (!line.startsWith("## ")) continue;
-      const nextSection = lines.findIndex((other, otherIndex) => otherIndex > index && other.startsWith("## "));
+      const nextSection = linesWithoutCode.findIndex((other, otherIndex) => otherIndex > index && other.startsWith("## "));
       const body = lines.slice(index + 1, nextSection === -1 ? undefined : nextSection);
       if (!body.some((bodyLine) => bodyLine.trim())) report(`"${line}" is empty`);
     }
