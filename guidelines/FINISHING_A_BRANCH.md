@@ -16,7 +16,14 @@ Check that each decision the user confirmed for the branch has its record (`AGEN
 
 ## Review
 
-Run `/code-review` on the branch. If it has meaningful findings, fix them in the working tree without committing, show the user the findings, the fixes and any you disagree with, and commit once they approve. Run it again on the new commit if that commit does more than fix the findings.
+Run `/code-review <level>` on the branch, choosing the level by what a missed problem could cost. Tell the user the level and why before running it. If the branch fits several, use the highest:
+
+- `low`: nothing changes behaviour (task files, docs, wording).
+- `medium`, the default: anything that runs or that agents follow (components, scripts, CI, hooks, `AGENTS.md`, guidelines, skills).
+- `high`: a mistake would be costly or hard to notice (migrations, login and permissions, secrets, deleting data, ranking logic, the client data store).
+- `xhigh`, `max` and `ultra`: only when the user asks.
+
+If the review has meaningful findings, fix them in the working tree without committing, show the user the findings, the fixes and any you disagree with, and commit once they approve. Run it again on the new commit if that commit does more than fix the findings.
 
 ## Running app
 
