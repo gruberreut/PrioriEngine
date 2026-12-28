@@ -1,6 +1,6 @@
 ## 100. Replace `PROCESS.md` with decision records (`replace-process-md`)
 
-`documentation/PROCESS.md` holds the reasons behind the process rules: 44 entries and about 9,400 words, partly history of decisions that were later superseded. § 88 freezes it, so new process decisions are Architecture Decision Records (ADRs). This section moves what still matters and deletes the file, instead of waiting for each entry to be touched: some never would be, and the planned skill for setting up new projects needs the current reasons without this project's history.
+`documentation/PROCESS.md` holds the reasons behind the process rules: 44 entries and about 9,400 words, partly history of decisions that were later superseded. § 88 freezes it, so new process decisions are Architecture Decision Records (ADRs). This section moves what still matters and deletes the file, instead of waiting for each entry to be touched: some never would be.
 
 **Blocked by:** § 88
 § 88 creates the folders, template, checks and rules the ADRs follow.
