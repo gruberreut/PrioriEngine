@@ -5,6 +5,7 @@ The user wants to start future apps, possibly on another stack, with the process
 Agreed with the user so far:
 
 - A personal skill in its own repo, usable in an empty folder. It copies proven files instead of having the agent rewrite them
+- Each part of the new application encapsulates its own agent guide, guidelines, architecture and decisions, so adding a part creates them together
 - Built and tested in Claude Code first, but not tied to it: skill steps are written by goal, then by tool
 
 Proposed for the first version, to settle in the HLD:

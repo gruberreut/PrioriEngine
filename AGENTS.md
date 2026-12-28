@@ -14,6 +14,8 @@ Rules for any AI coding agent in this repository. The reasons behind them are in
 | `decisions/`, in each part and in `documentation/` | Decision records: why something was chosen, and what was rejected | changing a design or a rule: § Decision Records |
 | `guidelines/` | Conventions shared by several areas; one area's are in its own `guidelines/` | naming: `guidelines/NAMING.md` |
 
+Each part of the application encapsulates its own agent guide, guidelines, architecture and decisions in its folder. Only what several parts share goes in the root folders. `documentation/ARCHITECTURE.md` still holds every part's architecture until § 86.
+
 ## Execution Approval Policy
 
 - Make no code changes or implementation steps until the user explicitly approves execution; until then, plan and discuss. Exception: a cheap automatic check added under `.claude/skills/learn-from-feedback/SKILL.md`.
