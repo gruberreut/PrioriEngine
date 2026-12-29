@@ -2,11 +2,11 @@
 
 **▶ [Live component library (Storybook)](https://gruberreut.github.io/PrioriEngine/)** — every UI component, its variants and both themes, rebuilt on each merge to `main`.
 
-## Why TempAppName exists
+## Why this app exists
 
 Most of our time and energy goes to things we *have* to do: work, the commute, chores, admin, sleep, repeat. When you finally get home and want to do something for yourself, something that uses the other parts of who you are, your skills and your ambitions, you're often too drained to decide *what*. Choosing takes the last of your energy, so you give up and end up watching TV or scrolling.
 
-TempAppName makes that choice for you.
+The app makes that choice for you.
 
 ## How it works
 

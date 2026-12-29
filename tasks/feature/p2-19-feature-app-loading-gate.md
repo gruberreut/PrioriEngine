@@ -8,4 +8,4 @@ Currently the app renders straight into its routes on mount — there's no singl
 - [x] Add a placeholder authorization step (no-op today), same reasoning
 - [x] Show a loading state while steps are in flight
 - [x] Update `ARCHITECTURE.md` documenting the gate as the app's bootstrap sequence
-- [ ] Replace `LoadingScreen`'s placeholder visual design (enlarged `Tendril` icon + wordmark on a plain background) with a considered design once the app's visual language for this screen is decided
+- [ ] Replace `LoadingScreen`'s placeholder visual design (enlarged `Tendril` icon on a plain background) with a considered design once the app's visual language for this screen is decided

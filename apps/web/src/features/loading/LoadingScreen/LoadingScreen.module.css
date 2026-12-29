@@ -10,12 +10,6 @@
   color: var(--loading-screen-fg);
 }
 
-.wordmark {
-  font-size: var(--loading-screen-wordmark-size);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
 .footer {
   position: absolute;
   bottom: var(--space-6);
