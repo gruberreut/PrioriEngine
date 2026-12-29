@@ -20,4 +20,4 @@ Nothing in the repo currently deploys anywhere — confirmed by inspection: no D
 - [ ] Wire the real CORS origin and gate `/docs`/`/openapi.yaml` per §16's now-triggered items
 - [ ] Basic smoke test against the deployed instance before sending out invites (sign up, rank a task, complete a task, at minimum)
 - [ ] Write a decision record (`AGENTS.md` § Decision Records) for the hosting choice and the API-reachability decision
-- [ ] Link the live app at the top of `README.md`, ahead of the Storybook link on the same line (`**▶ [Try the app](…)** · **▶ [Component library (Storybook)](…)**`), and make it the repo's website in the GitHub About box (`gh repo edit --homepage <url>`), replacing the Storybook URL there. The README is a portfolio piece, so both links stay at the top
+- [ ] Link the live app at the top of `README.md`, ahead of the Storybook link, in the same style (`**[Try the app](…)**`), and make it the repo's website in the GitHub About box (`gh repo edit --homepage <url>`), replacing the Storybook URL there. The README is a portfolio piece, so both links stay at the top
