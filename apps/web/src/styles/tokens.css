@@ -693,10 +693,6 @@
   /* LoadingScreen — features/loading/LoadingScreen */
   --loading-screen-bg:              var(--color-bg-page);
   --loading-screen-fg:              var(--color-text-strong);
-  --loading-screen-wordmark-size:   22px;   /* larger than every existing
-                                               --font-size-* role: a full-screen
-                                               splash reads as its own scale,
-                                               not body copy */
   --loading-screen-footer-fg:       var(--color-text-muted);
   --loading-screen-footer-size:     var(--font-size-micro);
 

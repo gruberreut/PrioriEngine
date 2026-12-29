@@ -49,7 +49,7 @@ Run them all. Every finding needs a file and line range (for a skipped step, whe
 
 **Estimate a pointer honestly.** A one-line pointer that names a file can cost as many words as the examples it replaces; the savings come from dropping explanation and procedure, and from memory.
 
-**Don't recommend** checks on the product name or asset names: the name isn't decided yet, so the old and placeholder names don't matter (`AGENTS.md` § Naming).
+**Don't recommend** checks on the product name or asset names: the name isn't decided yet (`AGENTS.md` § Naming), and § 36 already plans the check for old and placeholder names.
 
 ## 3. Balance: when a rule can shrink
 

@@ -1,6 +1,6 @@
 # @priori/web
 
-React + Vite web UI for TempAppName. It talks to `apps/api` over HTTP (`/api/*`) and never imports the Priori Engine directly; ranking happens on the server.
+The app's web UI, built with React and Vite. It talks to `apps/api` over HTTP (`/api/*`) and never imports the Priori Engine directly; ranking happens on the server.
 
 **▶ [Live component library (Storybook)](https://gruberreut.github.io/PrioriEngine/)** — every component, its variants and both themes.
 

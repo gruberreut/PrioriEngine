@@ -31,7 +31,7 @@ Each part of the application encapsulates its own agent guide, guidelines, archi
 
 ## Naming
 
-- The product name is undecided: write **TempAppName** wherever it would appear (UI copy, docs, commit messages). Don't reintroduce "Tendril", which another company uses. Internal identifiers such as the `--tendril-*` prefix stay until § 41.
+- The product name is undecided: write "the app" wherever it would appear (UI copy, docs, commit messages), and add no new "TempAppName". Don't reintroduce "Tendril", which another company uses. Internal identifiers such as the `--tendril-*` prefix stay until § 41.
 
 ## Names in code
 
