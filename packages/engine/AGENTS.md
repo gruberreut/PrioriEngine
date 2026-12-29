@@ -42,7 +42,7 @@ npm run test:coverage              # with the v8 coverage report
 npx vitest run packages/engine/test/ranker.test.ts   # one test file
 
 # The ranking CLI (defaults to test/data/tasks.example.json)
-npm run rank -- --context garden --available-time 20 --energy medium --explain
+npm run rank -- --context learning --available-time 20 --energy medium --explain
 
 --tasks <path>                     # JSON task file (default: test/data/tasks.example.json)
 --context <name>                   # filter by context label
