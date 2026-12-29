@@ -135,11 +135,11 @@ export const LocationHome: StoryObj<typeof TaskCard> = {
 };
 
 export const LocationInPerson: StoryObj<typeof TaskCard> = {
-  args: { ...defaultArgs, task: { ...task, location: "in-person", title: "Go to Nature food store" } },
+  args: { ...defaultArgs, task: { ...task, location: "in-person", title: "Pick up groceries" } },
 };
 
 export const LocationAnywhere: StoryObj<typeof TaskCard> = {
-  args: { ...defaultArgs, task: { ...task, location: "anywhere", title: "Read a page in French" } },
+  args: { ...defaultArgs, task: { ...task, location: "anywhere", title: "Read a page in Spanish" } },
 };
 
 // Due date and context

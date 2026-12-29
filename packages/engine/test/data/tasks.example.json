@@ -34,15 +34,15 @@
     ]
   },
   {
-    "id": "project_carte_vitale",
-    "title": "Get Carte Vitale",
-    "projectId": "carte_vitale",
+    "id": "project_weekend_trip",
+    "title": "Plan a weekend trip",
+    "projectId": "weekend_trip",
     "contexts": ["admin"],
     "priority": 2,
     "children": [
       {
-        "id": "task_translate_birth_cert",
-        "title": "Translate birth certificate",
+        "id": "task_pick_up_guidebook",
+        "title": "Pick up a guidebook",
         "priority": 2,
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
         "dueDate": null,
@@ -54,8 +54,8 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "task_get_social_security_number",
-        "title": "Get social security number",
+        "id": "task_compare_train_times",
+        "title": "Compare train times",
         "priority": 2,
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
         "dueDate": null,
@@ -67,8 +67,8 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "task_submit_carte_vitale",
-        "title": "Submit Carte Vitale application online",
+        "id": "task_book_place_to_stay",
+        "title": "Book a place to stay online",
         "priority": 2,
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
         "dueDate": null,
@@ -80,8 +80,8 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "task_followup_carte_vitale",
-        "title": "Follow up on Carte Vitale application",
+        "id": "task_check_ticket_deals",
+        "title": "Check for ticket deals",
         "priority": 10,
         "recurrence": "weekly",
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
@@ -96,16 +96,16 @@
     ]
   },
   {
-    "id": "project_sewing",
-    "title": "Unfinished sewing projects",
-    "projectId": "sewing",
+    "id": "project_woodworking",
+    "title": "Unfinished woodworking projects",
+    "projectId": "woodworking",
     "contexts": ["creativity"],
     "location": "home",
     "energyRequired": "medium",
     "children": [
       {
-        "id": "task_hem_jacket",
-        "title": "Hem jacket",
+        "id": "task_sand_shelf",
+        "title": "Sand the shelf",
         "priority": 5,
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
         "dueDate": null,
@@ -116,12 +116,12 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "project_assemble_pants",
-        "title": "Assemble pants",
+        "id": "project_side_table",
+        "title": "Build a side table",
         "children": [
           {
-            "id": "task_add_pockets",
-            "title": "Add pockets front and back",
+            "id": "task_cut_legs",
+            "title": "Cut the legs",
             "priority": 6,
             "priorityUpdatedAt": "2026-05-02T09:00:00Z",
             "dueDate": null,
@@ -132,8 +132,8 @@
             "lastSuggestedAt": null
           },
           {
-            "id": "task_put_in_zipper",
-            "title": "Put in zipper",
+            "id": "task_attach_drawer",
+            "title": "Attach the drawer",
             "priority": 6,
             "priorityUpdatedAt": "2026-05-02T09:00:00Z",
             "dueDate": null,
@@ -144,8 +144,8 @@
             "lastSuggestedAt": null
           },
           {
-            "id": "task_design_bottom",
-            "title": "Design the bottom",
+            "id": "task_sketch_top",
+            "title": "Sketch the top",
             "priority": 6,
             "priorityUpdatedAt": "2026-05-02T09:00:00Z",
             "dueDate": null,
@@ -156,8 +156,8 @@
             "lastSuggestedAt": null
           },
           {
-            "id": "task_adjust_fit",
-            "title": "Adjust fit",
+            "id": "task_level_legs",
+            "title": "Level the legs",
             "priority": 6,
             "priorityUpdatedAt": "2026-05-02T09:00:00Z",
             "dueDate": null,
@@ -170,8 +170,8 @@
         ]
       },
       {
-        "id": "task_finish_vest",
-        "title": "Finish vest",
+        "id": "task_finish_birdhouse",
+        "title": "Finish the birdhouse",
         "priority": 5,
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
         "dueDate": null,
@@ -182,8 +182,8 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "task_try_sewing_machine",
-        "title": "Try all new sewing machine functions",
+        "id": "task_try_drill_bits",
+        "title": "Try out the new drill bits",
         "priority": 7,
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
         "dueDate": null,
@@ -196,9 +196,9 @@
     ]
   },
   {
-    "id": "project_job_search",
-    "title": "Prepare for job search",
-    "projectId": "job_search",
+    "id": "project_online_course",
+    "title": "Prepare for an online course",
+    "projectId": "online_course",
     "contexts": ["admin"],
     "location": "home",
     "children": [
@@ -231,16 +231,16 @@
     ]
   },
   {
-    "id": "project_learning_french",
-    "title": "Learning French",
-    "projectId": "learning_french",
+    "id": "project_learning_spanish",
+    "title": "Learning Spanish",
+    "projectId": "learning_spanish",
     "contexts": ["learning"],
     "location": "home",
     "energyRequired": "medium",
     "children": [
       {
-        "id": "task_practice_french",
-        "title": "Practice French",
+        "id": "task_practice_spanish",
+        "title": "Practice Spanish",
         "priority": 6,
         "priorityUpdatedAt": "2026-04-10T10:00:00Z",
         "dueDate": null,
@@ -251,8 +251,8 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "task_read_french_page",
-        "title": "Read a page in French",
+        "id": "task_read_spanish_page",
+        "title": "Read a page in Spanish",
         "priority": 10,
         "recurrence": "daily",
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
@@ -265,8 +265,8 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "task_watch_french_tv",
-        "title": "Watch 20 minutes of French TV",
+        "id": "task_watch_spanish_tv",
+        "title": "Watch 20 minutes of Spanish TV",
         "priority": 10,
         "recurrence": "daily",
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
@@ -278,8 +278,8 @@
         "lastSuggestedAt": null
       },
       {
-        "id": "task_review_french_mistakes",
-        "title": "Review previous French class mistakes",
+        "id": "task_review_spanish_mistakes",
+        "title": "Review previous Spanish class mistakes",
         "priority": 7,
         "priorityUpdatedAt": "2026-05-02T09:00:00Z",
         "dueDate": null,
@@ -307,8 +307,8 @@
     "lastSuggestedAt": null
   },
   {
-    "id": "task_buy_steam_iron",
-    "title": "Buy steam iron",
+    "id": "task_buy_sandpaper",
+    "title": "Buy sandpaper and wood glue",
     "priority": 4,
     "priorityUpdatedAt": "2026-05-02T09:00:00Z",
     "dueDate": null,
@@ -316,14 +316,14 @@
     "energyRequired": "low",
     "contexts": ["admin"],
     "location": "in-person",
-    "projectId": "sewing",
+    "projectId": "woodworking",
     "status": "pending",
     "createdAt": "2026-05-02T09:00:00Z",
     "lastSuggestedAt": null
   },
   {
-    "id": "task_embroidery",
-    "title": "Do a small section of embroidery",
+    "id": "task_small_sketch",
+    "title": "Do a small sketch",
     "priority": 7,
     "priorityUpdatedAt": "2026-05-02T09:00:00Z",
     "dueDate": null,
@@ -336,8 +336,8 @@
     "lastSuggestedAt": null
   },
   {
-    "id": "task_nature_food_store",
-    "title": "Go to Nature food store — tofu and maple syrup",
+    "id": "task_pick_up_groceries",
+    "title": "Pick up groceries",
     "priority": 4,
     "priorityUpdatedAt": "2026-05-02T09:00:00Z",
     "dueDate": null,
@@ -350,8 +350,8 @@
     "lastSuggestedAt": null
   },
   {
-    "id": "task_claude_review_emails",
-    "title": "Get Claude to review and rank emails for house search",
+    "id": "task_sort_old_emails",
+    "title": "Sort and file old emails",
     "priority": 3,
     "priorityUpdatedAt": "2026-05-02T09:00:00Z",
     "dueDate": null,
